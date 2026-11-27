@@ -1,0 +1,16 @@
+		gradle.pause();
+		}else{
+			gradle.resume();
+		}
+	},
+
+	currentInterval : 0,
+	checkInterval: function(){
+		return (++gradle.currentInterval==gradle.intervalAds) ? !(gradle.currentInterval=0) : !1;
+	}
+};
+var oMain;
+gradle.run();
+</script>
+</body>
+</html>
