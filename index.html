@@ -3,10 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Rectangle Max</title>
-<style>html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+<title>Rectangle Max v3</title>
+<style>html,body{margin:0;padding:0;height:100%;background:#1a2a6c;color:#fff;font-family:sans-serif}#c{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}</style>
 </head>
 <body>
-<iframe src="index.html%20%E2%80%94%20Rectangle%20Max%20v2.html" allow="autoplay; fullscreen"></iframe>
+<div id="c">Cargando Rectangle Max v3...</div>
+<script>
+(async function(){
+  var N = 80, chunks = [];
+  try {
+    for (var i = 0; i < N; i++) {
+      var name = 'v3-part-' + (i < 10 ? '0' : '') + i + '.txt';
+      var r = await fetch(name);
+      if (!r.ok) throw new Error(name);
+      chunks.push(await r.text());
+    }
+    var html = chunks.join('');
+    document.open(); document.write(html); document.close();
+  } catch(e) {
+    document.getElementById('c').textContent = 'Error cargando el juego. Recarga la pagina.';
+  }
+})();
+</script>
 </body>
 </html>
