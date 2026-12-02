@@ -1,0 +1,2951 @@
+Ease.cubicOut);
+        createjs.Tween.get(_oLogo).wait(300).to({
+            y: CANVAS_HEIGHT_HALF - 96
+        }, 1000, createjs.Ease.bounceOut);
+
+        createjs.Tween.get(_oFade, {
+            override: true
+        }).to({
+            alpha: 0
+        }, 500, createjs.Ease.cubicOut).call(function() {
+            _oFade.visible = false;
+        });
+
+        this.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    };
+
+    this.refreshButtonPos = function(iNewX, iNewY) {
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle.setPosition(_pStartPosAudio.x - iNewX, iNewY + _pStartPosAudio.y);
+        }
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.setPosition(_pStartPosFullscreen.x + iNewX, _pStartPosFullscreen.y + iNewY);
+        }
+    };
+
+    this.refreshMenuCoins = function() {
+        if (_oMenuCoinsText) {
+            _oMenuCoinsText.text = "MONEDAS: " + getCoins();
+        }
+    };
+
+    this._onButShopRelease = function() {
+        if (s_oShopPanel) {
+            return;
+        }
+        playSound("click", 1, false);
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this.unload = function() {
+        if (s_oShopPanel) {
+            s_oShopPanel.unload();
+            s_oShopPanel = null;
+        }
+        if (_oButShop) {
+            _oButShop.unload();
+            _oButShop = null;
+        }
+        _oButPlay.unload();
+        _oButPlay = null;
+
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle.unload();
+            _oAudioToggle = null;
+        }
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.unload();
+        }
+
+        s_oStage.removeAllChildren();
+
+        s_oMenu = null;
+    };
+
+    this._onAudioToggle = function() {
+        Howler.mute(s_bAudioActive);
+		gradle.mute = s_bAudioActive;
+        s_bAudioActive = !s_bAudioActive;
+    };
+
+    this._onButInfoRelease = function() {
+        //on logo click here
+        console.log('btn_info');
+    };
+
+    this._onButPlayRelease = function() {
+		gradle.event('btn_play');
+        if (isIOS() && s_oSoundTrack === null) {
+            s_oSoundTrack = playSound("soundtrack", 1, true);
+        }
+
+        this.fadeAnim();
+
+    };
+	
+	this._onButShareRelease = function() {
+		gradle.event('btn_share');
+	};
+	
+	this._onButLeaderRelease = function() {
+		gradle.event('btn_profile');
+	};
+
+    this.resetFullscreenBut = function() {
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.setActive(s_bFullscreen);
+        }
+    };
+
+    this._onFullscreen = function() {
+        if (s_bFullscreen) {
+            _fCancelFullScreen.call(window.document);
+        } else {
+            _fRequestFullScreen.call(window.document.documentElement);
+        }
+
+        sizeHandler();
+    };
+
+    this.fadeAnim = function() {
+        var oParent = this;
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicIn).call(function() {
+            oParent.unload();
+            s_oMain.gotoGame();
+        });
+    };
+
+    s_oMenu = this;
+
+    this._init();
+}
+
+var s_oMenu = null;
+/* ==== classes/CGame.js ==== */
+function CGame(oData) {
+    var _bStartGame = true;
+    var _bPressedKeys = false;
+    var _iScore = 0;
+    var _iGameState = STATE_PAUSE;
+    var _iStartPos = 1;
+    var _iContainerY;
+    var _iColorPos;
+    var _iBgColorPos;
+    var _iStartCheckStack = 0;
+    var _oInterface;
+    var _oBg;
+    var _oFBg;
+    var _oFade;
+    var _oContainerStack;
+    var _oPrevStack;
+    var _oCurrentStack;
+    var _oOffset;
+    var _oHitArea;
+    var _aStacks;
+    var _iPerfectCombo = 0;
+    var _iStacksPlaced = 0;
+    var _iContinuesUsed = 0;
+    var _iCoinsBanked = 0;
+    var _iLevel = 1;
+    var _oDroneFx;
+    var _oDrone;
+    var _oDroneCables;
+    var _aRotors = [];
+    var _oOperator;
+
+    this._init = function() {
+        $(s_oMain).trigger("start_session");
+        $(s_oMain).trigger("start_level", 1);
+        applyEquippedSkin();
+
+        _aStacks = new Array();
+
+        this.restartColorGrandients();
+
+        _oBg = new createjs.Shape();
+        _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[_iBgColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oBg.cache(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        s_oStage.addChild(_oBg);
+
+        var szBgId = getItem("box_bg");
+        var oSpriteFBg = s_oSpriteLibrary.getSprite(szBgId === "atardecer" ? "bg_game_sunset" : (szBgId === "noche" ? "bg_game_night" : "bg_game"));
+        _oFBg = createBitmap(oSpriteFBg);
+        s_oStage.addChild(_oFBg);
+        _oFBg.cache(0, 0, oSpriteFBg.width, oSpriteFBg.height);
+
+        _oContainerStack = new createjs.Container();
+        _oContainerStack.tickChildren = false;
+
+        this.resetContainerStacks();
+
+        s_oStage.addChild(_oContainerStack);
+
+        this.createDroneFx();
+
+        _oHitArea = new createjs.Shape();
+        _oHitArea.graphics.beginFill("rgba(0,0,0,0.01)").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oHitArea.on("mousedown", this.onMouseDown);
+        s_oStage.addChild(_oHitArea);
+
+        _oInterface = new CInterface();
+        _oInterface.refreshScoreText(_iScore);
+        _oInterface.refreshCoinsHud(getCoins());
+        _oInterface.refreshLevelHud(_iLevel, 0);
+        _oInterface.refreshBestScore(s_iBestScore, false);
+
+        this.createStartStacks();
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oOffset = {
+            x: 0,
+            y: 0
+        };
+
+        s_oStage.addChild(_oFade);
+
+        if (!s_bMobile) {
+            document.onkeydown = onKeyDown;
+            document.onkeyup = onKeyUp;
+        }
+
+        this.startFade();
+    };
+
+    function onKeyDown(evt) {
+        if (!_bPressedKeys && _iGameState === STATE_PLAY) {
+            if (evt.keyCode === 32) {
+                s_oGame.onMouseDown();
+                _bPressedKeys = true;
+            }
+        }
+
+        evt.preventDefault();
+        return false;
+    }
+
+    this.restartColorGrandients = function() {
+        _iColorPos = Math.floor(Math.random() * COLOR_GRADIENTS_STACKS.length);
+
+        _iBgColorPos = _iColorPos + 10;
+        if (_iBgColorPos >= COLOR_GRADIENTS_STACKS.length) {
+            var iDif = _iBgColorPos - COLOR_GRADIENTS_STACKS.length;
+            _iBgColorPos = iDif;
+        }
+    };
+
+    function onKeyUp(evt) {
+
+        if (evt.keyCode === 32) {
+            _bPressedKeys = false;
+        }
+
+        evt.preventDefault();
+        return false;
+    }
+
+    this.startFade = function() {
+        _oFade.visible = true;
+        _oFade.alpha = 1;
+        createjs.Tween.get(_oFade).to({
+            alpha: 0
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            _oFade.visible = false;
+        });
+    };
+
+    this.resetContainerStacks = function() {
+        _oContainerStack.x = CANVAS_WIDTH_HALF;
+        _oContainerStack.y = CANVAS_HEIGHT;
+        _oContainerStack.regX = CANVAS_WIDTH_HALF;
+        _oContainerStack.regY = CANVAS_HEIGHT;
+        _oContainerStack.scaleX = _oContainerStack.scaleY = 1;
+        _iContainerY = _oContainerStack.y;
+    };
+
+    this.createStartStacks = function() {
+        var aEdge = new Array();
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            aEdge.push(new CEdge(START_EDGES_POSITION[i].startX, START_EDGES_POSITION[i].startY,
+                START_EDGES_POSITION[i].endX, START_EDGES_POSITION[i].endY));
+        }
+
+        _oPrevStack = new CStack({
+            x: CANVAS_WIDTH_HALF,
+            y: CANVAS_HEIGHT_HALF + 150,
+            dir: NO_DIR
+        }, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aEdge, _oContainerStack);
+        _oPrevStack.setID(0);
+        _aStacks.push(_oPrevStack);
+        this.nextColorGradient();
+
+        var oInfo = {
+            x: STACKS_START_POSITION[_iStartPos].x,
+            y: STACKS_START_POSITION[_iStartPos].y - STACK_DEPTH_SIZE,
+            dir: STACKS_START_POSITION[_iStartPos].dir
+        };
+
+        _oCurrentStack = new CStack(oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aEdge, _oContainerStack);
+        _oCurrentStack.setID(1);
+
+        var oPos = _oPrevStack.getPos();
+        oPos.y -= STACK_DEPTH_SIZE;
+        _oCurrentStack.setLimitPosition(this.getLimitPos(oPos));
+        _oCurrentStack.setPosition(_oCurrentStack.getLimitPosition(3 - _iStartPos).x, _oCurrentStack.getLimitPosition(3 - _iStartPos).y);
+        this.nextColorGradient();
+
+        _aStacks.push(_oCurrentStack);
+    };
+
+    this.zoomOutContainerStacks = function() {
+        var fZoom = 1 / (_iScore * 0.06);
+        if (fZoom > 1) {
+            fZoom = 1;
+        }
+        var fPosY = _oContainerStack.y + (_aStacks[Math.floor(_aStacks.length - 1)].getPos().y - _aStacks[0].getPos().y);
+
+        createjs.Tween.get(_oContainerStack).to({
+            scaleX: fZoom,
+            scaleY: fZoom,
+            y: fPosY
+        }, MS_TIME_ZOOM_OUT, createjs.Ease.quartOut);
+    };
+
+    this.gameOver = function() {
+        _iGameState = STATE_FINISH;
+        _oCurrentStack.fallEffect();
+        this.zoomOutContainerStacks();
+        this.visibleAllStacks();
+
+        if (_iScore > s_iBestScore) {
+            s_iBestScore = _iScore;
+            saveItem("box_best_score", _iScore);
+        }
+
+        // V3: cada punto de la partida se convierte en monedas
+        var iEarn = _iScore - _iCoinsBanked;
+        if (iEarn > 0) {
+            addCoins(iEarn);
+            _iCoinsBanked = _iScore;
+        }
+        var aObjDone = getObjDone();
+        var iObjBonus = 0;
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            if (aObjDone.indexOf(OBJECTIVES[oi].id) === -1 && OBJECTIVES[oi].test(_iScore, _iLevel)) {
+                aObjDone.push(OBJECTIVES[oi].id);
+                iObjBonus += OBJECTIVES[oi].reward;
+            }
+        }
+        if (iObjBonus > 0) {
+            saveItem("box_obj_done", JSON.stringify(aObjDone));
+            addCoins(iObjBonus);
+        }
+        _oInterface.refreshCoinsHud(getCoins());
+        if (_oDroneFx) {
+            _oDroneFx.visible = false;
+        }
+
+        playSound("game_over", 1, false);
+        _oInterface.createWinPanel(_iScore);
+		gradle.event('game_over');
+    };
+
+    this.onMouseDown = function() {
+        if (_iGameState !== STATE_PLAY) {
+            return;
+        }
+        _oCurrentStack.updateEdgesPosition();
+        var oResult = s_oGame.intersectionPointsStacks(_oPrevStack, _oCurrentStack);
+        if (oResult.result === false) {
+            s_oGame.gameOver();
+            return;
+        }
+
+        s_oGame.nextColorGradient();
+        s_oGame.moveContainerStack();
+        _oCurrentStack.updateSize();
+        _oCurrentStack.cacheStack();
+        s_oGame.changeDirStack();
+        s_oGame.createNewStack(_oCurrentStack.getEdges(), oResult.point, oResult.cut);
+        s_oGame.addScore(1);
+        _iStacksPlaced++;
+
+        if (!oResult.cut) {
+            _iPerfectCombo++;
+            if (_iPerfectCombo >= 2) {
+                s_oGame.addScore(_iPerfectCombo - 1);
+            }
+        } else {
+            _iPerfectCombo = 0;
+        }
+        s_oGame.animPerfectText(oResult.cut);
+
+        if (_iStacksPlaced % STACKS_PER_LEVEL === 0) {
+            _iLevel++;
+            var iBonus = _iLevel * LEVEL_BONUS_PER_LEVEL;
+            addCoins(iBonus);
+            var iNewLevel = _iLevel;
+            var iBonusShown = iBonus;
+            setTimeout(function() {
+                if (_iGameState === STATE_PLAY) {
+                    _oInterface.animPerfectText("\u00A1NIVEL " + iNewLevel + "! +" + iBonusShown + " MONEDAS");
+                }
+            }, oResult.cut ? 100 : 1200);
+        }
+        _oInterface.refreshLevelHud(_iLevel, _iStacksPlaced % STACKS_PER_LEVEL);
+        _oInterface.refreshCoinsHud(getCoins() + (_iScore - _iCoinsBanked));
+        s_oGame.checkVisibleStack();
+    };
+
+    this.animPerfectText = function(bVal) {
+        if (!bVal) {
+            if (_iPerfectCombo >= 2) {
+                _oInterface.animPerfectText(TEXT_COMBO + _iPerfectCombo);
+            } else {
+                _oInterface.animPerfectText();
+            }
+        }
+    };
+
+    this.getContinuesLeft = function() {
+        return MAX_CONTINUES_PER_GAME + getExtraContinues() - _iContinuesUsed;
+    };
+
+    this.onContinue = function() {
+        if (_iGameState !== STATE_FINISH || this.getContinuesLeft() <= 0) {
+            return;
+        }
+        _iContinuesUsed++;
+
+        if (_aStacks.length > 0 && _aStacks[_aStacks.length - 1] === _oCurrentStack) {
+            _aStacks.pop();
+        }
+
+        var oPrevPos = _oPrevStack.getPos();
+        var oInfo = {
+            x: oPrevPos.x,
+            y: oPrevPos.y - STACK_DEPTH_SIZE,
+            dir: STACKS_START_POSITION[_iStartPos].dir
+        };
+        var aPrevEdges = _oPrevStack.getEdges();
+        var aLocalEdges = new Array();
+        for (var i = 0; i < aPrevEdges.length; i++) {
+            aLocalEdges.push(new CEdge(
+                aPrevEdges[i].getPointA().getX() - oInfo.x,
+                aPrevEdges[i].getPointA().getY() - oInfo.y,
+                aPrevEdges[i].getPointB().getX() - oInfo.x,
+                aPrevEdges[i].getPointB().getY() - oInfo.y,
+                START_EDGES_POSITION[i].type));
+        }
+
+        this.nextColorGradient();
+        var oNewStack = new CStack(oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aLocalEdges, _oContainerStack);
+        oNewStack.setID(_aStacks.length);
+        oNewStack.setLimitPosition(this.getLimitPos(oInfo));
+        oNewStack.setPosition(oNewStack.getLimitPosition(3 - _iStartPos).x, oNewStack.getLimitPosition(3 - _iStartPos).y);
+        _aStacks.push(oNewStack);
+        _oCurrentStack = oNewStack;
+
+        createjs.Tween.get(_oContainerStack, {
+            override: true
+        }).to({
+            scaleX: 1,
+            scaleY: 1,
+            y: _iContainerY
+        }, MS_TIME_ZOOM_OUT, createjs.Ease.quartOut);
+
+        _iPerfectCombo = 0;
+        _iGameState = STATE_PLAY;
+    };
+
+    this.nextColorGradient = function() {
+        _iColorPos++;
+        _iBgColorPos++;
+        if (_iColorPos === COLOR_GRADIENTS_STACKS.length) {
+            _iColorPos = 0;
+        }
+        if (_iBgColorPos === COLOR_GRADIENTS_STACKS.length) {
+            _iBgColorPos = 0;
+        }
+        _oBg.graphics.clear();
+        _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[_iBgColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).endFill();
+        _oBg.updateCache();
+    };
+
+    this.checkVisibleStack = function() {
+        for (var i = _iStartCheckStack; i < _aStacks.length; i++) {
+            if (_aStacks[i].isVisible()) {
+                var oPosLocal = _aStacks[i].getPosLocal();
+                if (oPosLocal.y > CANVAS_HEIGHT) {
+                    _aStacks[i].setVisible(false);
+                    _iStartCheckStack = i;
+                    break;
+                }
+            }
+        }
+    };
+
+    this.visibleAllStacks = function() {
+        for (var i = 0; i < _aStacks.length; i++) {
+            _aStacks[i].setVisible(true);
+        }
+    };
+
+    this.addScore = function(iVal) {
+        _iScore += iVal;
+        _oInterface.refreshScoreText(_iScore);
+        _oInterface.refreshCoinsHud(getCoins() + (_iScore - _iCoinsBanked));
+        if (_iScore > s_iBestScore) {
+            _oInterface.refreshBestScore(_iScore, true);
+        }
+    };
+
+    this.intersectionPointsStacks = function(oPrevStack, oCurrentStack) {
+        var iSidesEdges = 1;
+        if (oCurrentStack.getDirID() === LEFT_UP || oCurrentStack.getDirID() === RIGHT_DOWN) {
+            iSidesEdges = 0;
+        }
+        var aPrevStackEdges;
+        var aCurrentStackEdges;
+        var aCurrentStackSpecularEdges;
+        var oResultRight;
+        var oResultLeft;
+
+        if (iSidesEdges === 0) {
+            aPrevStackEdges = oPrevStack.getLeftDownAndRightUpEdges();
+            aCurrentStackEdges = oCurrentStack.getLeftDownAndRightUpEdges();
+            aCurrentStackSpecularEdges = oCurrentStack.getLeftUpAndRightDownEdges();
+            oResultRight = this.checkIntersectionPoint(aPrevStackEdges[0], aCurrentStackEdges[0]);
+            oResultLeft = this.checkIntersectionPoint(aPrevStackEdges[1], aCurrentStackEdges[1]);
+        } else {
+            aPrevStackEdges = oPrevStack.getLeftUpAndRightDownEdges();
+            aCurrentStackEdges = oCurrentStack.getLeftUpAndRightDownEdges();
+            aCurrentStackSpecularEdges = oCurrentStack.getLeftDownAndRightUpEdges();
+            oResultRight = this.checkIntersectionPoint(aPrevStackEdges[0], aCurrentStackEdges[0]);
+            oResultLeft = this.checkIntersectionPoint(aPrevStackEdges[1], aCurrentStackEdges[1]);
+        }
+
+        if (oResultLeft.result === 0 || oResultLeft.result === 1 || oResultRight.result === 0 || oResultRight.result === 1) {
+            return {
+                result: false
+            };
+        }
+
+        var iCutDimRightPointAX = aCurrentStackEdges[0].getPointA().getX() - oResultRight.vec1.getX();
+        var iCutDimLeftPointAX = aCurrentStackEdges[1].getPointA().getX() - oResultLeft.vec1.getX();
+        var iCutDimRightPointAY = aCurrentStackEdges[0].getPointA().getY() - oResultRight.vec1.getY();
+        var iCutDimLeftPointAY = aCurrentStackEdges[1].getPointA().getY() - oResultLeft.vec1.getY();
+
+        var iCutDimRightPointBX = aCurrentStackEdges[0].getPointB().getX() - oResultRight.vec2.getX();
+        var iCutDimLeftPointBX = aCurrentStackEdges[1].getPointB().getX() - oResultLeft.vec2.getX();
+        var iCutDimRightPointBY = aCurrentStackEdges[0].getPointB().getY() - oResultRight.vec2.getY();
+        var iCutDimLeftPointBY = aCurrentStackEdges[1].getPointB().getY() - oResultLeft.vec2.getY();
+
+        var oPointOffset = {
+            x: 0,
+            y: 0
+        };
+        var bCut = false;
+        var oStartCut;
+        var oPointCut;
+        var bRightEdgeCollision = false;
+
+        if (iSidesEdges === 0) {
+            if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) { //RIGHT
+                oPointOffset = {
+                    x: iCutDimRightPointAX,
+                    y: iCutDimRightPointAY
+                };
+                if (Math.abs(iCutDimRightPointAX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointBX) > PERFECT_RANGE) { //RIGHT
+                    bRightEdgeCollision = true;
+
+                    oStartCut = aCurrentStackSpecularEdges[1];
+
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[1].getPointB().getX(), aCurrentStackSpecularEdges[1].getPointB().getY(),
+                        aCurrentStackSpecularEdges[1].getPointA().getX(), aCurrentStackSpecularEdges[1].getPointA().getY(), aCurrentStackSpecularEdges[1].getInfo());
+
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[0],
+                        left: aCurrentStackEdges[1],
+                        distance: aCurrentStackSpecularEdges[1],
+                        point1: {
+                            x: iCutDimRightPointAX,
+                            y: iCutDimRightPointAY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointBX,
+                            y: iCutDimLeftPointBY
+                        }
+                    });
+                    bCut = true;
+                }
+
+            } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+
+                oPointOffset = {
+                    x: iCutDimLeftPointAX,
+                    y: iCutDimLeftPointAY
+                };
+                if (Math.abs(iCutDimRightPointBX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointAX) > PERFECT_RANGE) {
+                    oStartCut = aCurrentStackSpecularEdges[0];
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[0].getPointB().getX(), aCurrentStackSpecularEdges[0].getPointB().getY(),
+                        aCurrentStackSpecularEdges[0].getPointA().getX(), aCurrentStackSpecularEdges[0].getPointA().getY(), aCurrentStackSpecularEdges[0].getInfo());
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[1],
+                        left: aCurrentStackEdges[0],
+                        distance: aCurrentStackSpecularEdges[0],
+                        point1: {
+                            x: iCutDimRightPointBX,
+                            y: iCutDimRightPointBY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointAX,
+                            y: iCutDimLeftPointAY
+                        }
+                    });
+                    bCut = true;
+                }
+            }
+        } else {
+            if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) { //LEFT
+                oPointOffset = {
+                    x: iCutDimLeftPointBX,
+                    y: iCutDimLeftPointBY
+                };
+                if (Math.abs(iCutDimRightPointAX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointBX) > PERFECT_RANGE) {
+                    oStartCut = aCurrentStackSpecularEdges[0];
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[0].getPointB().getX(), aCurrentStackSpecularEdges[0].getPointB().getY(),
+                        aCurrentStackSpecularEdges[0].getPointA().getX(), aCurrentStackSpecularEdges[0].getPointA().getY(), aCurrentStackSpecularEdges[0].getInfo());
+
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[0],
+                        left: aCurrentStackEdges[1],
+                        distance: aCurrentStackSpecularEdges[0],
+                        point1: {
+                            x: iCutDimRightPointAX,
+                            y: iCutDimRightPointAY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointBX,
+                            y: iCutDimLeftPointBY
+                        }
+                    });
+
+                    bCut = true;
+                }
+            } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+                bRightEdgeCollision = true;
+                oPointOffset = {
+                    x: iCutDimRightPointBX,
+                    y: iCutDimRightPointBY
+                };
+                if (Math.abs(iCutDimRightPointBX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointAX) > PERFECT_RANGE) {
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[1].getPointB().getX(), aCurrentStackSpecularEdges[1].getPointB().getY(),
+                        aCurrentStackSpecularEdges[1].getPointA().getX(), aCurrentStackSpecularEdges[1].getPointA().getY(), aCurrentStackSpecularEdges[1].getInfo());
+
+                    oStartCut = aCurrentStackSpecularEdges[1];
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[1],
+                        left: aCurrentStackEdges[0],
+                        distance: aCurrentStackSpecularEdges[1],
+                        point1: {
+                            x: iCutDimRightPointBX,
+                            y: iCutDimRightPointBY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointAX,
+                            y: iCutDimLeftPointAY
+                        }
+                    });
+
+                    bCut = true;
+                }
+            }
+        }
+
+        if (bCut) {
+            this.cutStack(oStartCut, oPointCut, oPointOffset, bRightEdgeCollision);
+        }
+
+
+        return {
+            result: true,
+            point: oPointOffset,
+            cut: bCut
+        };
+    };
+
+    this.cutStack = function(oStartEdge, oPointsCut, oPointOffset, bRightCol) {
+        var aEdges = new Array();
+
+        switch (_oCurrentStack.getDirID()) {
+            case 0:
+            case 3:
+                if (bRightCol) {
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                } else {
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                }
+                break;
+            case 1:
+            case 2:
+                if (bRightCol) {
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                } else {
+
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                }
+                break;
+        }
+
+        var oInfo = {
+            x: _oCurrentStack.getPos().x,
+            y: _oCurrentStack.getPos().y,
+            dir: NO_DIR
+        };
+        if (SHOW_CUT_EDGES) {
+            for (var i = 0; i < aEdges.length; i++) {
+                var oLineDraw = new createjs.Shape();
+                oLineDraw.graphics.beginStroke(DEFAULT_COLOR[i]);
+                oLineDraw.graphics.setStrokeStyle(LINES_WIDTH);
+                oLineDraw.graphics.moveTo(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY());
+                oLineDraw.graphics.lineTo(aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY());
+
+                var oCircle1 = new createjs.Shape();
+                oCircle1.graphics.beginFill("#fff").drawCircle(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), 10);
+
+                var oCircle2 = new createjs.Shape();
+                oCircle2.graphics.beginFill("#000").drawCircle(aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(), 10);
+
+                _oContainerStack.addChild(oLineDraw, oCircle2, oCircle1);
+
+            }
+        }
+
+        var oCutStack = this.createStack(aEdges, {
+            x: 0,
+            y: 0
+        }, oInfo, _oCurrentStack.getColor());
+
+        if (oPointOffset.x < 0 && oPointOffset.y < 0) {
+            oCutStack.setChildIndex(0);
+        } else if (oPointOffset.x > 0 && oPointOffset.y < 0) {
+            oCutStack.setChildIndex(0);
+        }
+        oCutStack.fallEffect();
+    };
+
+    this.newEdgesPosition = function(oEdgesMod) {
+        oEdgesMod.right.set(oEdgesMod.right.getPointA().getX() - oEdgesMod.point1.x,
+            oEdgesMod.right.getPointA().getY() - oEdgesMod.point1.y, oEdgesMod.right.getPointB().getX(),
+            oEdgesMod.right.getPointB().getY());
+
+        oEdgesMod.left.set(oEdgesMod.left.getPointA().getX(), oEdgesMod.left.getPointA().getY(),
+            oEdgesMod.left.getPointB().getX() - oEdgesMod.point2.x, oEdgesMod.left.getPointB().getY() - oEdgesMod.point2.y);
+
+        oEdgesMod.distance.set(oEdgesMod.left.getPointB().getX(), oEdgesMod.left.getPointB().getY(),
+            oEdgesMod.right.getPointA().getX(), oEdgesMod.right.getPointA().getY());
+    };
+
+    this.checkIntersectionPoint = function(oPrevEdge, oCurentEdge) {
+        var iRegOffsetHalf = 0;
+        var oVec1 = new CVector2(0, 0);
+        var oVec2 = new CVector2(0, 0);
+        var oPrevEdgeOffset = new CEdge(oPrevEdge.getPointA().getX() + iRegOffsetHalf, oPrevEdge.getPointA().getY() + iRegOffsetHalf,
+            oPrevEdge.getPointB().getX() + iRegOffsetHalf, oPrevEdge.getPointB().getY() + iRegOffsetHalf);
+
+        var iResult = intersect2D_Segments(oPrevEdgeOffset, oCurentEdge, oVec1, oVec2);
+
+        return {
+            vec1: oVec1,
+            vec2: oVec2,
+            result: iResult
+        };
+    };
+
+    this.createNewStack = function(aEdges, oOffset, bCut) {
+        var oInfo;
+        if (!bCut) {
+            playSound("perfect", 1, false);
+            _oCurrentStack.perfectPosition();
+            _oCurrentStack.setPosition(_oPrevStack.getPos().x - _oOffset.x, (_oPrevStack.getPos().y - _oOffset.y) - STACK_DEPTH_SIZE);
+            _oCurrentStack.updateEdgesPosition();
+            oInfo = {
+                x: _oCurrentStack.getPos().x + _oOffset.x - oOffset.x,
+                y: _oCurrentStack.getPos().y - STACK_DEPTH_SIZE + _oOffset.y - oOffset.y,
+                dir: STACKS_START_POSITION[_iStartPos].dir
+            };
+        } else {
+            playSound("cut", 1, false);
+            oInfo = {
+                x: _oCurrentStack.getPos().x - oOffset.x,
+                y: _oCurrentStack.getPos().y - STACK_DEPTH_SIZE - oOffset.y,
+                dir: STACKS_START_POSITION[_iStartPos].dir
+            };
+        }
+        _oOffset.x = oOffset.x;
+        _oOffset.y = oOffset.y;
+
+        var oCurrentStack = this.createStack(aEdges, oOffset, oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        });
+
+        oCurrentStack.setLimitPosition(this.getLimitPos(oInfo));
+
+        oCurrentStack.setPosition(oCurrentStack.getLimitPosition(3 - _iStartPos).x, oCurrentStack.getLimitPosition(3 - _iStartPos).y);
+        _aStacks.push(oCurrentStack);
+
+        _oPrevStack = _oCurrentStack;
+        _oCurrentStack = oCurrentStack;
+    };
+
+    this.createStack = function(aEdges, oOffset, oInfo, oColor) {
+        var oStackPos = _oCurrentStack.getPos();
+        var aLocalEdges = new Array();
+        for (var i = 0; i < aEdges.length; i++) {
+            aLocalEdges[i] = new CEdge(aEdges[i].getPointA().getX() - oStackPos.x + oOffset.x, aEdges[i].getPointA().getY() - oStackPos.y + oOffset.y,
+                aEdges[i].getPointB().getX() - oStackPos.x + oOffset.x, aEdges[i].getPointB().getY() - oStackPos.y + oOffset.y, START_EDGES_POSITION[i].type);
+        }
+
+        var oStack = new CStack(oInfo, oColor, aLocalEdges, _oContainerStack);
+
+        return oStack;
+    };
+
+    this.changeDirStack = function() {
+        if (_iStartPos === 1) {
+            _iStartPos = 0;
+        } else {
+            _iStartPos++;
+        }
+    };
+
+    this.moveContainerStack = function() {
+        _iContainerY += STACK_DEPTH_SIZE;
+        createjs.Tween.get(_oContainerStack, {
+            override: true
+        }).to({
+            y: _iContainerY
+        }, MS_SCROLL_CONTAINER_STACK, createjs.Ease.cubicOut).call(function() {
+
+        }, null, this);
+    };
+
+    this.getLimitPos = function(oPos) {
+        var aLimitPosition = new Array();
+        for (var i = 0; i < STACKS_LIMIT_POSITION.length; i++) {
+            aLimitPosition.push({
+                x: oPos.x + (DIRECTION_STACKS[i].x * STACKS_DISTANCE_OFFSET),
+                y: oPos.y + (DIRECTION_STACKS[i].y * STACKS_DISTANCE_OFFSET)
+            });
+        }
+        return aLimitPosition;
+    };
+
+
+    this.unload = function() {
+        _bStartGame = false;
+
+        _oInterface.unload();
+
+        s_oStage.removeAllChildren();
+
+        createjs.Tween.removeAllTweens();
+    };
+
+    this.onExit = function() {
+        $(s_oMain).trigger("end_session");
+        $(s_oMain).trigger("end_level", 1);
+        var oParent = this;
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            $(s_oMain).trigger("show_interlevel_ad");
+            oParent.unload();
+            setVolume("soundtrack", 1);
+            s_oMain.gotoMenu();
+        });
+    };
+
+    this._onStart = function() {
+        _iGameState = STATE_PLAY;
+        setVolume("soundtrack", 0.3);
+    };
+
+    this.restartGame = function() {
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            ignoreGlobalPause: true,
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            for (var i = 0; i < _aStacks.length; i++) {
+                _aStacks[i].unload();
+            }
+            _aStacks = new Array();
+            s_oGame.resetContainerStacks();
+            _oPrevStack = null;
+            _oOffset = {
+                x: 0,
+                y: 0
+            };
+            _iScore = 0;
+            _iPerfectCombo = 0;
+            _iStacksPlaced = 0;
+            _iContinuesUsed = 0;
+            _iCoinsBanked = 0;
+            _iLevel = 1;
+            _oInterface.refreshScoreText(_iScore);
+            s_oGame.restartColorGrandients();
+            s_oGame.createStartStacks();
+            s_oGame.startFade();
+            _oInterface.refreshBestScore(s_iBestScore, false);
+            _iGameState = STATE_PLAY;
+        });
+    };
+
+    this.unpause = function(bVal) {
+        _bStartGame = bVal;
+        if (bVal === true) {
+
+        } else {
+
+        }
+    };
+
+    this._onEnd = function() {
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unload();
+            $(s_oMain).trigger("end_level", 1);
+            $(s_oMain).trigger("end_session");
+            setVolume("soundtrack", 1);
+            s_oMain.gotoMenu();
+        });
+    };
+
+    this._updatePlay = function() {
+        if (_bStartGame) {
+            var iSpeedBonus = Math.floor(_iStacksPlaced / SPEED_UP_EVERY_STACKS);
+            if (iSpeedBonus > SPEED_UP_MAX_BONUS) {
+                iSpeedBonus = SPEED_UP_MAX_BONUS;
+            }
+            _oCurrentStack.update(STACK_VELOCITY + iSpeedBonus);
+            this.updateDroneFx();
+        }
+    };
+
+
+    this.createDroneFx = function() {
+        // ---- Operador con el control remoto (esquina inferior izquierda) ----
+        _oOperator = new createjs.Container();
+        _oOperator.x = 86;
+        _oOperator.y = CANVAS_HEIGHT - 6;
+        var oOp = new createjs.Shape();
+        var g = oOp.graphics;
+        g.beginFill("#263238").drawRect(-19, -50, 14, 50).drawRect(5, -50, 14, 50); // piernas
+        g.beginFill("#111111").drawRect(-23, -8, 20, 8).drawRect(3, -8, 20, 8); // zapatos
+        g.beginFill("#00ACC1").drawRoundRect(-23, -106, 46, 58, 9); // camisa
+        g.beginFill("#F2C79B").drawRect(16, -98, 27, 11); // brazo
+        g.beginFill("#263238").drawRoundRect(38, -106, 22, 15, 3); // control remoto
+        g.beginFill("#F2C79B").drawCircle(0, -122, 17); // cabeza
+        g.beginFill("#E53935").drawCircle(0, -128, 17); // gorra
+        g.beginFill("#B71C1C").drawRect(0, -132, 30, 7); // visera
+        g.beginFill("#263238").drawRect(-17, -116, 34, 5); // parte baja de la gorra
+        _oOperator.addChild(oOp);
+        var oSig1 = new createjs.Shape();
+        oSig1.graphics.setStrokeStyle(3).beginStroke("#FFFFFF").arc(66, -112, 9, -0.9, 0.9);
+        var oSig2 = new createjs.Shape();
+        oSig2.graphics.setStrokeStyle(3).beginStroke("#FFFFFF").arc(66, -112, 17, -0.9, 0.9);
+        oSig2.alpha = 0.5;
+        _oOperator.addChild(oSig1, oSig2);
+        createjs.Tween.get(oSig1, { loop: true }).to({ alpha: 0.15 }, 600).to({ alpha: 1 }, 600);
+        createjs.Tween.get(oSig2, { loop: true }).to({ alpha: 1 }, 600).to({ alpha: 0.15 }, 600);
+        createjs.Tween.get(_oOperator, { loop: true }).to({ y: CANVAS_HEIGHT - 12 }, 1400, createjs.Ease.sineInOut).to({ y: CANVAS_HEIGHT - 6 }, 1400, createjs.Ease.sineInOut);
+        s_oStage.addChild(_oOperator);
+
+        // ---- Dron que "lleva" el rectangulo ----
+        _oDroneFx = new createjs.Container();
+        _oDroneCables = new createjs.Shape();
+        _oDroneFx.addChild(_oDroneCables);
+        _oDrone = new createjs.Container();
+        var oBody = new createjs.Shape();
+        var gb = oBody.graphics;
+        gb.beginFill("#37474F").drawRoundRect(-46, -16, 92, 32, 10);
+        gb.beginFill("#FF7043").drawRoundRect(-46, -5, 92, 9, 4);
+        gb.beginFill("#263238").drawCircle(0, 8, 8);
+        gb.beginFill("#4DD0E1").drawCircle(0, 8, 4);
+        _oDrone.addChild(oBody);
+        _aRotors = [];
+        var aCorners = [[-58, -20], [58, -20], [-58, 20], [58, 20]];
+        for (var ri = 0; ri < aCorners.length; ri++) {
+            var oArm = new createjs.Shape();
+            oArm.graphics.beginFill("#455A64").drawRect(aCorners[ri][0] > 0 ? 30 : -58, aCorners[ri][1] > 0 ? 8 : -12, 28, 5);
+            _oDrone.addChild(oArm);
+            var oRotor = new createjs.Shape();
+            oRotor.graphics.beginFill("rgba(255,255,255,0.75)").drawEllipse(-17, -3, 34, 6);
+            oRotor.x = aCorners[ri][0];
+            oRotor.y = aCorners[ri][1];
+            _oDrone.addChild(oRotor);
+            _aRotors.push(oRotor);
+        }
+        _oDrone.x = CANVAS_WIDTH / 2;
+        _oDrone.y = 170;
+        _oDroneFx.addChild(_oDrone);
+        s_oStage.addChild(_oDroneFx);
+    };
+
+    this.updateDroneFx = function() {
+        if (!_oDroneFx || !_oCurrentStack) {
+            return;
+        }
+        _oDroneFx.visible = true;
+        var oPos = _oCurrentStack.getPosLocal();
+        var fBlockY = oPos.y;
+        var fTX = oPos.x;
+        var fTY = fBlockY - 128;
+        _oDrone.x += (fTX - _oDrone.x) * 0.16;
+        _oDrone.y += (fTY - _oDrone.y) * 0.16 + Math.sin(new Date().getTime() / 260) * 0.5;
+        for (var ri = 0; ri < _aRotors.length; ri++) {
+            _aRotors[ri].rotation += 42;
+        }
+        var gc = _oDroneCables.graphics;
+        gc.clear().setStrokeStyle(2).beginStroke("rgba(38,50,56,0.6)");
+        gc.moveTo(_oDrone.x - 26, _oDrone.y + 14).lineTo(oPos.x - 42, fBlockY + 4);
+        gc.moveTo(_oDrone.x + 26, _oDrone.y + 14).lineTo(oPos.x + 42, fBlockY + 4);
+    };
+
+    this.update = function() {
+
+        switch (_iGameState) {
+            case STATE_INIT:
+
+                break;
+            case STATE_PLAY:
+                this._updatePlay();
+                break;
+            case STATE_FINISH:
+
+                break;
+            case STATE_PAUSE:
+
+                break;
+        }
+    };
+
+    s_oGame = this;
+
+    STACK_VELOCITY = oData.stack_velocity;
+    NUM_LEVEL_FOR_ADS = oData.num_levels_for_ads;
+
+
+    this._init();
+}
+
+var s_oGame;
+/* ==== classes/CInterface.js ==== */
+function CInterface(iPlayerTeam, iOpponentTeam) {
+    var _pStartPosAudio;
+    var _pStartPosExit;
+    var _pStartPosRestart;
+    var _pStartPosFullscreen;
+
+    var _oButExit;
+    var _oButRestart;
+    var _oButStart;
+    var _oHitArea;
+    var _oHelpPanel;
+    var _oAudioToggle;
+    var _oLosePanel;
+    var _oWinPanel;
+    var _oScoreBoard;
+    var _oController;
+    var _oPerfectText;
+    var _oPause;
+    var _oLevelBoard;
+    var _oCoinText;
+    var _oCoinTextStroke;
+    var _oLevelText;
+    var _oLevelTextStroke;
+    var _oButFullscreen;
+    var _fRequestFullScreen = null;
+    var _fCancelFullScreen = null;
+
+    this._init = function() {
+
+        var oSprite = s_oSpriteLibrary.getSprite('but_exit');
+        _pStartPosExit = {
+            x: CANVAS_WIDTH - (oSprite.height / 2) - 15,
+            y: (oSprite.height / 2) + 15
+        };
+        _oButExit = new CGfxButton(_pStartPosExit.x, _pStartPosExit.y, oSprite, s_oStage);
+        _oButExit.addEventListener(ON_MOUSE_UP, this._onExit, this);
+
+        var oSprite = s_oSpriteLibrary.getSprite('but_restart_small');
+        _pStartPosRestart = {
+            x: _pStartPosExit.x - oSprite.height - 15,
+            y: _pStartPosExit.y
+        };
+        _oButRestart = new CGfxButton(_pStartPosRestart.x, _pStartPosRestart.y, oSprite, s_oStage);
+        _oButRestart.addEventListener(ON_MOUSE_UP, this._onRestart, this);
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            var oSprite = s_oSpriteLibrary.getSprite('audio_icon');
+            _pStartPosAudio = {
+                x: _pStartPosRestart.x - oSprite.height - 15,
+                y: _pStartPosExit.y
+            };
+            _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
+            _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
+        } else {
+            _pStartPosAudio = _pStartPosRestart;
+        }
+
+        var doc = window.document;
+        var docEl = doc.documentElement;
+        _fRequestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+        _fCancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+        if (ENABLE_FULLSCREEN === false) {
+            _fRequestFullScreen = false;
+        }
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            oSprite = s_oSpriteLibrary.getSprite("but_fullscreen")
+            _pStartPosFullscreen = {
+                x: _pStartPosAudio.x - oSprite.width / 2 - 15,
+                y: _pStartPosExit.y
+            };
+            _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
+            _oButFullscreen.addEventListener(ON_MOUSE_UP, this._onFullscreen, this);
+        }
+
+        _oScoreBoard = new CScoreBoard(s_oStage);
+
+        _oPerfectText = new CTextPerfect(s_oStage);
+
+        // V3: HUD de monedas (arriba a la izquierda, bajo el marcador)
+        var oCoinIcon = new createjs.Shape();
+        oCoinIcon.graphics.beginFill("#FFC93C").drawCircle(0, 0, 16);
+        oCoinIcon.graphics.beginFill("#F5A623").drawCircle(0, 0, 11);
+        oCoinIcon.x = 26;
+        oCoinIcon.y = 128;
+        s_oStage.addChild(oCoinIcon);
+        _oCoinTextStroke = new createjs.Text("0", "30px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oCoinTextStroke.x = 50;
+        _oCoinTextStroke.y = 128;
+        _oCoinTextStroke.textBaseline = "middle";
+        _oCoinTextStroke.outline = 3;
+        s_oStage.addChild(_oCoinTextStroke);
+        _oCoinText = new createjs.Text("0", "30px " + FONT_GAME, "#FFD94A");
+        _oCoinText.x = 50;
+        _oCoinText.y = 128;
+        _oCoinText.textBaseline = "middle";
+        s_oStage.addChild(_oCoinText);
+
+        // V3: HUD de nivel (arriba en el centro)
+        _oLevelTextStroke = new createjs.Text("", "30px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oLevelTextStroke.x = CANVAS_WIDTH / 2;
+        _oLevelTextStroke.y = 42;
+        _oLevelTextStroke.textAlign = "center";
+        _oLevelTextStroke.textBaseline = "middle";
+        _oLevelTextStroke.outline = 3;
+        s_oStage.addChild(_oLevelTextStroke);
+        _oLevelText = new createjs.Text("", "30px " + FONT_GAME, "#FFFFFF");
+        _oLevelText.x = CANVAS_WIDTH / 2;
+        _oLevelText.y = 42;
+        _oLevelText.textAlign = "center";
+        _oLevelText.textBaseline = "middle";
+        s_oStage.addChild(_oLevelText);
+
+        this.createButStart();
+
+        this.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    };
+
+    this.createButStart = function() {
+        _oHitArea = new createjs.Shape();
+        _oHitArea.graphics.beginFill("rgba(0,0,0,0.01)").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oHitArea.on("click", function() {});
+        s_oStage.addChild(_oHitArea);
+        var oSpriteButStart = s_oSpriteLibrary.getSprite("but_start");
+        _oButStart = new CGfxButton(CANVAS_WIDTH_HALF, CANVAS_HEIGHT_HALF, oSpriteButStart, s_oStage);
+        _oButStart.addEventListener(ON_MOUSE_UP, this._onMouseUpStart, this);
+        _oButStart.pulseAnimation();
+    };
+
+    this.refreshButtonPos = function(iNewX, iNewY) {
+        _oButExit.setPosition(_pStartPosExit.x - iNewX, iNewY + _pStartPosExit.y);
+        _oButRestart.setPosition(_pStartPosRestart.x - iNewX, iNewY + _pStartPosRestart.y);
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle.setPosition(_pStartPosAudio.x - iNewX, iNewY + _pStartPosAudio.y);
+        }
+
+        var oPosScore = _oScoreBoard.getStartPosScore();
+        _oScoreBoard.setPosScore(oPosScore.x + iNewX, oPosScore.y + iNewY);
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.setPosition(_pStartPosFullscreen.x - iNewX, _pStartPosFullscreen.y + iNewY);
+        }
+
+        _oPerfectText.updatePoints(iNewX, iNewY);
+    };
+
+    this._onMouseUpStart = function() {
+        _oHitArea.removeAllEventListeners();
+        s_oStage.removeChild(_oHitArea);
+        s_oGame._onStart();
+        _oButStart.unload();
+        _oButStart = null;
+    };
+
+    this.unload = function() {
+        _oButExit.unload();
+        _oButExit = null;
+
+
+        _oButRestart.unload();
+        _oButRestart = null;
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle.unload();
+            _oAudioToggle = null;
+        }
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.unload();
+        }
+
+        s_oInterface = null;
+    };
+
+    this.createHelpPanel = function() {
+        _oHelpPanel = new CHelpPanel(0, 0, s_oSpriteLibrary.getSprite('msg_box'));
+    };
+
+    this.createWinPanel = function(iScore) {
+        _oWinPanel = new CWinPanel(s_oSpriteLibrary.getSprite("msg_box"));
+        _oWinPanel.show(iScore);
+    };
+
+    this.unloadHelpPanel = function() {
+        if (_oHelpPanel) {
+            _oHelpPanel.unload();
+            _oHelpPanel = null;
+        }
+    };
+
+    this.createPauseInterface = function() {
+        _oPause = new CPause();
+    };
+
+    this.refreshScoreText = function(iScore) {
+        _oScoreBoard.refreshTextScore(iScore);
+    };
+
+    this.refreshCoinsHud = function(iVal) {
+        if (_oCoinText) {
+            _oCoinText.text = "" + iVal;
+            _oCoinTextStroke.text = "" + iVal;
+        }
+    };
+
+    this.refreshLevelHud = function(iLevel, iProg) {
+        if (_oLevelText) {
+            var sz = "NIVEL " + iLevel + "  \u00B7  " + iProg + "/" + STACKS_PER_LEVEL;
+            _oLevelText.text = sz;
+            _oLevelTextStroke.text = sz;
+        }
+    };
+
+    this.refreshBestScore = function(iScore, bAnim) {
+        _oScoreBoard.refreshTextBestScore(iScore, bAnim);
+    };
+
+    this.animPerfectText = function(szText) {
+        _oPerfectText.animText(szText);
+    };
+
+    this.refreshLevelText = function(iLevel) {
+        _oLevelBoard.refreshTextLevel(iLevel);
+    };
+
+    this.unloadPause = function() {
+        _oPause.unload();
+        _oPause = null;
+    };
+
+    this.subEffect = function(iScore) {
+        _oScoreBoard.effectSubtractScore(iScore);
+    };
+
+    this.resetFullscreenBut = function() {
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.setActive(s_bFullscreen);
+        }
+    };
+
+    this._onFullscreen = function() {
+        if (s_bFullscreen) {
+            _fCancelFullScreen.call(window.document);
+        } else {
+            _fRequestFullScreen.call(window.document.documentElement);
+        }
+
+        sizeHandler();
+    };
+
+
+    this._onAudioToggle = function() {
+        Howler.mute(s_bAudioActive);
+        s_bAudioActive = !s_bAudioActive;
+    };
+
+    this._onExit = function() {
+        var _oAreYouSure = new CAreYouSurePanel(s_oStage);
+        _oAreYouSure.show();
+    };
+
+    this.blockCommand = function(bVal) {
+        if (s_bMobile)
+            _oController.block(bVal);
+    };
+
+    this._onRestart = function() {
+        s_oGame.restartGame();
+    };
+
+
+    s_oInterface = this;
+
+    this._init(iPlayerTeam, iOpponentTeam);
+
+    return this;
+}
+
+var s_oInterface = null;
+/* ==== classes/CHelpPanel.js ==== */
+function CHelpPanel(iXPos, iYPos, oSprite) {
+    var _oHelpBg;
+    var _oGroup;
+    var _oPage1Container;
+    var _oFade;
+    var _oGroup;
+    var _oButContinue;
+    var _oArrowPower;
+    var _oArrowRotate;
+    var _oPosPower;
+    var _oInputPower;
+    var _oInputRotate;
+    var _bClick = false;
+
+    this._init = function(iXPos, iYPos, oSprite) {
+        _oHelpBg = createBitmap(oSprite);
+        _oHelpBg.x = CANVAS_WIDTH * 0.5;
+        _oHelpBg.y = CANVAS_HEIGHT * 0.5;
+        _oHelpBg.regX = oSprite.width * 0.5;
+        _oHelpBg.regY = oSprite.height * 0.5;
+
+        _oGroup = new createjs.Container();
+        _oGroup.x = iXPos;
+        _oGroup.y = iYPos;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        _oGroup.addChild(_oFade);
+
+        _oGroup.addChild(_oHelpBg);
+
+        s_oStage.addChild(_oGroup);
+
+        _oGroup.on("pressup", function() {
+            s_oHelpPanel._onExitHelp();
+        }, null, true);
+
+        _oPage1Container = new createjs.Container();
+        _oPage1Container.alpha = 0;
+        this.page1(_oPage1Container);
+
+
+        if (!s_bMobile)
+            _oFade.cursor = "pointer";
+    };
+
+    this.page1 = function(oContainer) {
+
+        var oTextMatchStroke;
+        oTextMatchStroke = new createjs.Text(TEXT_CONTROLS, "32px " + FONT_GAME, "#ff6000");
+        oTextMatchStroke.x = CANVAS_WIDTH * 0.5;
+        oTextMatchStroke.y = CANVAS_HEIGHT * 0.5 - 200;
+        oTextMatchStroke.textAlign = "center";
+        oTextMatchStroke.outline = 5;
+        oContainer.addChild(oTextMatchStroke);
+
+        var oTextMatch;
+        oTextMatch = new createjs.Text(TEXT_CONTROLS, "32px " + FONT_GAME, TEXT_COLOR);
+        oTextMatch.x = CANVAS_WIDTH * 0.5;
+        oTextMatch.y = oTextMatchStroke.y;
+        oTextMatch.textAlign = "center";
+        oContainer.addChild(oTextMatch);
+
+        _oPosPower = {
+            x: CANVAS_WIDTH_HALF,
+            y: 340
+        };
+
+        _oArrowPower = new CArrow(_oPosPower.x, _oPosPower.y, oContainer);
+
+        _oArrowPower.animateMask(1000);
+
+        var oSpriteBall = s_oSpriteLibrary.getSprite("ball");
+
+        var oSpriteInput;
+        if (s_bMobile) {
+            oSpriteInput = s_oSpriteLibrary.getSprite("help_touch");
+        } else {
+            oSpriteInput = s_oSpriteLibrary.getSprite("help_mouse");
+        }
+
+        _oInputPower = createBitmap(oSpriteInput);
+
+        _oInputPower.x = _oPosPower.x - 130;
+        _oInputPower.y = _oPosPower.y - 10;
+        _oInputPower.regX = oSpriteInput.width * 0.5;
+        _oInputPower.regY = oSpriteInput.height * 0.5;
+        oContainer.addChild(_oInputPower);
+
+        var oBallPower = new CBall(_oPosPower.x, _oPosPower.y, null, oSpriteBall, oContainer);
+
+        this.animateInputPower(1000);
+
+        _oArrowRotate = new CArrow(_oPosPower.x, _oPosPower.y + 160, oContainer);
+        _oArrowRotate.animateRotation(1000);
+        _oArrowRotate.mask(100);
+
+        _oInputRotate = createBitmap(oSpriteInput);
+        _oInputRotate.x = _oPosPower.x - 150;
+        _oInputRotate.y = _oPosPower.y + 160;
+        _oInputRotate.regX = oSpriteInput.width * 0.5;
+        _oInputRotate.regY = oSpriteInput.height * 0.5;
+        oContainer.addChild(_oInputRotate);
+
+        var oBallRotate = new CBall(_oPosPower.x, _oPosPower.y + 160, null, oSpriteBall, oContainer);
+
+        this.animateInputRotate(1000);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.Ease.cubicOut);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+
+        _oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5 + 310, CANVAS_HEIGHT * 0.5 + 145, oSpriteContinue, oContainer);
+        _oButContinue.addEventListener(ON_MOUSE_UP, this._onExitHelp, this);
+        _oButContinue.pulseAnimation();
+
+        s_oStage.addChild(oContainer);
+    };
+
+    this.animateInputPower = function(iTime) {
+        createjs.Tween.get(_oInputPower).to({
+            x: _oPosPower.x - 230
+        }, iTime, createjs.Ease.cubicInOut).call(function() {
+            createjs.Tween.get(_oInputPower).to({
+                x: _oPosPower.x - 130
+            }, iTime, createjs.Ease.cubicInOut).call(function() {
+                s_oHelpPanel.animateInputPower(iTime);
+            });
+        });
+    };
+
+    this.animateInputRotate = function(iTime) {
+        createjs.Tween.get(_oInputRotate).to({
+            y: _oPosPower.y + 60
+        }, iTime, createjs.Ease.cubicInOut).call(function() {
+            createjs.Tween.get(_oInputRotate).to({
+                y: _oPosPower.y + 180
+            }, iTime, createjs.Ease.cubicInOut).call(function() {
+                s_oHelpPanel.animateInputRotate(iTime);
+            });
+        });
+    };
+
+
+    this.unload = function() {
+        s_oStage.removeChild(_oGroup, _oPage1Container);
+        s_oHelpPanel = null;
+        _oGroup.off("pressup", function() {
+            s_oHelpPanel._onExitHelp();
+        }, null, true);
+        _oButContinue.unload();
+        _oButContinue = null;
+        createjs.Tween.removeAllTweens();
+    };
+
+    this._onExitHelp = function() {
+        if (_bClick) {
+            return;
+        }
+        _bClick = true;
+
+        var oParent = this;
+        createjs.Tween.get(_oPage1Container).to({
+            alpha: 0
+        }, 300, createjs.Ease.cubicOut).call(function() {
+            oParent.unload();
+            s_oGame._onExitHelp();
+        });
+    };
+
+    s_oHelpPanel = this;
+
+    this._init(iXPos, iYPos, oSprite);
+
+}
+
+var s_oHelpPanel = null;
+/* ==== classes/CWinPanel.js ==== */
+function CWinPanel(oSpriteBg, bEnd) {
+
+    var _oBg;
+    var _oTitleTextStoke;
+    var _oTitleText;
+    var _oNewScoreTextStroke;
+    var _oNewScoreText;
+    var _oBestScoreTextStroke;
+    var _oBestScoreText;
+    var _oGroup;
+    var _oButMenu;
+    var _oButRestart;
+    var _oButContinue;
+    var _oContinueInfoText;
+    var _oContinueInfoTextStroke;
+    var _bRewardPending = false;
+    var _bUnloaded = false;
+    var _oFlagContainer;
+
+    this._init = function(oSpriteBg) {
+        var iSizeFontSecondaryText = 50;
+
+        _oGroup = new createjs.Container();
+        _oGroup.alpha = 0;
+        _oGroup.visible = false;
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oGroup.addChild(oFade);
+
+        _oBg = createBitmap(oSpriteBg);
+        _oBg.x = CANVAS_WIDTH_HALF;
+        _oBg.y = CANVAS_HEIGHT_HALF;
+        _oBg.regX = oSpriteBg.width * 0.5;
+        _oBg.regY = oSpriteBg.height * 0.5;
+        _oGroup.addChild(_oBg);
+
+        _oTitleTextStoke = new createjs.Text("", "100px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oTitleTextStoke.x = CANVAS_WIDTH / 2;
+        _oTitleTextStoke.y = 500;
+        _oTitleTextStoke.textAlign = "center";
+        _oTitleTextStoke.outline = 5;
+
+        _oGroup.addChild(_oTitleTextStoke);
+
+        _oTitleText = new createjs.Text("", "100px " + FONT_GAME, TEXT_COLOR);
+        _oTitleText.x = CANVAS_WIDTH / 2;
+        _oTitleText.y = _oTitleTextStoke.y;
+        _oTitleText.textAlign = "center";
+
+        _oGroup.addChild(_oTitleText);
+
+        _oNewScoreTextStroke = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oNewScoreTextStroke.x = CANVAS_WIDTH / 2;
+        _oNewScoreTextStroke.y = CANVAS_HEIGHT_HALF - 50;
+        _oNewScoreTextStroke.textAlign = "center";
+        _oNewScoreTextStroke.outline = 5;
+
+        _oGroup.addChild(_oNewScoreTextStroke);
+
+        _oNewScoreText = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR);
+        _oNewScoreText.x = CANVAS_WIDTH / 2;
+        _oNewScoreText.y = _oNewScoreTextStroke.y;
+        _oNewScoreText.textAlign = "center";
+
+        _oGroup.addChild(_oNewScoreText);
+
+        _oBestScoreTextStroke = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oBestScoreTextStroke.x = CANVAS_WIDTH / 2;
+        _oBestScoreTextStroke.y = CANVAS_HEIGHT_HALF + 50;
+        _oBestScoreTextStroke.textAlign = "center";
+        _oBestScoreTextStroke.outline = 5;
+
+        _oGroup.addChild(_oBestScoreTextStroke);
+
+        _oBestScoreText = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR);
+        _oBestScoreText.x = CANVAS_WIDTH / 2;
+        _oBestScoreText.y = _oBestScoreTextStroke.y;
+        _oBestScoreText.textAlign = "center";
+
+        _oGroup.addChild(_oBestScoreText);
+
+        var oSpriteButRestart = s_oSpriteLibrary.getSprite("but_restart");
+        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + 290, CANVAS_HEIGHT * 0.5 + 130, oSpriteButRestart, _oGroup);
+        _oButRestart.pulseAnimation();
+        _oButRestart.addEventListener(ON_MOUSE_DOWN, this._onRestart, this);
+
+        var oSpriteButHome = s_oSpriteLibrary.getSprite("but_home");
+        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - 290, CANVAS_HEIGHT * 0.5 + 130, oSpriteButHome, _oGroup);
+        _oButMenu.addEventListener(ON_MOUSE_DOWN, this._onExit, this);
+
+        var oSpriteButPlay = s_oSpriteLibrary.getSprite("but_play");
+        _oButContinue = new CTextButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 130, oSpriteButPlay, TEXT_CONTINUE, FONT_GAME, TEXT_COLOR, 46, _oGroup);
+        _oButContinue.addEventListener(ON_MOUSE_UP, this._onContinueRequest, this);
+
+        _oContinueInfoTextStroke = new createjs.Text("", "34px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oContinueInfoTextStroke.x = CANVAS_WIDTH / 2;
+        _oContinueInfoTextStroke.y = CANVAS_HEIGHT_HALF + 262;
+        _oContinueInfoTextStroke.textAlign = "center";
+        _oContinueInfoTextStroke.outline = 4;
+        _oGroup.addChild(_oContinueInfoTextStroke);
+
+        _oContinueInfoText = new createjs.Text("", "34px " + FONT_GAME, TEXT_COLOR);
+        _oContinueInfoText.x = CANVAS_WIDTH / 2;
+        _oContinueInfoText.y = _oContinueInfoTextStroke.y;
+        _oContinueInfoText.textAlign = "center";
+        _oGroup.addChild(_oContinueInfoText);
+
+        _oFlagContainer = new createjs.Container();
+
+        _oGroup.addChild(_oFlagContainer);
+
+        _oGroup.on("click", function() {});
+
+        s_oStage.addChild(_oGroup);
+
+    };
+
+    this.unload = function() {
+        _bUnloaded = true;
+        _oGroup.removeAllEventListeners();
+        s_oStage.removeChild(_oGroup);
+        if (_oButContinue) {
+            _oButContinue.unload();
+            _oButContinue = null;
+        }
+        if (_oButMenu) {
+            _oButMenu.unload();
+            _oButMenu = null;
+        }
+
+        if (_oButRestart) {
+            _oButRestart.unload();
+            _oButRestart = null;
+        }
+
+    };
+
+    this.show = function(iScore) {
+
+        _oTitleTextStoke.text = TEXT_GAMEOVER;
+        _oTitleText.text = TEXT_GAMEOVER;
+
+        _oNewScoreTextStroke.text = TEXT_SCORE + ": " + iScore;
+        _oNewScoreText.text = TEXT_SCORE + ": " + iScore;
+
+        _oBestScoreTextStroke.text = TEXT_BEST_SCORE + ": " + s_iBestScore;
+        _oBestScoreText.text = TEXT_BEST_SCORE + ": " + s_iBestScore;
+
+        var iContinuesLeft = s_oGame.getContinuesLeft();
+        if (iContinuesLeft > 0) {
+            _oButContinue.setVisible(true);
+            _oContinueInfoTextStroke.text = TEXT_CONTINUE_INFO + " - " + TEXT_CONTINUES_LEFT + iContinuesLeft;
+            _oContinueInfoText.text = _oContinueInfoTextStroke.text;
+        } else {
+            _oButContinue.setVisible(false);
+            _oContinueInfoTextStroke.text = TEXT_NO_CONTINUES;
+            _oContinueInfoText.text = TEXT_NO_CONTINUES;
+        }
+
+        _oGroup.visible = true;
+
+        createjs.Tween.get(_oGroup).wait(MS_WAIT_SHOW_GAME_OVER_PANEL).to({
+            alpha: 1
+        }, 1250, createjs.Ease.cubicOut).call(function() {
+            if (s_oAdsLevel === NUM_LEVEL_FOR_ADS) {
+                $(s_oMain).trigger("show_interlevel_ad");
+                s_oAdsLevel = 1;
+            } else {
+                s_oAdsLevel++;
+            }
+        });
+
+        $(s_oMain).trigger("save_score", iScore);
+		gradle.save_score(iScore, 0);
+        $(s_oMain).trigger("share_event", iScore);
+    };
+
+    this._onContinueRequest = function() {
+        if (_bRewardPending || _bUnloaded) {
+            return;
+        }
+        _bRewardPending = true;
+        gradle.event('btn_continue');
+        var oParent = this;
+        gradle.requestReward(function(szState) {
+            _bRewardPending = false;
+            if (_bUnloaded) {
+                return;
+            }
+            if (szState === 'yes') {
+                oParent._onContinue();
+            }
+        });
+    };
+
+    this._onContinue = function() {
+        var oParent = this;
+        createjs.Tween.get(_oGroup, {
+            override: true
+        }).to({
+            alpha: 0
+        }, 750, createjs.Ease.cubicOut).call(function() {
+            oParent.unload();
+        });
+
+        s_oGame.onContinue();
+    };
+
+    this._onRestart = function() {
+        _oButRestart.block(true);
+        this.unload();
+		gradle.event('btn_retry');
+        s_oGame.restartGame();
+    };
+
+    this._onExit = function() {
+
+        this.unload();
+
+        s_oGame.onExit();
+    };
+
+    this._init(oSpriteBg, bEnd);
+
+    return this;
+}
+/* ==== classes/CShopPanel.js ==== */
+function CShopPanel() {
+    var _oGroup;
+    var _oButClose;
+
+    var ITEMS = [
+        { id: "neon", type: "skin", name: "Bloques NEÓN", price: 150, swatch: "#FF1744" },
+        { id: "oro", type: "skin", name: "Bloques ORO", price: 300, swatch: "#FFD94A" },
+        { id: "dulce", type: "skin", name: "Bloques DULCE", price: 200, swatch: "#FFB3D9" },
+        { id: "oceano", type: "skin", name: "Bloques OCÉANO", price: 250, swatch: "#00B4D8" },
+        { id: "clasico", type: "skin", name: "Bloques CLÁSICO", price: 0, swatch: "#FF8B58" },
+        { id: "atardecer", type: "bg", name: "Fondo ATARDECER", price: 250, swatch: "#FF9E6B" },
+        { id: "noche", type: "bg", name: "Fondo CIUDAD NOCHE", price: 400, swatch: "#283593" },
+        { id: "pradera", type: "bg", name: "Fondo PRADERA", price: 0, swatch: "#7EC850" },
+        { id: "seguir", type: "extra", name: "+1 SEGUIR por partida", price: 120, swatch: "#FFC93C" }
+    ];
+
+    function makeText(szText, iSize, szColor, x, y, szAlign) {
+        var oT = new createjs.Text(szText, iSize + "px " + FONT_GAME, szColor);
+        oT.x = x;
+        oT.y = y;
+        oT.textAlign = szAlign || "left";
+        oT.textBaseline = "middle";
+        _oGroup.addChild(oT);
+        return oT;
+    }
+
+    function makeButton(x, y, szLabel, bEquipped, oItem) {
+        var iW = 218, iH = 58;
+        var oBtn = new createjs.Container();
+        oBtn.x = x;
+        oBtn.y = y;
+        var oBg = new createjs.Shape();
+        oBg.graphics.beginFill(bEquipped ? "#8D6E00" : "#43A047").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBg.graphics.setStrokeStyle(2).beginStroke(bEquipped ? "#FFD94A" : "#2E7D32").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBtn.addChild(oBg);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#FFFFFF").drawRect(-iW / 2, -iH / 2, iW, iH);
+        oBtn.hitArea = oHit;
+        var oT = new createjs.Text(szLabel, "27px " + FONT_GAME, "#FFFFFF");
+        oT.textAlign = "center";
+        oT.textBaseline = "middle";
+        oBtn.addChild(oT);
+        oBtn.cursor = "pointer";
+        oBtn.on("click", function() {
+            s_oShopPanel._onItemTap(oItem);
+        });
+        _oGroup.addChild(oBtn);
+        return oBtn;
+    }
+
+    this._init = function() {
+        _oGroup = new createjs.Container();
+        s_oStage.addChild(_oGroup);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.6;
+        _oGroup.addChild(oFade);
+
+        var oPanel = new createjs.Shape();
+        oPanel.graphics.beginFill("#1F2430").drawRoundRect(56, 96, CANVAS_WIDTH - 112, 1168, 26);
+        oPanel.graphics.setStrokeStyle(3).beginStroke("#FFC93C").drawRoundRect(56, 96, CANVAS_WIDTH - 112, 1168, 26);
+        _oGroup.addChild(oPanel);
+
+        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 152, "center");
+        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 200, "center");
+        if (typeof s_szShopMsg !== "undefined" && s_szShopMsg) {
+            makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 240, "center");
+            s_szShopMsg = "";
+        }
+
+        var oSpriteClose = s_oSpriteLibrary.getSprite("but_exit");
+        _oButClose = new CGfxButton(CANVAS_WIDTH - 108, 150, oSpriteClose, _oGroup);
+        _oButClose.addEventListener(ON_MOUSE_UP, this._onClose, this);
+
+        var aOwned = getOwnedItems();
+        var szSkin = getItem("box_skin") || "clasico";
+        var szBg = getItem("box_bg") || "pradera";
+        var iExtra = getExtraContinues();
+
+        var aSections = [
+            { label: "BLOQUES", y: 292, from: 0, to: 5 },
+            { label: "FONDOS", y: 748, from: 5, to: 8 },
+            { label: "EXTRA", y: 1022, from: 8, to: 9 }
+        ];
+        for (var si = 0; si < aSections.length; si++) {
+            var oSec = aSections[si];
+            makeText(oSec.label, 28, "#4DD0E1", 96, oSec.y, "left");
+            var iRowY = oSec.y + 44;
+            for (var ii = oSec.from; ii < oSec.to; ii++) {
+                var oItem = ITEMS[ii];
+                var oSw = new createjs.Shape();
+                oSw.graphics.beginFill(oItem.swatch).drawRoundRect(96, iRowY - 17, 34, 34, 7);
+                _oGroup.addChild(oSw);
+                makeText(oItem.name, 29, "#FFFFFF", 146, iRowY, "left");
+
+                var szLabel;
+                var bEquipped = false;
+                var bOwned = aOwned.indexOf(oItem.id) !== -1;
+                if (oItem.type === "extra") {
+                    szLabel = iExtra >= 2 ? "MÁXIMO" : (oItem.price + " MON.");
+                } else if (!bOwned) {
+                    szLabel = oItem.price + " MON.";
+                } else if ((oItem.type === "skin" && szSkin === oItem.id) || (oItem.type === "bg" && szBg === oItem.id)) {
+                    szLabel = "EQUIPADO";
+                    bEquipped = true;
+                } else {
+                    szLabel = "EQUIPAR";
+                }
+                makeButton(648, iRowY, szLabel, bEquipped, oItem);
+                iRowY += 84;
+            }
+        }
+
+        makeText("OBJETIVOS (recompensas en monedas)", 26, "#4DD0E1", 96, 1128, "left");
+        var aDone = getObjDone();
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            var oObj = OBJECTIVES[oi];
+            var bDone = aDone.indexOf(oObj.id) !== -1;
+            makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 24, bDone ? "#A8E6CF" : "#CFD8DC", 96, 1164 + oi * 32, "left");
+        }
+    };
+
+    this._onItemTap = function(oItem) {
+        var aOwned = getOwnedItems();
+        var bOwned = aOwned.indexOf(oItem.id) !== -1;
+
+        if (oItem.type === "extra") {
+            var iExtra = getExtraContinues();
+            if (iExtra >= 2) {
+                s_szShopMsg = "Ya tienes el máximo de SEGUIR extra";
+            } else if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                saveItem("box_extra_cont", iExtra + 1);
+                s_szShopMsg = "¡Comprado! Ahora tienes " + (iExtra + 1) + " SEGUIR extra";
+            }
+        } else if (!bOwned) {
+            if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                aOwned.push(oItem.id);
+                setOwnedItems(aOwned);
+                this._equip(oItem);
+                s_szShopMsg = "¡Comprado y equipado!";
+            }
+        } else {
+            this._equip(oItem);
+            s_szShopMsg = "¡Equipado!";
+        }
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._equip = function(oItem) {
+        if (oItem.type === "skin") {
+            saveItem("box_skin", oItem.id);
+            applyEquippedSkin();
+        } else if (oItem.type === "bg") {
+            saveItem("box_bg", oItem.id);
+        }
+    };
+
+    this._onClose = function() {
+        playSound("click", 1, false);
+        this.unload();
+    };
+
+    this.unload = function() {
+        if (_oButClose) {
+            _oButClose.unload();
+            _oButClose = null;
+        }
+        if (_oGroup) {
+            s_oStage.removeChild(_oGroup);
+            _oGroup = null;
+        }
+        if (s_oMenu && s_oMenu.refreshMenuCoins) {
+            s_oMenu.refreshMenuCoins();
+        }
+        s_oShopPanel = null;
+    };
+
+    this._init();
+}
+
+var s_oShopPanel;
+var s_szShopMsg = "";
+
+/* ==== classes/CCreditsPanel.js ==== */
+function CCreditsPanel() {
+    var properties;
+    var table;
+    var module;
+    var lightPosition;
+    var cameraPosition;
+    var target;
+    var style;
+    var object;
+    var currentShadingPosition;
+    var doc;
+    var _0x3fc6xc = 0;
+    this._init = function() {
+        doc = new createjs.Container;
+        s_oStage["addChild"](doc);
+        var READY = new createjs.Shape;
+        READY["graphics"]["beginFill"]("black")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        READY["alpha"] = 0.6;
+        doc["addChild"](READY);
+        var props = s_oSpriteLibrary["getSprite"]("msg_box");
+        properties = createBitmap(props);
+        properties["x"] = CANVAS_WIDTH_HALF;
+        properties["y"] = CANVAS_HEIGHT_HALF;
+        properties["regX"] = props["width"] * 0.5;
+        properties["regY"] = props["height"] * 0.5;
+        doc["addChild"](properties);
+        target = new createjs.Shape;
+        target["graphics"]["beginFill"]("#0f0f0f")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        target["alpha"] = 0.01;
+        target["on"]("click", this._onLogoButRelease);
+        target["cursor"] = "pointer";
+        doc["addChild"](target);
+        var globals = new createjs.Shape;
+        globals["graphics"]["beginFill"]("#0f0f0f")["drawRect"](CANVAS_WIDTH - EDGEBOARD_X * 2, CANVAS_HEIGHT - EDGEBOARD_Y * 2, EDGEBOARD_X * 2, EDGEBOARD_Y * 2);
+        globals["alpha"] = 0.01;
+        globals["on"]("click", this["secret"]);
+        globals["cursor"] = "pointer";
+        doc["addChild"](globals);
+        var options = s_oSpriteLibrary["getSprite"]("but_exit");
+        currentShadingPosition = {
+            x: CANVAS_WIDTH * 0.5 + 330,
+            y: 510
+        };
+        module = new CGfxButton(currentShadingPosition["x"], currentShadingPosition["y"], options, doc);
+        module["addEventListener"](ON_MOUSE_UP, this["unload"], this);
+        cameraPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        cameraPosition["textAlign"] = "center";
+        cameraPosition["textBaseline"] = "alphabetic";
+        cameraPosition["x"] = CANVAS_WIDTH / 2;
+        cameraPosition["y"] = 560;
+        cameraPosition["outline"] = 1;
+        doc["addChild"](cameraPosition);
+        lightPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR);
+        lightPosition["textAlign"] = "center";
+        lightPosition["textBaseline"] = "alphabetic";
+        lightPosition["x"] = cameraPosition["x"];
+        lightPosition["y"] = cameraPosition["y"];
+        doc["addChild"](lightPosition);
+        options = s_oSpriteLibrary["getSprite"]("logo_ctl");
+        table = createBitmap(options);
+        table["regX"] = options["width"] / 2;
+        table["regY"] = options["height"] / 2;
+        table["x"] = CANVAS_WIDTH / 2;
+        table["y"] = cameraPosition["y"] + 100;
+        doc["addChild"](table);
+        object = new createjs.Text("www.institutjacon.com", "50px " + FONT_GAME, TEXT_COLOR_STROKE);
+        object["textAlign"] = "center";
+        object["textBaseline"] = "alphabetic";
+        object["x"] = CANVAS_WIDTH / 2;
+        object["y"] = cameraPosition["y"] + 240;
+        object["outline"] = 1;
+        doc["addChild"](object);
+        style = new createjs.Text("www.institutjacob.com", "50px " + FONT_GAME, TEXT_COLOR);
+        style["textAlign"] = "center";
+        style["textBaseline"] = "alphabetic";
+        style["x"] = object["x"];
+        style["y"] = object["y"];
+        doc["addChild"](style);
+    };
+    this["secret"] = function() {
+        if(_0x3fc6xc === 5) {
+            var style = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR);
+            style["textAlign"] = "center";
+            style["textBaseline"] = "alphabetic";
+            style["lineWidth"] = 500;
+            var font = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+            font["textAlign"] = "center";
+            font["textBaseline"] = "alphabetic";
+            font["lineWidth"] = 500;
+            font["outline"] = 1;
+            var table = new createjs.Container;
+            table["addChild"](style);
+            table["addChild"](font);
+            table["x"] = CANVAS_WIDTH_HALF;
+            table["y"] = -style["getBounds"]()["height"];
+            doc["addChild"](table);
+            createjs["Tween"]["get"](table)["to"]({
+                y: CANVAS_HEIGHT_HALF + 300
+            }, 1000, createjs["Ease"]["bounceOut"])["wait"](3000)["to"]({
+                alpha: 0
+            }, 1000, createjs["Ease"]["cubicOut"])["call"](function() {
+                doc["removeChild"](style);
+                _0x3fc6xc = 0;
+            });
+        }
+        _0x3fc6xc++;
+    };
+    this["unload"] = function() {
+        target["off"]("click", this._onLogoButRelease);
+        module["unload"]();
+        module = null;
+        s_oStage["removeChild"](doc);
+    };
+    this["_onLogoButRelease"] = function() {
+        console.log("button_logo");
+    };
+    this._init();
+};
+/* ==== classes/CPause.js ==== */
+function CPause() {
+
+    var _oContainer;
+    var _oFade;
+
+    this._init = function() {
+        var oContainer = new createjs.Container();
+        oContainer.alpha = 0;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        var oHitArea = new createjs.Shape();
+        oHitArea.graphics.beginFill("#0f0f0f").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oFade.hitArea = oHitArea;
+        _oFade.on("click", function() {});
+
+        oContainer.addChild(_oFade);
+
+        var oPauseTextStroke = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, "#000000");
+        oPauseTextStroke.x = CANVAS_WIDTH * 0.5;
+        oPauseTextStroke.y = CANVAS_HEIGHT * 0.5 - 130;
+        oPauseTextStroke.textAlign = "center";
+        oPauseTextStroke.outline = 5;
+        oContainer.addChild(oPauseTextStroke);
+
+        var oPauseText = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, TEXT_COLOR);
+        oPauseText.x = oPauseTextStroke.x;
+        oPauseText.y = oPauseTextStroke.y;
+        oPauseText.textAlign = "center";
+        oContainer.addChild(oPauseText);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+        var oButContinue;
+        oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 70, oSpriteContinue, oContainer);
+        oButContinue.addEventListenerWithParams(ON_MOUSE_UP, this._onLeavePause, this, oContainer);
+
+        s_oStage.addChild(oContainer);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.quartOut);
+
+    };
+
+    this.unload = function() {
+        _oFade.off("click", function() {});
+        s_oStage.removeChild(_oContainer);
+    };
+
+    this._onLeavePause = function(oContainer) {
+        createjs.Tween.get(oContainer).to({
+            alpha: 0
+        }, 300, createjs.quartIn).call(function() {
+            s_oInterface.unloadPause();
+            s_oGame.unpause(true);
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CAreYouSurePanel.js ==== */
+function CAreYouSurePanel(oParentContainer) {
+    var _oMsgStroke;
+    var _oMsg;
+    var _oButYes;
+    var _oButNo;
+    var _oContainer;
+    var _oParentContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oContainer.alpha = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oContainer.addChild(oFade);
+
+        var oSprite = s_oSpriteLibrary.getSprite('msg_box');
+
+        var oBg = createBitmap(oSprite);
+        oBg.x = CANVAS_WIDTH_HALF;
+        oBg.y = CANVAS_HEIGHT_HALF;
+        oBg.regX = oSprite.width * 0.5;
+        oBg.regY = oSprite.height * 0.5;
+        _oContainer.addChild(oBg);
+
+        _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oMsgStroke.x = CANVAS_WIDTH / 2;
+        _oMsgStroke.y = 550;
+        _oMsgStroke.textAlign = "center";
+        _oMsgStroke.textBaseline = "middle";
+        _oMsgStroke.outline = 1;
+        _oContainer.addChild(_oMsgStroke);
+
+        _oMsg = new createjs.Text(_oMsgStroke.text, "80px " + FONT_GAME, TEXT_COLOR);
+        _oMsg.x = _oMsgStroke.x;
+        _oMsg.y = _oMsgStroke.y;
+        _oMsg.textAlign = "center";
+        _oMsg.textBaseline = "middle";
+        _oContainer.addChild(_oMsg);
+
+        _oContainer.on("click", function() {});
+
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
+
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
+        _oButNo.pulseAnimation();
+    };
+
+    this.show = function() {
+        s_oGame.unpause(false);
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, 500, createjs.Ease.cubicOut);
+    };
+
+    this._onButYes = function() {
+        s_oGame.unpause(true);
+        this.unload();
+        s_oGame.onExit();
+    };
+
+    this._onButNo = function() {
+        var oParent = this;
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 0
+        }, 500, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unpause(true);
+            oParent.unload();
+        });
+    };
+
+    this.unload = function() {
+        _oButYes.unload();
+        _oButYes = null;
+
+        _oButNo.unload();
+        _oButNo = null;
+
+        _oContainer.removeAllEventListeners();
+
+        s_oStage.removeChild(_oContainer);
+    };
+
+    _oParentContainer = oParentContainer;
+
+    this._init();
+}
+/* ==== classes/CVector2.js ==== */
+function CVector2(iX, iY) {
+
+    var x;
+    var y;
+
+    this._init = function(iX, iY) {
+        x = iX;
+        y = iY;
+    };
+    this.add = function(vx, vy) {
+        x += vx;
+        y += vy;
+    };
+    this.addV = function(v) {
+        x += v.getX();
+        y += v.getY();
+    };
+    this.scalarDivision = function(n) {
+        x /= n;
+        y /= n;
+    };
+    this.subtract = function(v) {
+        x -= v.getX();
+        y -= v.getY();
+    };
+    this.scalarProduct = function(n) {
+        x *= n;
+        y *= n;
+    };
+    this.invert = function() {
+        x *= -1;
+        y *= -1;
+    };
+    this.dotProduct = function(v) {
+        return (x * v.getX() + y * v.getY());
+    };
+    this.set = function(fx, fy) {
+        x = fx;
+        y = fy;
+    };
+    this.setV = function(v) {
+        x = v.getX();
+        y = v.getY();
+    };
+    this.length = function() {
+        return Math.sqrt(x * x + y * y);
+    };
+    this.length2 = function() {
+        return x * x + y * y;
+    };
+    this.normalize = function() {
+        var len = this.length();
+        if (len > 0) {
+            x /= len;
+            y /= len;
+        }
+    };
+
+    this.angleBetweenVectors = function(v2) {
+        var iAngle = Math.acos(this.dotProduct(v2) / (this.length() * v2.length()));
+        if (isNaN(iAngle) === true) {
+            return 0;
+        } else {
+            return iAngle;
+        }
+    };
+
+    this.getNormalize = function(outV) {
+        var len = this.length();
+        outV.set(x, y);
+        outV.normalize();
+    };
+    this.rot90CCW = function() {
+        var a = x;
+        x = -y;
+        y = a;
+    };
+    this.rot90CW = function() {
+        var a = x;
+        x = y;
+        y = -a;
+    };
+    this.getRotCCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CCW();
+    };
+    this.getRotCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CW();
+    };
+    this.ceil = function() {
+        x = Math.ceil(x);
+        y = Math.ceil(y);
+    };
+    this.round = function() {
+        x = Math.round(x);
+        y = Math.round(y);
+    };
+    this.toString = function() {
+        return "Vector2: " + x + ", " + y;
+    };
+    this.print = function() {
+        trace("Vector2: " + x + ", " + y + "");
+    };
+    this.getX = function() {
+        return x;
+    };
+    this.getY = function() {
+        return y;
+    };
+
+    this.rotate = function(iAngle) {
+        var fNewX = x;
+        var fNewY = y;
+
+        x = fNewX * Math.cos(iAngle) + fNewY * Math.sin(iAngle);
+        y = fNewX * (-Math.sin(iAngle)) + fNewY * Math.cos(iAngle);
+    };
+
+    this._init(iX, iY);
+}
+/* ==== classes/CEdge.js ==== */
+function CEdge(xA, yA, xB, yB, oInfo) {
+    //--------------------
+    // Attributes
+    var m_pA = null;
+    var m_pB = null;
+    var m_pCenter = null;
+    var m_pProj = null;
+    var m_vNormal = null;
+    var _oInfo = null;
+
+    var LENGTH_NORMAL = 5;
+
+    //--------------------
+    // Methods
+    this._init = function(xA, yA, xB, yB, oInfo) {
+        this.set(xA, yA, xB, yB);
+        _oInfo = oInfo;
+    };
+
+    this.destroy = function() {
+        m_pA = null;
+        m_pB = null;
+        m_pCenter = null;
+        m_pProj = null;
+        m_vNormal = null;
+    };
+
+    this.render = function(oLineDraw) {
+        oLineDraw.moveTo(m_pA.x, m_pA.y);
+        oLineDraw.lineTo(m_pB.x, m_pB.y);
+    };
+
+    this.toString = function(sz) {
+        trace(sz + " " + m_pA.x + " " + m_pA.y + " " + m_pB.x + " " + m_pB.y);
+    };
+
+    this.add = function(vAdd) {
+        m_pA.addV(vAdd);
+        m_pB.addV(vAdd);
+    };
+
+    this.set = function(xA, yA, xB, yB) {
+        m_pA = new CVector2();
+        m_pB = new CVector2();
+        m_pA.set(xA, yA);
+        m_pB.set(xB, yB);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.scale = function(iVal) {
+        m_pA.scalarProduct(iVal);
+        m_pB.scalarProduct(iVal);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.calculateNormal = function() {
+        m_vNormal = null;
+        m_vNormal = new CVector2();
+        m_vNormal.setV(m_pB);
+        m_vNormal.subtract(m_pA);
+        m_vNormal.rot90CCW();
+        m_vNormal.normalize();
+    };
+
+    this.calculateCenter = function() {
+        m_pCenter = null;
+        m_pCenter = centerBetweenPointsV2(m_pA, m_pB);
+
+        m_pProj = new CVector2();
+        m_pProj.setV(m_vNormal);
+        m_pProj.scalarProduct(LENGTH_NORMAL);
+        m_pProj.addV(m_pCenter);
+    };
+
+    this.getPointA = function() {
+        return m_pA;
+    };
+
+    this.m_pCenter = function() {
+        return m_pCenter;
+    };
+
+    this.getPointB = function() {
+        return m_pB;
+    };
+
+    this.getNormal = function() {
+        return m_vNormal;
+    };
+
+    this.getInfo = function() {
+        return oInfo;
+    };
+
+    this.toString = function() {
+        return "A: " + m_pA.toString() + " B: " + m_pB.toString() + " oInfo: " + _oInfo;
+    };
+
+    this.renderNormal = function(oLineDraw) {
+        oLineDraw.moveTo(m_pCenter.x, m_pCenter.y);
+        oLineDraw.lineTo(m_pProj.x, m_pProj.y);
+    };
+
+    this._init(xA, yA, xB, yB, oInfo);
+
+    return this;
+}
+/* ==== classes/CScoreBoard.js ==== */
+function CScoreBoard(oParentContainer) {
+
+    var _pContainerPos;
+    var _pBestScorePos;
+    var _oScoreText;
+    var _oScoreTextStroke;
+    var _oBestScore;
+    var _oBestScoreStroke;
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oContainerScore;
+    var _oContainerBest;
+    var _oBestLight;
+
+
+    this._init = function() {
+
+        _oContainerScore = new createjs.Container();
+        _oContainerBest = new createjs.Container();
+        _oContainerBest.x = -360;
+        _oContainerBest.y = 120;
+
+        _pContainerPos = {
+            x: CANVAS_WIDTH * 0.5,
+            y: 61
+        };
+        _oContainer = new createjs.Container();
+        _oContainer.x = _pContainerPos.x;
+        _oContainer.y = _pContainerPos.y;
+        _oParentContainer.addChild(_oContainer);
+
+        _oContainer.addChild(_oContainerBest, _oContainerScore);
+
+        _oScoreTextStroke = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oScoreTextStroke.textAlign = "center";
+        _oScoreTextStroke.textBaseline = "middle";
+        _oScoreTextStroke.x = -7;
+        _oScoreTextStroke.outline = 3;
+        _oContainerScore.addChild(_oScoreTextStroke);
+
+        _oScoreText = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR);
+        _oScoreText.textAlign = "center";
+        _oScoreText.textBaseline = "middle";
+        _oScoreText.x = _oScoreTextStroke.x;
+        _oContainerScore.addChild(_oScoreText);
+
+        var oSpriteScore = s_oSpriteLibrary.getSprite("bg_score");
+        var oScore = createBitmap(oSpriteScore);
+        oScore.regX = oSpriteScore.width * 0.5;
+        oScore.regY = oSpriteScore.height * 0.5;
+        _oContainerScore.addChild(oScore);
+        _oContainerScore.x = -360;
+
+        _oBestScoreStroke = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oBestScoreStroke.textAlign = "center";
+        _oBestScoreStroke.textBaseline = "middle";
+        _oBestScoreStroke.outline = 3;
+        _oBestScoreStroke.x = -5;
+        _oContainerBest.addChild(_oBestScoreStroke);
+
+        _oBestScore = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR);
+        _oBestScore.textAlign = "center";
+        _oBestScore.textBaseline = "middle";
+        _oBestScore.x = _oBestScoreStroke.x;
+        _oContainerBest.addChild(_oBestScore);
+        _pBestScorePos = {
+            x: _oContainerBest.x,
+            y: 0
+        };
+
+        var oBest = this.createStar();
+        _oContainerBest.addChild(oBest);
+
+        _oBestLight = this.createStar();
+        _oBestLight.visible = false;
+        _oBestLight.alpha = 0;
+        _oContainerBest.addChild(_oBestLight);
+    };
+
+    this.createStar = function() {
+        var oSpriteBest = s_oSpriteLibrary.getSprite("bg_bestscore");
+
+        var oData = {
+            images: [oSpriteBest],
+            // width, height & registration point of each sprite
+            frames: {
+                width: oSpriteBest.width / 2,
+                height: oSpriteBest.height,
+                regX: (oSpriteBest.width / 2) / 2,
+                regY: oSpriteBest.height / 2
+            },
+            animations: {
+                normal: [0],
+                active: [1]
+            }
+        };
+        var oSpriteSheet = new createjs.SpriteSheet(oData);
+
+        var oBest = createSprite(oSpriteSheet, "normal", (oSpriteSheet.width / 2) / 2, oSpriteSheet.height / 2, oSpriteSheet.width / 2, oSpriteSheet.height);
+        oBest.y = -5;
+        oBest.x = 5;
+
+        return oBest;
+    };
+
+    this.getStartPosScore = function() {
+        return _pContainerPos;
+    };
+
+    this.getStartPosBestScore = function() {
+        return _pBestScorePos;
+    };
+
+    this.setBestScorePos = function(iX, iY) {
+        _oContainerBest.x = iX;
+        _oContainerBest.y = iY;
+    };
+
+    this.setPosScore = function(iX, iY) {
+        _oContainer.x = iX;
+        _oContainer.y = iY;
+    };
+
+    this.refreshTextBestScore = function(iScore, bAnim) {
+        _oBestScore.text = iScore;
+        _oBestScoreStroke.text = iScore;
+        if (bAnim) {
+            //            _oBestScore.color = TEXT_COLOR_BEST_SORE;
+            _oBestLight.visible = true;
+            createjs.Tween.get(_oBestLight, {
+                override: true
+            }).to({
+                    alpha: 1
+                },
+                250, createjs.Ease.cubicOut).to({
+                alpha: 0
+            }, 250, createjs.Ease.cubicIn).set({
+                visible: false
+            });
+        }
+    };
+
+    this.refreshTextScore = function(iScore) {
+        _oScoreText.text = iScore;
+        _oScoreTextStroke.text = iScore;
+    };
+
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CStack.js ==== */
+function CStack(oInfo, oColor, aEdge, oParentContainer) {
+
+    var _aEdges;
+    var _aEdgesLDRU;
+    var _aEdgesLURD;
+    var _aEdgesDepth;
+    var _aLimitPosition;
+    var _vDir;
+    var _iControlDir = 0;
+    var _iID;
+    var _aLocalEdge;
+
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oLines;
+    var _oDepth;
+    var _oColor;
+
+    var _bCached = false;
+
+    this._init = function(oInfo, oColor, aEdge) {
+        _oContainer = new createjs.Container();
+        _oParentContainer.addChild(_oContainer);
+        _oLines = new createjs.Shape();
+        _oDepth = new createjs.Shape();
+        _oColor = oColor;
+        _iControlDir = oInfo.dir;
+        _vDir = new CVector2(DIRECTION_STACKS[oInfo.dir].x, DIRECTION_STACKS[oInfo.dir].y);
+        _aLimitPosition = new Array();
+
+        this.setPosition(oInfo.x, oInfo.y);
+
+        this.setEdges(aEdge, {
+            x: _oContainer.x,
+            y: _oContainer.y
+        });
+
+        this.updateSize();
+        _oContainer.addChild(_oLines);
+        _oContainer.addChild(_oDepth);
+    };
+
+    this.setLimitPosition = function(aLimit) {
+        for (var i = 0; i < aLimit.length; i++) {
+            _aLimitPosition.push(aLimit[i]);
+        }
+    };
+
+    this.getLimitPosition = function(i) {
+        return _aLimitPosition[i];
+    };
+
+    this.getAllLimitPosition = function() {
+        return _aLimitPosition;
+    };
+
+    this.getLeftDownAndRightUpEdges = function() {
+        return _aEdgesLDRU;
+    };
+
+    this.getLeftUpAndRightDownEdges = function() {
+        return _aEdgesLURD;
+    };
+
+    this.setDir = function(vDir) {
+        _vDir.set(vDir.x, vDir.y);
+    };
+
+    this.getDir = function() {
+        return _vDir;
+    };
+
+    this.isVisible = function() {
+        return _oContainer.visible;
+    };
+
+    this.setVisible = function(bVal) {
+        _oContainer.visible = bVal;
+    };
+
+    this.getPosLocal = function() {
+        return _oParentContainer.localToGlobal(_oContainer.x, _oContainer.y);
+    };
+
+    this.getDirID = function() {
+        return _iControlDir;
+    };
+
+    this.getID = function() {
+        return _iID;
+    };
+
+    this.setID = function(iVal) {
+        _iID = iVal;
+    };
+
+    this.cacheStack = function() {
+        //        var oResult = BoundingBoxEdge(_aEdges);
+        //
+        //        _oContainer.cache(-oResult.xMin, -oResult.yMin, oResult.xMax*2, oResult.yMax*2);
+        //
+        //        _bCached = true;
+    };
+
+    this.updateCache = function() {
+        if (!_bCached) {
+            return;
+        }
+        _oLines.updateCache();
+        _oDepth.updateCache();
+    };
+
+    this.updateSize = function() {
+        this.createGraph(_aEdges, _oColor);
+        this.createDepthEdge();
+        this.updateDepthEffect(_aEdgesDepth, _oColor, true);
+    };
+
+    this.createDepthEdge = function() {
+        _aEdgesDepth = new Array();
+
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointA().getX(),
+            y: _aEdges[1].getPointA().getY()
+        }); //RIGHTDOWN
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointB().getX(),
+            y: _aEdges[1].getPointB().getY()
+        }); //CENTER
+        _aEdgesDepth.push({
+            x: _aEdges[2].getPointB().getX(),
+            y: _aEdges[2].getPointB().getY()
+        }); //LEFTDOWN
+        _aEdgesDepth.push({
+            x: _aEdges[2].getPointB().getX(),
+            y: _aEdges[2].getPointB().getY() + STACK_DEPTH_SIZE
+        }); //LEFTDOWN ISOMETRIC
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointB().getX(),
+            y: _aEdges[1].getPointB().getY() + STACK_DEPTH_SIZE
+        }); //CENTER ISOMETRIC
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointA().getX(),
+            y: _aEdges[1].getPointA().getY() + STACK_DEPTH_SIZE
+        }); //RIGHTDOWN ISOMETRIC
+    };
+
+    this.updateDepthEffect = function(aEdge, oColor, bLuminance) {
+
+        if (bLuminance) {
+            _oColor.depth = colorLuminance(_oColor.plane, DEPTH_LUMINANCE);
+        }
+        _oDepth.graphics.clear();
+        if (SHOW_EDGES) {
+            _oDepth.graphics.beginStroke(oColor.depth);
+        }
+        if (SHOW_FILL) {
+            _oDepth.graphics.beginFill(oColor.depth);
+        }
+        _oDepth.graphics.setStrokeStyle(_oColor.width);
+        for (var i = 0; i < aEdge.length; i++) {
+            _oDepth.graphics.lineTo(aEdge[i].x, aEdge[i].y);
+        }
+
+        _oDepth.graphics.closePath();
+        _oDepth.x = -_oContainer.x;
+        _oDepth.y = -_oContainer.y;
+    };
+
+    this.perfectPosition = function() {
+        var oStartColorRGB = hexToRgb(_oColor.plane);
+        var oEndColorRGB = hexToRgb(colorLuminance(_oColor.plane, 0.5));
+
+        var oParent = this;
+        new colorLerpShape(_oLines, {
+            r: oStartColorRGB.r,
+            g: oStartColorRGB.g,
+            b: oStartColorRGB.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGB.r,
+            g: oEndColorRGB.g,
+            b: oEndColorRGB.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", function() {
+
+            new colorLerpShape(_oLines, {
+                r: oEndColorRGB.r,
+                g: oEndColorRGB.g,
+                b: oEndColorRGB.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGB.r,
+                g: oStartColorRGB.g,
+                b: oStartColorRGB.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", null);
+        });
+
+        var oStartColorRGBDepth = hexToRgb(_oColor.depth);
+        var oEndColorRGBDepth = hexToRgb(colorLuminance(_oColor.depth, 0.5));
+        new colorLerpShape(_oDepth, {
+            r: oStartColorRGBDepth.r,
+            g: oStartColorRGBDepth.g,
+            b: oStartColorRGBDepth.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGBDepth.r,
+            g: oEndColorRGBDepth.g,
+            b: oEndColorRGBDepth.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", function() {
+            new colorLerpShape(_oDepth, {
+                r: oEndColorRGBDepth.r,
+                g: oEndColorRGBDepth.g,
+                b: oEndColorRGBDepth.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGBDepth.r,
+                g: oStartColorRGBDepth.g,
+                b: oStartColorRGBDepth.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", null);
+        });
+    };
+
+    this.updateEdgesPosition = function() {
+        for (var i = 0; i < _aEdges.length; i++) {
+            _aEdges[i].set(_oContainer.x + _aLocalEdge[i].getPointA().getX(), _oContainer.y + _aLocalEdge[i].getPointA().getY(),
+                _oContainer.x + _aLocalEdge[i].getPointB().getX(), _oContainer.y + _aLocalEdge[i].getPointB().getY());
+        }
+    };
+
+    this.createGraph = function(oPoint, oColor) {
+        _oLines.graphics.clear();
+        if (SHOW_EDGES) {
+            _oLines.graphics.beginStroke(oColor.plane);
+        }
+        if (SHOW_FILL) {
+            _oLines.graphics.beginFill(oColor.plane);
+        }
+        _oLines.graphics.setStrokeStyle(_oColor.width);
+        for (var i = 0; i < oPoint.length; i++) {
+            _oLines.graphics.lineTo(oPoint[i].getPointA().getX(), oPoint[i].getPointA().getY());
+        }
+
+        _oLines.graphics.closePath();
+        _oLines.x = -_oContainer.x;
+        _oLines.y = -_oContainer.y;
+
+    };
+
+    this.setChildIndex = function(iVal) {
+        _oParentContainer.setChildIndex(_oContainer, iVal);
+    };
+
+    this.getChildIndex = function() {
+        return _oParentContainer.getChildIndex(_oContainer);
+    };
+
+    this.fallEffect = function() {
+        createjs.Tween.get(_oContainer).to({
+            y: CANVAS_HEIGHT,
+            alpha: 0
+        }, 1500, createjs.Ease.cubicIn).call(function() {
+            _oParentContainer.removeChild(_oContainer);
+        });
+    };
+
+    this.getColor = function() {
+        return _oColor;
+    };
+
+    this.setPosition = function(iXPos, iYPos) {
+        _oContainer.x = iXPos;
+        _oContainer.y = iYPos;
+    };
+
+    this.getPos = function() {
+        return {
+            x: _oContainer.x,
+            y: _oContainer.y
+        };
+    };
+
+    this.getEdges = function() {
+        return _aEdges;
+    };
+
+    this.getLocalEdges = function() {
+        return _aLocalEdge;
+    };
+
+    this.setEdges = function(aEdges, oOffset) {
+        _aLocalEdge = new Array();
+        _aEdges = new Array();
+        _aEdgesLDRU = new Array();
+        _aEdgesLURD = new Array();
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
+                START_EDGES_POSITION[i].type);
+            var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
+                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, START_EDGES_POSITION[i].type);
+
+            if (START_EDGES_POSITION[i].type === EDGE_RIGHT_UP || START_EDGES_POSITION[i].type === EDGE_LEFT_DOWN) {
+                _aEdges
