@@ -1,4 +1,109 @@
- "Dron ROJO", price: 200, swatch: "#E53935" },
+  t.curveTo(oPelvis.x + 16 + fGiro * 5, oPelvis.y + 10, oPelvis.x + 10 + fGiro * 9, oPelvis.y + 24);
+    }
+}
+
+/* ===================================================================
+   V26: ACCESORIOS
+   Cada uno se ve en la mano del personaje mientras espera abajo, y
+   cada uno hace algo distinto dentro de la partida.
+   =================================================================== */
+var ACCESORIOS = {
+    ninguno: { nombre: "SIN NADA", precio: 0, efecto: "Ninguno" },
+    tabaco: {
+        nombre: "TABACO GIGANTE", precio: 350, humo: true,
+        efecto: "El bloque va 12% mas lento",
+        velocidad: 0.88
+    },
+    vape: {
+        nombre: "VAPE DESCOMUNAL", precio: 500, humo: true, humoGrande: true,
+        efecto: "+2 monedas por cada perfecto",
+        monedasPerfecto: 2
+    },
+    paleta: {
+        nombre: "PALETA GIGANTE", precio: 300,
+        efecto: "Los combos suben de dos en dos",
+        comboDoble: true
+    },
+    helado: {
+        nombre: "HELADO ENORME", precio: 450,
+        efecto: "El primer bloque de cada nivel llega lento",
+        lentoNivel: true
+    },
+    cafe: {
+        nombre: "VASO DE CAFE", precio: 250,
+        efecto: "Si te resbalas, trepas al doble para recuperarte",
+        trepaDoble: true
+    }
+};
+var ORDEN_ACCESORIOS = ["ninguno", "tabaco", "vape", "paleta", "helado", "cafe"];
+
+function getAccesorioActual() {
+    var sz = getItem("box_acc");
+    return (sz && ACCESORIOS[sz]) ? sz : "ninguno";
+}
+function getAccesorioDef() {
+    return ACCESORIOS[getAccesorioActual()];
+}
+
+// Dibuja el accesorio. Va en la mano, apuntando hacia arriba.
+function dibujarAccesorio(szId) {
+    var c = new createjs.Container();
+    var o = new createjs.Shape();
+    if (szId === "tabaco") {
+        o.graphics.beginFill("#6B4423").drawRoundRect(-3, -26, 6, 26, 3);
+        o.graphics.beginFill("#3E2714").drawRoundRect(-3, -8, 6, 8, 3);
+        o.graphics.beginFill("#FF8A3D").drawCircle(0, -26, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(0, -26, 1.6);
+    } else if (szId === "vape") {
+        o.graphics.beginFill("#2B2B33").drawRoundRect(-5, -30, 10, 30, 4);
+        o.graphics.beginFill("#4DD0E1").drawRoundRect(-3, -26, 6, 9, 2);
+        o.graphics.beginFill("#8E8E99").drawRoundRect(-4, -33, 8, 5, 2);
+    } else if (szId === "paleta") {
+        o.graphics.beginFill("#D9C7A3").drawRect(-1.5, -14, 3, 14);
+        o.graphics.beginFill("#FF5FA2").drawCircle(0, -22, 9);
+        o.graphics.beginFill("#FFFFFF").drawCircle(-3, -25, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(3, -19, 2.5);
+    } else if (szId === "helado") {
+        o.graphics.beginFill("#D9A05B").moveTo(-5, -12).lineTo(5, -12).lineTo(0, 0).closePath();
+        o.graphics.beginFill("#FFE3EC").drawCircle(0, -17, 7);
+        o.graphics.beginFill("#A8E6CF").drawCircle(-3, -24, 5.5);
+        o.graphics.beginFill("#FFD54A").drawCircle(2, -29, 4.5);
+        o.graphics.beginFill("#E8413F").drawCircle(3, -34, 2.2);
+    } else if (szId === "cafe") {
+        o.graphics.beginFill("#FFFFFF").drawRoundRect(-6, -20, 12, 20, 2);
+        o.graphics.beginFill("#8D5524").drawRoundRect(-7, -24, 14, 5, 2);
+        o.graphics.beginFill("#C94F3D").drawRect(-6, -14, 12, 4);
+    } else {
+        return c;
+    }
+    c.addChild(o);
+    return c;
+}
+
+function CShopPanel() {
+    var _oGroup;
+    var _oButClose;
+    var _oScroll = null, _iScrollMin = 0, _oFondoTienda = null, _oPanelTienda = null;
+
+    var ITEMS = [
+        { id: "neon", type: "skin", name: "NEÓN", price: 150, swatch: "#FF1744" },
+        { id: "oro", type: "skin", name: "ORO", price: 300, swatch: "#FFD94A" },
+        { id: "dulce", type: "skin", name: "DULCE", price: 200, swatch: "#FFB3D9" },
+        { id: "oceano", type: "skin", name: "OCÉANO", price: 250, swatch: "#00B4D8" },
+        { id: "clasico", type: "skin", name: "CLÁSICO", price: 0, swatch: "#FF8B58" },
+        { id: "aurora", type: "skin", name: "AURORA", price: 280, swatch: "#45B08A" },
+        { id: "lava", type: "skin", name: "LAVA", price: 320, swatch: "#D96120" },
+        { id: "selva", type: "skin", name: "SELVA", price: 240, swatch: "#4FA64F" },
+        { id: "cerezo", type: "skin", name: "CEREZO", price: 300, swatch: "#FF9CC0" },
+        { id: "acero", type: "skin", name: "ACERO", price: 260, swatch: "#C86B3A" },
+        { id: "vapor", type: "skin", name: "VAPOR", price: 340, swatch: "#C026D3" },
+        { id: "auroraviva", type: "skin", name: "AURORA VIVA", price: 700, swatch: "#6FD3A0", viva: true },
+        { id: "arcoirisvivo", type: "skin", name: "ARCOÍRIS VIVO", price: 900, swatch: "#F472B6", viva: true },
+        { id: "magmavivo", type: "skin", name: "MAGMA VIVO", price: 800, swatch: "#FF7043", viva: true },
+        { id: "atardecer", type: "bg", name: "Fondo ATARDECER", price: 250, swatch: "#FF9E6B" },
+        { id: "noche", type: "bg", name: "Fondo CIUDAD NOCHE", price: 400, swatch: "#283593" },
+        { id: "pradera", type: "bg", name: "Fondo ISLAS ÉPICAS", price: 0, swatch: "#7EC850" },
+        { id: "dronrojo", type: "drone", name: "Dron ROJO", price: 200, swatch: "#E53935" },
         { id: "drondorado", type: "drone", name: "Dron DORADO", price: 450, swatch: "#FFD94A" },
         { id: "fxestrellas", type: "fx", name: "Corte ESTRELLAS", price: 150, swatch: "#FF9ECF" },
         { id: "fxfuego", type: "fx", name: "Corte FUEGO", price: 250, swatch: "#FF7043" },
@@ -41,6 +146,7 @@
 
     this._init = function() {
         _oGroup = new createjs.Container();
+        _oScroll = null; _iScrollMin = 0;
         s_oStage.addChild(_oGroup);
 
         var oFade = new createjs.Shape();
@@ -49,14 +155,16 @@
         _oGroup.addChild(oFade);
 
         var oPanel = new createjs.Shape();
+        _oPanelTienda = oPanel;
         oPanel.graphics.beginFill("#1F2430").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
         oPanel.graphics.setStrokeStyle(3).beginStroke("#FFC93C").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
         _oGroup.addChild(oPanel);
 
-        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 100, "center");
-        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 146, "center");
+        // cabecera fija: no viaja al deslizar
+        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 100, "center").__fijo = true;
+        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 146, "center").__fijo = true;
         if (typeof s_szShopMsg !== "undefined" && s_szShopMsg) {
-            makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 178, "center");
+            makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
             s_szShopMsg = "";
         }
 
@@ -75,18 +183,81 @@
         // numeros fijos. Antes "FONDOS", "DRON Y EFECTOS" y "PERSONAJES" caian
         // encima de la ultima fila de la seccion anterior.
         var ALTO_FILA = 44, HUECO_SECCION = 50;
-        var iCur = 178;
+        var iCur = 212;
+        var oTiendaSelf = this;
+
+        // ---- BLOQUES: tarjetas con la paleta de verdad a la vista ----
+        makeText("BLOQUES (toca para equipar)", 24, "#4DD0E1", 96, iCur, "left");
+        var aPieles = [], pi;
+        for (pi = 0; pi < ITEMS.length; pi++) {
+            if (ITEMS[pi].type === "skin") { aPieles.push(ITEMS[pi]); }
+        }
+        var iPW = 136, iPG = 8, iPX = 96, iPH = 100, iPorFila = 5;
+        var iPY0 = iCur + 16;
+        for (pi = 0; pi < aPieles.length; pi++) {
+            (function(oIt, iIdx) {
+                var bOwn = (oIt.price === 0) || (aOwned.indexOf(oIt.id) !== -1);
+                var bEq = (szSkin === oIt.id);
+                var oC = new createjs.Container();
+                oC.x = iPX + (iIdx % iPorFila) * (iPW + iPG);
+                oC.y = iPY0 + Math.floor(iIdx / iPorFila) * (iPH + 8);
+
+                var oBgP = new createjs.Shape();
+                oBgP.graphics.beginFill(bOwn ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iPW, iPH, 12);
+                oBgP.graphics.setStrokeStyle(bEq ? 4 : 2).beginStroke(bEq ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iPW, iPH, 12);
+                oC.addChild(oBgP);
+
+                // la paleta real, en barritas: se ve lo que compras
+                var aPal = SKIN_PALETTES[oIt.id];
+                if (!aPal && SKINS_VIVAS[oIt.id]) { aPal = paletaViva(SKINS_VIVAS[oIt.id], 0); }
+                if (!aPal) { aPal = COLOR_GRADIENTS_STACKS; }
+                var oTira = new createjs.Shape(), nb = 7, bw = (iPW - 20) / nb;
+                for (var k = 0; k < nb; k++) {
+                    oTira.graphics.beginFill(aPal[Math.floor(k * aPal.length / nb) % aPal.length])
+                        .drawRect(10 + k * bw, 12, bw + 0.5, 30);
+                }
+                if (!bOwn) { oTira.alpha = 0.45; }
+                oC.addChild(oTira);
+
+                var oNmP = new createjs.Text(oIt.name, "17px " + FONT_GAME, bEq ? "#FFD94A" : "#FFFFFF");
+                oNmP.x = iPW / 2; oNmP.y = 56; oNmP.textAlign = "center"; oNmP.textBaseline = "middle";
+                oC.addChild(oNmP);
+
+                if (oIt.viva) {
+                    var oVv = new createjs.Text("● SE MUEVE", "12px " + FONT_GAME, "#7FE8C8");
+                    oVv.x = iPW / 2; oVv.y = 73; oVv.textAlign = "center"; oVv.textBaseline = "middle";
+                    oC.addChild(oVv);
+                }
+
+                var szEtP = bEq ? "EQUIPADO" : (bOwn ? "EQUIPAR" : oIt.price + " MON.");
+                var oPrP = new createjs.Text(szEtP, "15px " + FONT_GAME,
+                    bEq ? "#FFD94A" : (bOwn ? "#A8E6CF" : "#FFC93C"));
+                oPrP.x = iPW / 2; oPrP.y = oIt.viva ? 89 : 80;
+                oPrP.textAlign = "center"; oPrP.textBaseline = "middle";
+                oC.addChild(oPrP);
+
+                var oHP = new createjs.Shape();
+                oHP.graphics.beginFill("#FFFFFF").drawRect(0, 0, iPW, iPH);
+                oHP.alpha = 0.01;
+                oC.addChild(oHP);
+                oC.on("click", function() { oTiendaSelf._onItemTap(oIt); });
+                _oGroup.addChild(oC);
+            })(aPieles[pi], pi);
+        }
+        iCur = iPY0 + Math.ceil(aPieles.length / iPorFila) * (iPH + 8) + 36;
+
+        // ---- el resto, en filas, filtrando por tipo ----
         var aSections = [
-            { label: "BLOQUES", from: 0, to: 5 },
-            { label: "FONDOS", from: 5, to: 8 },
-            { label: "DRON Y EFECTOS", from: 8, to: 13 }
+            { label: "FONDOS", tipos: ["bg"] },
+            { label: "DRON Y EFECTOS", tipos: ["drone", "fx", "extra"] }
         ];
         for (var si = 0; si < aSections.length; si++) {
             var oSec = aSections[si];
             makeText(oSec.label, 24, "#4DD0E1", 96, iCur, "left");
             var iRowY = iCur + 40;
-            for (var ii = oSec.from; ii < oSec.to; ii++) {
+            for (var ii = 0; ii < ITEMS.length; ii++) {
                 var oItem = ITEMS[ii];
+                if (oSec.tipos.indexOf(oItem.type) === -1) { continue; }
                 var oSw = new createjs.Shape();
                 oSw.graphics.beginFill(oItem.swatch).drawRoundRect(96, iRowY - 14, 28, 28, 6);
                 _oGroup.addChild(oSw);
@@ -99,7 +270,7 @@
                     szLabel = iExtra >= 2 ? "MÁXIMO" : (oItem.price + " MON.");
                 } else if (!bOwned) {
                     szLabel = oItem.price + " MON.";
-                } else if ((oItem.type === "skin" && szSkin === oItem.id) || (oItem.type === "bg" && szBg === oItem.id) || (oItem.type === "drone" && szDrone === oItem.id) || (oItem.type === "fx" && szFx === oItem.id)) {
+                } else if ((oItem.type === "bg" && szBg === oItem.id) || (oItem.type === "drone" && szDrone === oItem.id) || (oItem.type === "fx" && szFx === oItem.id)) {
                     szLabel = "EQUIPADO";
                     bEquipped = true;
                 } else {
@@ -201,6 +372,57 @@
             var bDone = aDone.indexOf(oObj.id) !== -1;
             makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 22, bDone ? "#A8E6CF" : "#CFD8DC", 96, iObjY + 26 + oi * 21, "left");
         }
+        var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
+        this._montarDeslizable(iAltoTotal);
+    };
+
+    // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
+    // El fondo, el panel y la X se quedan quietos; lo demas viaja.
+    this._montarDeslizable = function(iAltoTotal) {
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 16;
+        var iVisible = iTopeAbajo - iTopeArriba;
+        _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
+        if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
+
+        _oScroll = new createjs.Container();
+        var aMover = [], i;
+        for (i = 0; i < _oGroup.numChildren; i++) {
+            var oH = _oGroup.getChildAt(i);
+            if (oH === _oFondoTienda || oH === _oPanelTienda ||
+                (_oButClose && oH === _oButClose.getButton && oH === _oButClose.getButton())) { continue; }
+            if (oH.__fijo) { continue; }
+            aMover.push(oH);
+        }
+        for (i = 0; i < aMover.length; i++) {
+            _oGroup.removeChild(aMover[i]);
+            _oScroll.addChild(aMover[i]);
+        }
+        var oMasc = new createjs.Shape();
+        oMasc.graphics.beginFill("#000").drawRect(48, iTopeArriba, CANVAS_WIDTH - 96, iVisible);
+        _oScroll.mask = oMasc;
+        _oGroup.addChildAt(_oScroll, _oGroup.numChildren);
+
+        // la X siempre encima del contenido
+        if (_oButClose && _oButClose.getButton) {
+            var oBt = _oButClose.getButton();
+            if (oBt && oBt.parent === _oGroup) { _oGroup.setChildIndex(oBt, _oGroup.numChildren - 1); }
+        }
+
+        var fY0 = 0, fS0 = 0, bArr = false;
+        _oScroll.on("mousedown", function(e) { fY0 = e.stageY; fS0 = _oScroll.y; bArr = false; });
+        _oScroll.on("pressmove", function(e) {
+            var d = e.stageY - fY0;
+            if (Math.abs(d) > 6) { bArr = true; }
+            var y = fS0 + d;
+            if (y > 0) { y = 0; }
+            if (y < _iScrollMin) { y = _iScrollMin; }
+            _oScroll.y = y;
+        });
+        // una flecha discreta que avisa de que hay mas abajo
+        var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
+        oPista.x = CANVAS_WIDTH / 2; oPista.y = iTopeAbajo - 4; oPista.textAlign = "center";
+        oPista.__fijo = true;
+        _oGroup.addChild(oPista);
     };
 
     this._onItemTap = function(oItem) {
@@ -1866,7 +2088,7 @@ gradle.run();
     }
 
     /* ---------- lienzo FX + tinte ---------- */
-    var fx = { cv: null, ctx: null, parts: [], texts: [], raf: 0, W: 0, H: 0, tint: null };
+    var fx = { cv: null, ctx: null, parts: [], texts: [], raf: 0, W: 0, H: 0, tint: null, tinta: [] };
     function fxInit() {
         var game = document.getElementById("canvas");
         if (!game) return false;
@@ -1920,6 +2142,29 @@ gradle.run();
         fx.texts.push({ txt: txt, color: color || "#ffd34d", size: iSize, x: fx.W / 2, y: fY, life: 1 });
         if (fx.texts.length > 4) fx.texts.shift();
     }
+    // Una salpicadura: un cuerpo central, lobulos alrededor para que no sea un
+    // circulo perfecto, y unas gotas sueltas. Se desvanece sola.
+    function manchaTinta(fX, fY, fR) {
+        if (!fx.ctx) { return; }
+        if (!fx.tinta) { fx.tinta = []; }
+        var aLob = [], i;
+        for (i = 0; i < 7; i++) {
+            var a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+            aLob.push({ a: a, d: fR * (0.52 + Math.random() * 0.46), r: fR * (0.30 + Math.random() * 0.26) });
+        }
+        var aGot = [];
+        for (i = 0; i < 5; i++) {
+            aGot.push({
+                a: Math.random() * Math.PI * 2,
+                d: fR * (1.05 + Math.random() * 0.75),
+                r: fR * (0.07 + Math.random() * 0.12),
+                cae: Math.random() * 0.5
+            });
+        }
+        fx.tinta.push({ x: fX, y: fY, r: fR, lob: aLob, got: aGot, vida: 1, t: 0 });
+        if (fx.tinta.length > 10) { fx.tinta.shift(); }
+    }
+
     function puff() { spawn(7, ["#ffffff", "#cfe8ff", "#9fd0ff"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.3, 2.2); }
     function perfectFx() {
         spawn(34, ["#ffd34d", "#ffecb3", "#ffffff", "#ffb703"], fx.W * 0.5, fx.H * 0.3, fx.W * 0.36, 4.2);
@@ -2167,7 +2412,7 @@ gradle.run();
         { name: "CABALLERO ACORAZADO", color: "#ffb74d", body: "#4a2c14", hint: "deja caer un ancla que vuelve pesada tu plataforma", attacks: ["ancla"] },
         { name: "JINETE GLACIAL", color: "#81d4fa", body: "#10384a", hint: "congela tu plataforma y después resbala", attacks: ["congelar"] },
         { name: "CAPITÁN DESTRUCTOR", color: "#ff5252", body: "#5e1414", hint: "lanza proyectiles que impactan tu plataforma", attacks: ["proyectil"] },
-        { name: "EMPERADOR ALIEN", color: "#69f0ae", body: "#123f24", hint: "invierte la dirección de tu plataforma", attacks: ["invertir"] }
+        { name: "BESTIA DE TINTA", color: "#b39ddb", body: "#1a1024", hint: "te escupe tinta negra y te tapa la vista a manchas", attacks: ["tinta"] }
     ];
     function bossDef() { return BOSSES[(Math.max(1, game.bossTier || 1) - 1) % BOSSES.length]; }
     var combat = { nextAt: 0, idx: 0, impulse: 0, freezeUntil: 0, heavyUntil: 0, flipUntil: 0, surgeUntil: 0, slideUntil: 0, projectiles: [], decoyUntil: 0, decoyDx: 0, teleUntil: 0, teleKind: "" };
@@ -2201,9 +2446,19 @@ gradle.run();
         } else if (kind === "proyectil") {
             combat.projectiles.push({ x: bp.x, y: bp.y + 14 });
             floatText("💥 ¡PROYECTIL!", def.color, 24);
-        } else if (kind === "invertir") {
-            combat.flipUntil = now + 1600;
-            floatText("🛸 ¡INVIRTIÓ EL MOVIMIENTO!", def.color, 25);
+        } else if (kind === "tinta") {
+            // Salpicaduras de tinta repartidas por la pantalla: tapan a manchas,
+            // asi que se sigue viendo por los huecos, no a ciegas.
+            var iN = 3 + Math.min(3, Math.floor((game.bossTier || 1) / 2));
+            for (var ti = 0; ti < iN; ti++) {
+                manchaTinta(
+                    fx.W * (0.14 + Math.random() * 0.72),
+                    fx.H * (0.22 + Math.random() * 0.52),
+                    fx.W * (0.11 + Math.random() * 0.09)
+                );
+            }
+            spawn(14, ["#120a1c", "#2b1a3d", "#1a1024"], bp.x, bp.y, 80, 3.4);
+            floatText("🖤 ¡TINTAZO!", def.color, 25);
         }
         vibrate(45);
     }
@@ -2293,159 +2548,4 @@ gradle.run();
             var bonus = Math.min(game.streak - 1, 10);
             try { if (typeof addCoins === "function") addCoins(bonus); } catch (e) {}
             floatText("¡COMBO x" + game.streak + "! +" + bonus + " MONEDAS", "#ffd34d", 25);
-            if (game.streak === 3 || game.streak === 8) toast("🔥 ¡Combo perfecto x" + game.streak + "! Las monedas vuelan");
-        } else {
-            floatText("¡PERFECTO!", "#ffffff", 23);
-        }
-    }
-    function onPlacement(bPerfect) {
-        game.placements++;
-        if (game.specialArmed) {
-            var doubled = game.pending;
-            if (doubled > 0) {
-                try { if (typeof addCoins === "function") addCoins(doubled); } catch (e) {}
-                floatText("⭐ ¡ESPECIAL x2! +" + doubled + " MONEDAS", "#ffd34d", 27);
-            }
-            game.specialArmed = false;
-        }
-        game.pending = 0;
-        if (bPerfect) onPerfect();
-        else { game.streak = 0; cutFx(); }
-        var newLevel = Math.floor(game.placements / 10) + 1;
-        if (newLevel !== game.level) { game.level = newLevel; onLevelUp(); }
-    }
-    function resetRun() {
-        game.placements = 0; game.level = 1; game.pending = 0; game.streak = 0; game.specialArmed = false;
-        game.bossActive = false; game.bossTier = 0;
-        window.__bossHideUntil = 0; combat.projectiles = []; combat.impulse = 0;
-        combat.freezeUntil = 0; combat.heavyUntil = 0; combat.flipUntil = 0; combat.decoyUntil = 0; combat.nextAt = 0; combat.idx = 0;
-        applyEnvironment(false);
-    }
-
-    /* ---------- bucle principal de dibujo ---------- */
-    function fxRun() {
-        if (fx.raf) return;
-        var step = function () {
-            fx.raf = requestAnimationFrame(step);
-            var c = fx.ctx;
-            if (!c) return;
-            var now = Date.now();
-            envDynamics(now);
-            bossTick(now);
-            c.clearRect(0, 0, fx.W, fx.H);
-            skyDraw(c, now, !window.s_oGame);
-            var i, p;
-            fx.parts = fx.parts.filter(function (q) { return q.life > 0; });
-            for (i = 0; i < fx.parts.length; i++) {
-                p = fx.parts[i];
-                p.x += p.vx; p.y += p.vy; p.vy += (p.grav || 0.045); p.vx *= 0.99; p.life -= p.decay;
-                c.globalAlpha = Math.max(p.life, 0);
-                c.fillStyle = p.color;
-                c.beginPath(); c.arc(p.x, p.y, p.size * p.life + 0.4, 0, Math.PI * 2); c.fill();
-            }
-            c.globalAlpha = 1;
-            fx.texts = fx.texts.filter(function (t) { return t.life > 0; });
-            for (i = 0; i < fx.texts.length; i++) {
-                var t = fx.texts[i];
-                if (!REDUCED) t.y -= 0.55;
-                t.life -= 0.011;
-                c.globalAlpha = Math.max(t.life, 0);
-                c.font = "800 " + t.size + "px Arial, Helvetica, sans-serif";
-                c.textAlign = "center";
-                c.lineWidth = 5; c.strokeStyle = "rgba(16,36,62,0.85)";
-                c.strokeText(t.txt, t.x, t.y);
-                c.fillStyle = t.color;
-                c.fillText(t.txt, t.x, t.y);
-            }
-            c.globalAlpha = 1;
-        };
-        fx.raf = requestAnimationFrame(step);
-    }
-
-    /* ---------- enganche con la partida (sin reescribir el motor) ---------- */
-    function hookGame() {
-        var g = window.s_oGame;
-        if (!g || g.__v6hooked) return;
-        try {
-            g.__v6hooked = true;
-            resetRun();
-            var addScore = g.addScore, animPerfect = g.animPerfectText, gameOver = g.gameOver;
-            g.addScore = function (v) {
-                var r = addScore.call(g, v);
-                game.pending += (typeof v === "number" ? v : 0);
-                window.__v5Dip = Date.now();
-                puff();
-                return r;
-            };
-            g.animPerfectText = function (b) {
-                var r = animPerfect.call(g, b);
-                onPlacement(b === false);
-                return r;
-            };
-            g.gameOver = function () {
-                var r = gameOver.call(g);
-                game.streak = 0; game.specialArmed = false; game.pending = 0;
-                gameOverFx();
-                return r;
-            };
-        } catch (e) {}
-    }
-
-    /* ---------- accesibilidad del lienzo y teclado ---------- */
-    function a11y() {
-        var game = document.getElementById("canvas");
-        if (!game) return;
-        game.setAttribute("role", "img");
-        game.setAttribute("aria-label", "Sky Stack: toca o pulsa la barra espaciadora para soltar el bloque y apilarlo lo más alineado posible.");
-        game.setAttribute("tabindex", "0");
-        document.addEventListener("keydown", function (ev) {
-            if (ev.code !== "Space" && ev.code !== "Enter") return;
-            if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
-            var r = game.getBoundingClientRect();
-            if (!r.width) return;
-            ev.preventDefault();
-            ["mousedown", "mouseup"].forEach(function (type) {
-                game.dispatchEvent(new MouseEvent(type, {
-                    bubbles: true, cancelable: true, view: window,
-                    clientX: r.left + r.width / 2, clientY: r.top + r.height / 2
-                }));
-            });
-        });
-    }
-
-    /* ---------- arranque ---------- */
-    window.__v11 = {
-        version: "v11",
-        state: function () { var nowS = Date.now(); return { level: game.level, env: game.env, weather: sky.weather, streak: game.streak, specialArmed: game.specialArmed, bossActive: game.bossActive, bossTier: game.bossTier, bossName: game.bossActive ? bossDef().name : "", hidden: !!(window.__bossHideUntil && nowS < window.__bossHideUntil), frozen: nowS < combat.freezeUntil, flipped: nowS < combat.flipUntil, heavy: nowS < combat.heavyUntil, projectiles: combat.projectiles.length, placements: game.placements }; },
-        setEnv: function (name) {
-            if (ENVS.indexOf(name) !== -1 || name === "jefe") {
-                if (name === "jefe" && !game.bossTier) game.bossTier = 1;
-                if (name === "jefe") game.bossActive = true;
-                game.env = name;
-                sky.weather = ENV_WEATHER[name];
-                if (name === "jefe") sky.weather = bossWeather();
-                if (fx.tint) fx.tint.style.background = ENV_TINT[name];
-            }
-        },
-        bossNow: function (tier) { game.bossTier = tier || 3; game.bossActive = true; combat.nextAt = 0; combat.idx = 0; applyEnvironment(true); },
-        attack: function (kind) { fireAttack(kind, Date.now()); }
-    };
-    window.__v10 = window.__v11;
-    window.__v9 = window.__v11;
-    window.__v8 = window.__v11;
-    window.__v7 = window.__v11;
-    window.__v6 = window.__v11;
-    function boot() {
-        if (!fxInit()) { setTimeout(boot, 400); return; }
-        a11y();
-        dailyBonus();
-        setInterval(hookGame, 300);
-        hookGame();
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-    else boot();
-})();
-
-</script>
-</body>
-</html>
+            if (game.streak === 3 || 
