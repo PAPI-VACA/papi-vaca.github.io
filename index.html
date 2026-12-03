@@ -29,7 +29,7 @@ html,body{margin:0;padding:0;height:100%;background:#0E2C40;color:#fff;
   var N = 32, trozos = [], f = document.getElementById('f'), m = document.getElementById('m');
   try {
     for (var i = 0; i < N; i++) {
-      var nombre = 'v36-part-' + (i < 10 ? '0' : '') + i + '.txt';
+      var nombre = 'v40-part-' + (i < 10 ? '0' : '') + i + '.txt';
       var r = await fetch(nombre);
       if (!r.ok) throw new Error(nombre);
       trozos.push(await r.text());
