@@ -1,10 +1,4 @@
-" + oPieza.b64;
-    oPieza.__img = im;
-    return im;
-}
-
-// Un tramo hecho con un trozo de la imagen. El bitmap va girado -90 adentro,
-// asi su alto corre a lo largo del hueso y se estira solo por ahi.
+eso y se estira solo por ahi.
 function tramoImg(oPieza, fAncho, bOscuro) {
     var c = new createjs.Container();
     var bm = new createjs.Bitmap(_imgDe(oPieza));
@@ -1556,7 +1550,6 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
     var _fIzqY = 0;
     var _aWindowSeed;
     var _bPerfectFloor = false;
-    var _aVecinoPerfectLocal = [];
     var _oThisStack = this;
 
     this._init = function(oInfo, oColor, aEdge) {
@@ -1725,7 +1718,6 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
         _oWindows.graphics.clear();
         _oWindows.x = -_oContainer.x;
         _oWindows.y = -_oContainer.y;
-        _aVecinoPerfectLocal = [];
         if (!aEdge || aEdge.length < 3) {
             return;
         }
@@ -1777,11 +1769,6 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
                 var fCy = (fY0 + fY1) * 0.5 + WINDOW_TOP_INSET + WINDOW_HEIGHT * 0.55;
                 var iPose = Math.floor(fSeed * 613) % 3;
                 dibujarInquilino(_oWindows.graphics, fCx, fCy, vecinoDe(fSeed), iPose);
-                if (_bPerfectFloor) {
-                    // _oWindows.x/.y cancelan el desplazamiento de _oContainer, asi que
-                    // (fCx, fCy) ya cae directo en el sistema de _oParentContainer
-                    _aVecinoPerfectLocal.push({ x: fCx, y: fCy });
-                }
             }
         }
     };
@@ -1790,20 +1777,6 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
     this.setPerfectFloor = function() {
         _bPerfectFloor = true;
         _oThisStack.updateSize();
-    };
-
-    // Posiciones (en coordenadas globales del escenario) de los vecinos que
-    // quedaron asomados en un piso perfecto, para animar su celebracion.
-    this.getPerfectCelebrationPositions = function() {
-        if (!_bPerfectFloor || !_aVecinoPerfectLocal.length) {
-            return [];
-        }
-        var aOut = [];
-        for (var i = 0; i < _aVecinoPerfectLocal.length; i++) {
-            var p = _aVecinoPerfectLocal[i];
-            aOut.push(_oParentContainer.localToGlobal(p.x, p.y));
-        }
-        return aOut;
     };
 
     this.perfectPosition = function() {
@@ -2510,67 +2483,6 @@ gradle.run();
         vibrate(25);
         cameraPunch();
     }
-
-    /* ---------- celebracion de los vecinos cuando el piso cae perfecto ----------
-       Cada vecino asomado en el piso que acaba de caer perfecto se asoma mas,
-       salta y celebra un momento en su ventana, con un poco de confeti. */
-    var _oCelebraBox = null;
-    function _cajaCelebra() {
-        if (_oCelebraBox) return _oCelebraBox;
-        var c = document.createElement("div");
-        c.id = "sk-celebra";
-        c.setAttribute("aria-hidden", "true");
-        c.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:7;pointer-events:none;";
-        document.body.appendChild(c);
-        _oCelebraBox = c;
-        return c;
-    }
-    function celebrarVecino(fX, fY) {
-        if (REDUCED) return;
-        spawn(9, ["#ffd34d", "#ffffff", "#ff9ecf", "#a5f3fc"], fX, fY - 6, 24, 2.4, true);
-        var c = _cajaCelebra();
-        var el = document.createElement("div");
-        el.textContent = "🙌";
-        el.style.cssText = "position:absolute;left:" + Math.round(fX) + "px;top:" + Math.round(fY) + "px;" +
-            "transform:translate(-50%,-50%) scale(0.2);font-size:22px;line-height:1;opacity:0;" +
-            "will-change:transform,opacity;";
-        c.appendChild(el);
-        if (el.animate) {
-            var anim = el.animate([
-                { transform: "translate(-50%,-30%) scale(0.2)", opacity: 0, offset: 0 },
-                { transform: "translate(-50%,-118%) scale(1.15)", opacity: 1, offset: 0.30 },
-                { transform: "translate(-50%,-95%) scale(1)", opacity: 1, offset: 0.55 },
-                { transform: "translate(-50%,-108%) scale(1.08)", opacity: 1, offset: 0.78 },
-                { transform: "translate(-50%,-70%) scale(0.75)", opacity: 0, offset: 1 }
-            ], { duration: 950, easing: "ease-out" });
-            anim.onfinish = function () { if (el.parentNode) { el.remove(); } };
-        } else {
-            setTimeout(function () { if (el.parentNode) { el.remove(); } }, 950);
-        }
-        while (c.children.length > 24) { c.removeChild(c.firstChild); }
-    }
-    // Se llama desde el motor justo cuando un piso cae perfecto (ver setPerfectFloor).
-    // oStack.getPerfectCelebrationPositions() da la posicion en pantalla de cada
-    // vecino que quedo asomado en ese piso.
-    window.onPerfectWindowCelebration = function (oStack) {
-        try {
-            if (REDUCED || !oStack || !oStack.getPerfectCelebrationPositions) return;
-            var canvasEl = document.getElementById("canvas");
-            if (!canvasEl) return;
-            var aPos = oStack.getPerfectCelebrationPositions();
-            if (!aPos.length) return;
-            var rect = canvasEl.getBoundingClientRect();
-            var scaleX = rect.width / CANVAS_WIDTH;
-            var scaleY = rect.height / CANVAS_HEIGHT;
-            for (var i = 0; i < aPos.length; i++) {
-                var sx = rect.left + aPos[i].x * scaleX;
-                var sy = rect.top + aPos[i].y * scaleY;
-                (function (fx2, fy2, iDelay) {
-                    setTimeout(function () { celebrarVecino(fx2, fy2); }, iDelay);
-                })(sx, sy, i * 70);
-            }
-        } catch (e) {}
-    };
     function cutFx() {
         var kind = lsGet("box_fx");
         if (kind === "fxfuego") spawn(22, ["#ff7043", "#ffca28", "#ff5252", "#ffb703"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.3, 3.4, true);
@@ -2617,4 +2529,91 @@ gradle.run();
         c.translate(bp.x, bp.y);
         var scE = 0.92 + Math.min(tierE * 0.05, 0.28);
         c.scale(scE, scE);
-        var 
+        var tele = combat.teleUntil && now < combat.teleUntil;
+        c.fillStyle = def.color; c.globalAlpha = tele ? 0.30 : 0.16;
+        c.beginPath(); c.arc(0, 0, tele ? 54 : 44, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 1;
+        c.fillStyle = def.body;
+        c.beginPath();
+        if (c.roundRect) c.roundRect(-30, -10, 60, 20, 8); else c.rect(-30, -10, 60, 20);
+        c.fill();
+        c.fillStyle = def.color;
+        c.beginPath(); c.arc(0, 2, 5.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.75)";
+        var rot = (now / 16) % Math.PI;
+        [[-38, -13], [38, -13], [-38, 13], [38, 13]].forEach(function (p) {
+            c.save(); c.translate(p[0], p[1]); c.rotate(rot); c.fillRect(-11, -2, 22, 4); c.restore();
+        });
+        if (tele) {
+            c.strokeStyle = def.color; c.lineWidth = 3;
+            c.beginPath(); c.arc(0, 0, 40 + Math.sin(now / 60) * 5, 0, Math.PI * 2); c.stroke();
+        }
+        c.restore();
+    }
+    function drawGhostPlatform(c, g, dxOff, color, label) {
+        var un = function (p) { return { x: g.cx + (p.x - g.cx) / 0.88 + dxOff, y: g.cy + (p.y - g.cy) / 0.88 }; };
+        var L = un(g.pts[0]), M1 = un(g.pts[1]), R = un(g.pts[3]);
+        var T = { x: 2 * M1.x - L.x, y: 2 * M1.y - L.y };
+        var B = { x: 2 * (g.cx + dxOff) - T.x, y: 2 * g.cy - T.y };
+        c.save();
+        c.strokeStyle = color; c.globalAlpha = 0.85; c.lineWidth = 2.5;
+        c.setLineDash([9, 7]);
+        c.beginPath(); c.moveTo(T.x, T.y); c.lineTo(R.x, R.y); c.lineTo(B.x, B.y); c.lineTo(L.x, L.y); c.closePath(); c.stroke();
+        c.setLineDash([]);
+        if (label) {
+            c.globalAlpha = 1; c.font = "800 19px Arial, Helvetica, sans-serif"; c.textAlign = "center";
+            c.lineWidth = 4; c.strokeStyle = "rgba(16,36,62,0.85)"; c.strokeText(label, g.cx + dxOff, T.y - 14);
+            c.fillStyle = color; c.fillText(label, g.cx + dxOff, T.y - 14);
+        }
+        c.restore();
+    }
+    function stageToFx(g) {
+        if (!g) return g;
+        var cv = document.getElementById("canvas");
+        if (!cv) return g;
+        var r = cv.getBoundingClientRect();
+        var kx = r.width / 840, ky = r.height / 1360;
+        var map = function (p) { return { x: r.left + p.x * kx, y: r.top + p.y * ky }; };
+        var cen = map({ x: g.cx, y: g.cy });
+        return { cx: cen.x, cy: cen.y, pts: (g.pts || []).map(map) };
+    }
+    function drawBossFx(c, now) {
+        var def = bossDef();
+        var g = stageToFx(window.__v9Geom);
+        if (window.__bossHideUntil && now < window.__bossHideUntil && g) {
+            drawGhostPlatform(c, g, 0, def.color, "");
+        }
+        if (now < combat.decoyUntil && g) {
+            drawGhostPlatform(c, g, combat.decoyDx, def.color, "");
+        }
+        for (var i = combat.projectiles.length - 1; i >= 0; i--) {
+            var p = combat.projectiles[i];
+            var tx = g ? g.cx : fx.W / 2, ty = g ? g.cy : fx.H * 0.55;
+            var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+            var sp = 8.5 + (game.bossTier || 1) * 0.4;
+            p.x += dx / d * sp; p.y += dy / d * sp;
+            c.fillStyle = def.color;
+            c.beginPath(); c.arc(p.x, p.y, 7, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "rgba(255,255,255,0.85)";
+            c.beginPath(); c.arc(p.x, p.y, 3, 0, Math.PI * 2); c.fill();
+            if (d < 34) {
+                combat.projectiles.splice(i, 1);
+                combat.impulse += (tx < fx.W / 2 ? 1 : -1) * (2.6 + (game.bossTier || 1) * 0.2);
+                combat.surgeUntil = now + 650;
+                spawn(14, [def.color, "#ffffff", "#ffd34d"], tx, ty, 60, 3.6);
+                vibrate(35);
+            }
+        }
+        if (now < combat.heavyUntil) {
+            var bp2 = bossPos(now);
+            c.strokeStyle = "rgba(30,30,36,0.85)"; c.lineWidth = 3;
+            c.beginPath(); c.moveTo(bp2.x, bp2.y + 10); c.lineTo(bp2.x, bp2.y + 74); c.stroke();
+            c.fillStyle = "#37474F";
+            c.beginPath(); c.arc(bp2.x, bp2.y + 82, 10, 0, Math.PI * 2); c.fill();
+            c.fillRect(bp2.x - 16, bp2.y + 76, 32, 5);
+        }
+    }
+    function skyDraw(c, now, inMenu) {
+        if (REDUCED) return;
+        var W = fx.W, H = fx.H;
+        v

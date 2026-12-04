@@ -1,91 +1,4 @@
-tele = combat.teleUntil && now < combat.teleUntil;
-        c.fillStyle = def.color; c.globalAlpha = tele ? 0.30 : 0.16;
-        c.beginPath(); c.arc(0, 0, tele ? 54 : 44, 0, Math.PI * 2); c.fill();
-        c.globalAlpha = 1;
-        c.fillStyle = def.body;
-        c.beginPath();
-        if (c.roundRect) c.roundRect(-30, -10, 60, 20, 8); else c.rect(-30, -10, 60, 20);
-        c.fill();
-        c.fillStyle = def.color;
-        c.beginPath(); c.arc(0, 2, 5.5, 0, Math.PI * 2); c.fill();
-        c.fillStyle = "rgba(255,255,255,0.75)";
-        var rot = (now / 16) % Math.PI;
-        [[-38, -13], [38, -13], [-38, 13], [38, 13]].forEach(function (p) {
-            c.save(); c.translate(p[0], p[1]); c.rotate(rot); c.fillRect(-11, -2, 22, 4); c.restore();
-        });
-        if (tele) {
-            c.strokeStyle = def.color; c.lineWidth = 3;
-            c.beginPath(); c.arc(0, 0, 40 + Math.sin(now / 60) * 5, 0, Math.PI * 2); c.stroke();
-        }
-        c.restore();
-    }
-    function drawGhostPlatform(c, g, dxOff, color, label) {
-        var un = function (p) { return { x: g.cx + (p.x - g.cx) / 0.88 + dxOff, y: g.cy + (p.y - g.cy) / 0.88 }; };
-        var L = un(g.pts[0]), M1 = un(g.pts[1]), R = un(g.pts[3]);
-        var T = { x: 2 * M1.x - L.x, y: 2 * M1.y - L.y };
-        var B = { x: 2 * (g.cx + dxOff) - T.x, y: 2 * g.cy - T.y };
-        c.save();
-        c.strokeStyle = color; c.globalAlpha = 0.85; c.lineWidth = 2.5;
-        c.setLineDash([9, 7]);
-        c.beginPath(); c.moveTo(T.x, T.y); c.lineTo(R.x, R.y); c.lineTo(B.x, B.y); c.lineTo(L.x, L.y); c.closePath(); c.stroke();
-        c.setLineDash([]);
-        if (label) {
-            c.globalAlpha = 1; c.font = "800 19px Arial, Helvetica, sans-serif"; c.textAlign = "center";
-            c.lineWidth = 4; c.strokeStyle = "rgba(16,36,62,0.85)"; c.strokeText(label, g.cx + dxOff, T.y - 14);
-            c.fillStyle = color; c.fillText(label, g.cx + dxOff, T.y - 14);
-        }
-        c.restore();
-    }
-    function stageToFx(g) {
-        if (!g) return g;
-        var cv = document.getElementById("canvas");
-        if (!cv) return g;
-        var r = cv.getBoundingClientRect();
-        var kx = r.width / 840, ky = r.height / 1360;
-        var map = function (p) { return { x: r.left + p.x * kx, y: r.top + p.y * ky }; };
-        var cen = map({ x: g.cx, y: g.cy });
-        return { cx: cen.x, cy: cen.y, pts: (g.pts || []).map(map) };
-    }
-    function drawBossFx(c, now) {
-        var def = bossDef();
-        var g = stageToFx(window.__v9Geom);
-        if (window.__bossHideUntil && now < window.__bossHideUntil && g) {
-            drawGhostPlatform(c, g, 0, def.color, "");
-        }
-        if (now < combat.decoyUntil && g) {
-            drawGhostPlatform(c, g, combat.decoyDx, def.color, "");
-        }
-        for (var i = combat.projectiles.length - 1; i >= 0; i--) {
-            var p = combat.projectiles[i];
-            var tx = g ? g.cx : fx.W / 2, ty = g ? g.cy : fx.H * 0.55;
-            var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-            var sp = 8.5 + (game.bossTier || 1) * 0.4;
-            p.x += dx / d * sp; p.y += dy / d * sp;
-            c.fillStyle = def.color;
-            c.beginPath(); c.arc(p.x, p.y, 7, 0, Math.PI * 2); c.fill();
-            c.fillStyle = "rgba(255,255,255,0.85)";
-            c.beginPath(); c.arc(p.x, p.y, 3, 0, Math.PI * 2); c.fill();
-            if (d < 34) {
-                combat.projectiles.splice(i, 1);
-                combat.impulse += (tx < fx.W / 2 ? 1 : -1) * (2.6 + (game.bossTier || 1) * 0.2);
-                combat.surgeUntil = now + 650;
-                spawn(14, [def.color, "#ffffff", "#ffd34d"], tx, ty, 60, 3.6);
-                vibrate(35);
-            }
-        }
-        if (now < combat.heavyUntil) {
-            var bp2 = bossPos(now);
-            c.strokeStyle = "rgba(30,30,36,0.85)"; c.lineWidth = 3;
-            c.beginPath(); c.moveTo(bp2.x, bp2.y + 10); c.lineTo(bp2.x, bp2.y + 74); c.stroke();
-            c.fillStyle = "#37474F";
-            c.beginPath(); c.arc(bp2.x, bp2.y + 82, 10, 0, Math.PI * 2); c.fill();
-            c.fillRect(bp2.x - 16, bp2.y + 76, 32, 5);
-        }
-    }
-    function skyDraw(c, now, inMenu) {
-        if (REDUCED) return;
-        var W = fx.W, H = fx.H;
-        var w = sky.weather;
+ar w = sky.weather;
         if (inMenu && (w === "lluvia" || w === "nieve" || w === "ceniza")) w = "nublado";
         /* islas flotantes */
         for (var i = 0; i < sky.islands.length; i++) {
@@ -309,7 +222,7 @@ tele = combat.teleUntil && now < combat.teleUntil;
             game.bossActive = true;
             game.bossTier = game.level / 2;
             combat.nextAt = 0; combat.idx = 0; combat.projectiles = []; combat.impulse = 0;
-            // Notificacion del jefe quitada a pedido: el dron y su mecanica siguen igual
+            bossBanner("JEFE " + game.bossTier + " — " + bossDef().name, BOSS_WEATHER_LABEL[bossWeather()] + " · " + bossDef().hint);
             vibrate([60, 40, 60]);
         } else if (game.bossActive) {
             game.bossActive = false;

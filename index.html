@@ -16,6 +16,8 @@ html,body{margin:0;padding:0;height:100%;background:#0E2C40;color:#fff;
 #b{width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
 #f{height:100%;width:0;background:#FFE27A;transition:width .18s ease}
 #m{font-size:15px;opacity:.75}
+#rec{display:none;margin-top:4px;padding:10px 22px;border:0;border-radius:999px;
+ background:#FFE27A;color:#0E2C40;font-size:15px;font-weight:800}
 </style>
 </head>
 <body>
@@ -23,24 +25,65 @@ html,body{margin:0;padding:0;height:100%;background:#0E2C40;color:#fff;
   <div id="t">SKY STACK</div>
   <div id="b"><div id="f"></div></div>
   <div id="m">Cargando...</div>
+  <button id="rec" onclick="location.reload()">Reintentar</button>
 </div>
 <script>
 (async function(){
-  var N = 33, trozos = [], f = document.getElementById('f'), m = document.getElementById('m');
-  try {
-    for (var i = 0; i < N; i++) {
-      var nombre = 'v46-part-' + (i < 10 ? '0' : '') + i + '.txt';
-      var r = await fetch(nombre);
-      if (!r.ok) throw new Error(nombre);
-      trozos.push(await r.text());
-      f.style.width = Math.round((i + 1) / N * 100) + '%';
-      m.textContent = 'Cargando... ' + Math.round((i + 1) / N * 100) + '%';
-    }
-    var html = trozos.join('');
-    document.open(); document.write(html); document.close();
-  } catch(e) {
-    m.textContent = 'No se pudo cargar. Revisa tu conexion y recarga.';
+  // El juego viene partido en trozos. Se bajan como bytes y se arman al final,
+  // asi un corte que caiga en medio de una tilde o un emoji no rompe nada.
+  var PREFIJO = 'v47-part-';
+  var N = 33;
+  var BYTES_ESPERADOS = 3228676;
+  var f = document.getElementById('f'), m = document.getElementById('m'),
+      rec = document.getElementById('rec');
+
+  function fallo(txt){
+    m.textContent = txt;
+    rec.style.display = 'inline-block';
   }
+
+  async function bajarTrozo(nombre){
+    // un reintento, por si la conexion del celular falla un momento
+    for (var intento = 0; intento < 2; intento++) {
+      try {
+        var r = await fetch(nombre, { cache: 'default' });
+        if (r.ok) { return new Uint8Array(await r.arrayBuffer()); }
+      } catch(e) {}
+      await new Promise(function(ok){ setTimeout(ok, 600); });
+    }
+    return null;
+  }
+
+  var trozos = [], total = 0;
+  for (var i = 0; i < N; i++) {
+    var nombre = PREFIJO + (i < 10 ? '0' : '') + i + '.txt';
+    var bytes = await bajarTrozo(nombre);
+    if (!bytes) { fallo('No se pudo cargar. Revisa tu conexion.'); return; }
+    trozos.push(bytes);
+    total += bytes.length;
+    f.style.width = Math.round((i + 1) / N * 100) + '%';
+    m.textContent = 'Cargando... ' + Math.round((i + 1) / N * 100) + '%';
+  }
+
+  // Si falta o sobra algun byte, el juego quedaria roto: mejor avisar que
+  // dejar la pantalla en blanco.
+  if (total !== BYTES_ESPERADOS) {
+    fallo('La descarga quedo incompleta. Toca Reintentar.');
+    return;
+  }
+
+  var todo = new Uint8Array(total), pos = 0;
+  for (var j = 0; j < trozos.length; j++) { todo.set(trozos[j], pos); pos += trozos[j].length; }
+
+  var html;
+  try {
+    html = new TextDecoder('utf-8').decode(todo);
+  } catch(e) {
+    fallo('No se pudo preparar el juego. Toca Reintentar.');
+    return;
+  }
+
+  document.open(); document.write(html); document.close();
 })();
 </script>
 </body>
