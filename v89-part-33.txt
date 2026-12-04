@@ -1,0 +1,2454 @@
+iTrajeY = iCellY + iCellH + 26;
+        var oNvT = getNivelTrep();
+        makeText("TRAJES (eres NV " + oNvT.n + " \u00b7 " + oNvT.titulo + ")", 26, "#4DD0E1", 96, iTrajeY, "left");
+        var szTrajeEq = getTrajeActual();
+        var iTW = 128, iTG = 8, iTX = 96, iTY0 = iTrajeY + 16, iTH = 126;
+        for (var ti = 0; ti < ORDEN_TRAJES.length; ti++) {
+            (function(szId, iIdx) {
+                var oT = TRAJES[szId];
+                var bOwnT = (szId === "original") || (aOwned.indexOf("traje_" + szId) !== -1) || (oT.nivel && oNvT.n >= oT.nivel);
+                var bEqT = (szTrajeEq === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iTX + (iIdx % 5) * (iTW + iTG);
+                oCell.y = iTY0 + Math.floor(iIdx / 5) * (iTH + 8);
+
+                var oBgT = new createjs.Shape();
+                oBgT.graphics.beginFill(bOwnT ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iTW, iTH, 12);
+                oBgT.graphics.setStrokeStyle(bEqT ? 4 : 2).beginStroke(bEqT ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iTW, iTH, 12);
+                oCell.addChild(oBgT);
+
+                var oBarras = new createjs.Shape();
+                oBarras.graphics.beginFill(oT.ropa).drawRect(12, 12, iTW - 24, 17);
+                oBarras.graphics.beginFill(oT.pantalon).drawRect(12, 33, iTW - 24, 17);
+                oBarras.graphics.beginFill(oT.zapato).drawRect(12, 54, (iTW - 24) / 2, 12);
+                oBarras.graphics.beginFill(oT.pelo).drawRect(12 + (iTW - 24) / 2, 54, (iTW - 24) / 2, 12);
+                if (!bOwnT) { oBarras.alpha = 0.4; }
+                oCell.addChild(oBarras);
+
+                var oNmT = new createjs.Text(oT.nombre, "15px " + FONT_GAME, bEqT ? "#FFD94A" : "#FFFFFF");
+                oNmT.x = iTW / 2; oNmT.y = 84; oNmT.textAlign = "center"; oNmT.textBaseline = "middle";
+                oCell.addChild(oNmT);
+
+                var szEtT = bEqT ? "EQUIPADO" : (oT.nivel && !bOwnT ? "NV " + oT.nivel : (bOwnT ? "EQUIPAR" : oT.precio + " MON."));
+                var oPrT = new createjs.Text(szEtT, "15px " + FONT_GAME, bEqT ? "#FFD94A" : (bOwnT ? "#A8E6CF" : (oT.nivel ? "#B388FF" : "#FFC93C")));
+                oPrT.x = iTW / 2; oPrT.y = 106; oPrT.textAlign = "center"; oPrT.textBaseline = "middle";
+                oCell.addChild(oPrT);
+
+                var oHitT = new createjs.Shape();
+                oHitT.graphics.beginFill("#FFFFFF").drawRect(0, 0, iTW, iTH);
+                oHitT.alpha = 0.01;
+                oCell.addChild(oHitT);
+                oCell.on("click", function() { oPanelSelf._onTrajeTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_TRAJES[ti], ti);
+        }
+        var iTrajeFinY = iTY0 + Math.ceil(ORDEN_TRAJES.length / 5) * (iTH + 8) - 8;
+
+                // ---- ACCESORIOS: cada uno hace algo distinto ----
+        var szAcc = getAccesorioActual();
+        var iAccLbl = iTrajeFinY + 26;
+        makeText("ACCESORIOS - " + ACCESORIOS[szAcc].efecto, 25, "#FFC93C", 96, iAccLbl, "left");
+        var iAW = 104, iAG = 7, iAX = 96, iAY = iAccLbl + 16, iAH = 108;
+        for (var ai = 0; ai < ORDEN_ACCESORIOS.length; ai++) {
+            (function(szId, iIdx) {
+                var oA = ACCESORIOS[szId];
+                var bOwnA = (oA.precio === 0) || (aOwned.indexOf("acc_" + szId) !== -1);
+                var bEqA = (szAcc === szId);
+                var oCl = new createjs.Container();
+                oCl.x = iAX + iIdx * (iAW + iAG);
+                oCl.y = iAY;
+                var oBgA = new createjs.Shape();
+                oBgA.graphics.beginFill(bOwnA ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iAW, iAH, 11);
+                oBgA.graphics.setStrokeStyle(bEqA ? 4 : 2).beginStroke(bEqA ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iAW, iAH, 11);
+                oCl.addChild(oBgA);
+                var oIc = dibujarAccesorio(szId);
+                oIc.x = iAW / 2; oIc.y = 62;
+                oIc.scaleX = oIc.scaleY = 1.25;
+                if (!bOwnA) { oIc.alpha = 0.4; }
+                oCl.addChild(oIc);
+                var oNa = new createjs.Text(oA.nombre.split(" ")[0], "15px " + FONT_GAME, bEqA ? "#FFD94A" : "#FFFFFF");
+                oNa.x = iAW / 2; oNa.y = 76; oNa.textAlign = "center"; oNa.textBaseline = "middle";
+                oCl.addChild(oNa);
+                var oPa = new createjs.Text(bEqA ? "EN USO" : (bOwnA ? "USAR" : oA.precio + " M."), "14px " + FONT_GAME,
+                                            bEqA ? "#FFD94A" : (bOwnA ? "#A8E6CF" : "#FFC93C"));
+                oPa.x = iAW / 2; oPa.y = 94; oPa.textAlign = "center"; oPa.textBaseline = "middle";
+                oCl.addChild(oPa);
+                var oHa = new createjs.Shape();
+                oHa.graphics.beginFill("#FFFFFF").drawRect(0, 0, iAW, iAH);
+                oHa.alpha = 0.01;
+                oCl.addChild(oHa);
+                oCl.on("click", function() { oPanelSelf._onAccTap(szId); });
+                _oGroup.addChild(oCl);
+            })(ORDEN_ACCESORIOS[ai], ai);
+        }
+
+        var iObjY = iAY + iAH + 26;
+        makeText("OBJETIVOS (recompensas en monedas)", 24, "#4DD0E1", 96, iObjY, "left");
+        var aDone = getObjDone();
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            var oObj = OBJECTIVES[oi];
+            var bDone = aDone.indexOf(oObj.id) !== -1;
+            makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 22, bDone ? "#A8E6CF" : "#CFD8DC", 96, iObjY + 26 + oi * 21, "left");
+        }
+        var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
+        this._montarDeslizable(iAltoTotal);
+        this._ponerBotonCerrar();
+    };
+
+    // Un boton CERRAR grande y siempre a la vista. La X de la esquina es
+    // facil de no ver en un movil, y mas con la tienda deslizandose.
+    this._ponerBotonCerrar = function() {
+        var oSelfC = this;
+        var oC = new createjs.Container();
+        oC.x = CANVAS_WIDTH / 2 + 120;
+        oC.y = 48 + 1264 - 52;
+        var fAn = 250, fAl = 86, fR = 26;
+        var oSom = new createjs.Shape();
+        oSom.graphics.beginFill("#8C2F2F").drawRoundRect(-fAn / 2, -fAl / 2 + 7, fAn, fAl, fR);
+        var oCara = new createjs.Container();
+        var oF = new createjs.Shape();
+        oF.graphics.beginFill("#E05252").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl, fR);
+        var oLz = new createjs.Shape();
+        oLz.graphics.beginFill("rgba(255,255,255,0.24)")
+            .drawRoundRect(-fAn / 2 + 9, -fAl / 2 + 7, fAn - 18, fAl * 0.34, fR * 0.7);
+        var oTx = new createjs.Text("✕  CERRAR", "34px " + FONT_GAME, "#FFFFFF");
+        oTx.textAlign = "center"; oTx.textBaseline = "middle"; oTx.y = 1;
+        oCara.addChild(oF, oLz, oTx);
+        oC.addChild(oSom, oCara);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#000").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl + 10, fR);
+        oC.hitArea = oHit;
+        oC.cursor = "pointer";
+        oC.on("mousedown", function() { oCara.y = 7; });
+        oC.on("pressup", function() { oCara.y = 0; oSelfC._onClose(); });
+        oC.__fijo = true;
+        _oGroup.addChild(oC);
+    };
+
+    // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
+    // El fondo, el panel y la X se quedan quietos; lo demas viaja.
+    this._montarDeslizable = function(iAltoTotal) {
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 104;
+        var iVisible = iTopeAbajo - iTopeArriba;
+        _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
+        if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
+
+        _oScroll = new createjs.Container();
+        var oBtCerrar = (_oButClose && _oButClose.getButton) ? _oButClose.getButton() : null;
+        var aMover = [], i;
+        for (i = 0; i < _oGroup.numChildren; i++) {
+            var oH = _oGroup.getChildAt(i);
+            if (oH === _oFondoTienda || oH === _oPanelTienda || oH === oBtCerrar) { continue; }
+            if (oH.__fijo) { continue; }
+            aMover.push(oH);
+        }
+        for (i = 0; i < aMover.length; i++) {
+            _oGroup.removeChild(aMover[i]);
+            _oScroll.addChild(aMover[i]);
+        }
+        var oMasc = new createjs.Shape();
+        oMasc.graphics.beginFill("#000").drawRect(48, iTopeArriba, CANVAS_WIDTH - 96, iVisible);
+        _oScroll.mask = oMasc;
+        _oGroup.addChildAt(_oScroll, _oGroup.numChildren);
+
+        // la X siempre encima del contenido
+        if (_oButClose && _oButClose.getButton) {
+            var oBt = _oButClose.getButton();
+            if (oBt && oBt.parent === _oGroup) { _oGroup.setChildIndex(oBt, _oGroup.numChildren - 1); }
+        }
+
+        var fY0 = 0, fS0 = 0, bArr = false;
+        _oScroll.on("mousedown", function(e) { fY0 = e.stageY; fS0 = _oScroll.y; bArr = false; });
+        _oScroll.on("pressmove", function(e) {
+            var d = e.stageY - fY0;
+            if (Math.abs(d) > 6) { bArr = true; }
+            var y = fS0 + d;
+            if (y > 0) { y = 0; }
+            if (y < _iScrollMin) { y = _iScrollMin; }
+            _oScroll.y = y;
+        });
+        var oSep = new createjs.Shape();
+        oSep.graphics.beginFill("rgba(255,201,60,0.28)").drawRect(70, iTopeAbajo + 6, CANVAS_WIDTH - 140, 2);
+        oSep.__fijo = true;
+        _oGroup.addChild(oSep);
+        var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
+        oPista.x = CANVAS_WIDTH / 2 - 160; oPista.y = iTopeAbajo + 52; oPista.textAlign = "center";
+        oPista.__fijo = true;
+        _oGroup.addChild(oPista);
+    };
+
+    this._onItemTap = function(oItem) {
+        var aOwned = getOwnedItems();
+        var bOwned = aOwned.indexOf(oItem.id) !== -1;
+
+        if (oItem.type === "extra") {
+            var iExtra = getExtraContinues();
+            if (iExtra >= 2) {
+                s_szShopMsg = "Ya tienes el máximo de SEGUIR extra";
+            } else if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                saveItem("box_extra_cont", iExtra + 1);
+                s_szShopMsg = "¡Comprado! Ahora tienes " + (iExtra + 1) + " SEGUIR extra";
+            }
+        } else if (!bOwned) {
+            if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                aOwned.push(oItem.id);
+                setOwnedItems(aOwned);
+                this._equip(oItem);
+                s_szShopMsg = "¡Comprado y equipado!";
+            }
+        } else {
+            this._equip(oItem);
+            s_szShopMsg = "¡Equipado!";
+        }
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onAccTap = function(szId) {
+        var oA = ACCESORIOS[szId];
+        var aOw = getOwnedItems();
+        var bOw = (oA.precio === 0) || (aOw.indexOf("acc_" + szId) !== -1);
+        if (!bOw) {
+            if (getCoins() < oA.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oA.nombre;
+                playSound("click", 1, false); this.unload(); s_oShopPanel = new CShopPanel(); return;
+            }
+            setCoins(getCoins() - oA.precio);
+            aOw.push("acc_" + szId);
+            setOwnedItems(aOw);
+            s_szShopMsg = "\u00a1" + oA.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = oA.efecto;
+        }
+        saveItem("box_acc", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onCharTap = function(szId) {
+        var oDef = PERSONAJES[szId];
+        var aOwnedC = getOwnedItems();
+        var bOwnC = (oDef.precio === 0) || (aOwnedC.indexOf("char_" + szId) !== -1);
+        if (!bOwnC) {
+            if (getCoins() < oDef.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oDef.nombre;
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            setCoins(getCoins() - oDef.precio);
+            aOwnedC.push("char_" + szId);
+            setOwnedItems(aOwnedC);
+            s_szShopMsg = "\u00a1" + oDef.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = "\u00a1" + oDef.nombre + " a trepar!";
+        }
+        saveItem("box_char", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onTrajeTap = function(szId) {
+        var oT = TRAJES[szId];
+        if (!oT) { return; }
+        var aOwnedT = getOwnedItems();
+        var bOwnT = (szId === "original") || (aOwnedT.indexOf("traje_" + szId) !== -1);
+        if (!bOwnT && oT.nivel) {
+            if (getNivelTrep().n >= oT.nivel) {
+                aOwnedT.push("traje_" + szId); setOwnedItems(aOwnedT); bOwnT = true;
+                s_szShopMsg = "\u00a1Traje " + oT.nombre + " desbloqueado por tu nivel!";
+            } else {
+                s_szShopMsg = "El traje " + oT.nombre + " se desbloquea en el nivel " + oT.nivel;
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+        }
+        if (!bOwnT) {
+            if (getCoins() < oT.precio) {
+                s_szShopMsg = "Te faltan monedas para el traje " + oT.nombre;
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+            setCoins(getCoins() - oT.precio);
+            aOwnedT.push("traje_" + szId); setOwnedItems(aOwnedT);
+            s_szShopMsg = "\u00a1Traje " + oT.nombre + " desbloqueado!";
+        } else if (!s_szShopMsg) {
+            s_szShopMsg = "Traje " + oT.nombre + " puesto";
+        }
+        if (szId === "bikini" && getPersonajeActual() !== "nayi") {
+            s_szShopMsg = "Ese traje es de Nayi: ponla a ella en Personajes";
+        }
+        saveItem("box_traje", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._equip = function(oItem) {
+        if (oItem.type === "skin") {
+            saveItem("box_skin", oItem.id);
+            applyEquippedSkin();
+        } else if (oItem.type === "bg") {
+            saveItem("box_bg", oItem.id);
+        } else if (oItem.type === "drone") {
+            saveItem("box_drone", oItem.id);
+        } else if (oItem.type === "fx") {
+            saveItem("box_fx", oItem.id);
+        }
+    };
+
+    this._onClose = function() {
+        playSound("click", 1, false);
+        this.unload();
+    };
+
+    this.unload = function() {
+        if (_oButClose) {
+            _oButClose.unload();
+            _oButClose = null;
+        }
+        if (_oGroup) {
+            s_oStage.removeChild(_oGroup);
+            _oGroup = null;
+        }
+        if (s_oMenu && s_oMenu.refreshMenuCoins) {
+            s_oMenu.refreshMenuCoins();
+        }
+        s_oShopPanel = null;
+    };
+
+    this._init();
+}
+
+var s_oShopPanel;
+var s_szShopMsg = "";
+
+/* ==== classes/CCreditsPanel.js ==== */
+function CCreditsPanel() {
+    var properties;
+    var table;
+    var module;
+    var lightPosition;
+    var cameraPosition;
+    var target;
+    var style;
+    var object;
+    var currentShadingPosition;
+    var doc;
+    var _0x3fc6xc = 0;
+    this._init = function() {
+        doc = new createjs.Container;
+        s_oStage["addChild"](doc);
+        var READY = new createjs.Shape;
+        READY["graphics"]["beginFill"]("black")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        READY["alpha"] = 0.6;
+        doc["addChild"](READY);
+        var props = s_oSpriteLibrary["getSprite"]("msg_box");
+        properties = createBitmap(props);
+        properties["x"] = CANVAS_WIDTH_HALF;
+        properties["y"] = CANVAS_HEIGHT_HALF;
+        properties["regX"] = props["width"] * 0.5;
+        properties["regY"] = props["height"] * 0.5;
+        doc["addChild"](properties);
+        target = new createjs.Shape;
+        target["graphics"]["beginFill"]("#0f0f0f")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        target["alpha"] = 0.01;
+        target["on"]("click", this._onLogoButRelease);
+        target["cursor"] = "pointer";
+        doc["addChild"](target);
+        var globals = new createjs.Shape;
+        globals["graphics"]["beginFill"]("#0f0f0f")["drawRect"](CANVAS_WIDTH - EDGEBOARD_X * 2, CANVAS_HEIGHT - EDGEBOARD_Y * 2, EDGEBOARD_X * 2, EDGEBOARD_Y * 2);
+        globals["alpha"] = 0.01;
+        globals["on"]("click", this["secret"]);
+        globals["cursor"] = "pointer";
+        doc["addChild"](globals);
+        var options = s_oSpriteLibrary["getSprite"]("but_exit");
+        currentShadingPosition = {
+            x: CANVAS_WIDTH * 0.5 + 330,
+            y: 510
+        };
+        module = new CGfxButton(currentShadingPosition["x"], currentShadingPosition["y"], options, doc);
+        module["addEventListener"](ON_MOUSE_UP, this["unload"], this);
+        cameraPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        cameraPosition["textAlign"] = "center";
+        cameraPosition["textBaseline"] = "alphabetic";
+        cameraPosition["x"] = CANVAS_WIDTH / 2;
+        cameraPosition["y"] = 560;
+        cameraPosition["outline"] = 1;
+        doc["addChild"](cameraPosition);
+        lightPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR);
+        lightPosition["textAlign"] = "center";
+        lightPosition["textBaseline"] = "alphabetic";
+        lightPosition["x"] = cameraPosition["x"];
+        lightPosition["y"] = cameraPosition["y"];
+        doc["addChild"](lightPosition);
+        options = s_oSpriteLibrary["getSprite"]("logo_ctl");
+        table = createBitmap(options);
+        table["regX"] = options["width"] / 2;
+        table["regY"] = options["height"] / 2;
+        table["x"] = CANVAS_WIDTH / 2;
+        table["y"] = cameraPosition["y"] + 100;
+        doc["addChild"](table);
+        object = new createjs.Text("www.institutjacon.com", "50px " + FONT_GAME, TEXT_COLOR_STROKE);
+        object["textAlign"] = "center";
+        object["textBaseline"] = "alphabetic";
+        object["x"] = CANVAS_WIDTH / 2;
+        object["y"] = cameraPosition["y"] + 240;
+        object["outline"] = 1;
+        doc["addChild"](object);
+        style = new createjs.Text("www.institutjacob.com", "50px " + FONT_GAME, TEXT_COLOR);
+        style["textAlign"] = "center";
+        style["textBaseline"] = "alphabetic";
+        style["x"] = object["x"];
+        style["y"] = object["y"];
+        doc["addChild"](style);
+    };
+    this["secret"] = function() {
+        if(_0x3fc6xc === 5) {
+            var style = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR);
+            style["textAlign"] = "center";
+            style["textBaseline"] = "alphabetic";
+            style["lineWidth"] = 500;
+            var font = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+            font["textAlign"] = "center";
+            font["textBaseline"] = "alphabetic";
+            font["lineWidth"] = 500;
+            font["outline"] = 1;
+            var table = new createjs.Container;
+            table["addChild"](style);
+            table["addChild"](font);
+            table["x"] = CANVAS_WIDTH_HALF;
+            table["y"] = -style["getBounds"]()["height"];
+            doc["addChild"](table);
+            createjs["Tween"]["get"](table)["to"]({
+                y: CANVAS_HEIGHT_HALF + 300
+            }, 1000, createjs["Ease"]["bounceOut"])["wait"](3000)["to"]({
+                alpha: 0
+            }, 1000, createjs["Ease"]["cubicOut"])["call"](function() {
+                doc["removeChild"](style);
+                _0x3fc6xc = 0;
+            });
+        }
+        _0x3fc6xc++;
+    };
+    this["unload"] = function() {
+        target["off"]("click", this._onLogoButRelease);
+        module["unload"]();
+        module = null;
+        s_oStage["removeChild"](doc);
+    };
+    this["_onLogoButRelease"] = function() {
+        console.log("button_logo");
+    };
+    this._init();
+};
+/* ==== classes/CPause.js ==== */
+function CPause() {
+
+    var _oContainer;
+    var _oFade;
+
+    this._init = function() {
+        var oContainer = new createjs.Container();
+        oContainer.alpha = 0;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        var oHitArea = new createjs.Shape();
+        oHitArea.graphics.beginFill("#0f0f0f").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oFade.hitArea = oHitArea;
+        _oFade.on("click", function() {});
+
+        oContainer.addChild(_oFade);
+
+        var oPauseTextStroke = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, "#000000");
+        oPauseTextStroke.x = CANVAS_WIDTH * 0.5;
+        oPauseTextStroke.y = CANVAS_HEIGHT * 0.5 - 130;
+        oPauseTextStroke.textAlign = "center";
+        oPauseTextStroke.outline = 5;
+        oContainer.addChild(oPauseTextStroke);
+
+        var oPauseText = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, TEXT_COLOR);
+        oPauseText.x = oPauseTextStroke.x;
+        oPauseText.y = oPauseTextStroke.y;
+        oPauseText.textAlign = "center";
+        oContainer.addChild(oPauseText);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+        var oButContinue;
+        oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 70, oSpriteContinue, oContainer);
+        oButContinue.addEventListenerWithParams(ON_MOUSE_UP, this._onLeavePause, this, oContainer);
+
+        s_oStage.addChild(oContainer);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.quartOut);
+
+    };
+
+    this.unload = function() {
+        _oFade.off("click", function() {});
+        s_oStage.removeChild(_oContainer);
+    };
+
+    this._onLeavePause = function(oContainer) {
+        createjs.Tween.get(oContainer).to({
+            alpha: 0
+        }, 300, createjs.quartIn).call(function() {
+            s_oInterface.unloadPause();
+            s_oGame.unpause(true);
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CAreYouSurePanel.js ==== */
+function CAreYouSurePanel(oParentContainer) {
+    var _oMsgStroke;
+    var _oMsg;
+    var _oButYes;
+    var _oButNo;
+    var _oContainer;
+    var _oParentContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oContainer.alpha = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oContainer.addChild(oFade);
+
+        var oSprite = s_oSpriteLibrary.getSprite('msg_box');
+
+        var oBg = createBitmap(oSprite);
+        oBg.x = CANVAS_WIDTH_HALF;
+        oBg.y = CANVAS_HEIGHT_HALF;
+        oBg.regX = oSprite.width * 0.5;
+        oBg.regY = oSprite.height * 0.5;
+        _oContainer.addChild(oBg);
+
+        _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oMsgStroke.x = CANVAS_WIDTH / 2;
+        _oMsgStroke.y = 550;
+        _oMsgStroke.textAlign = "center";
+        _oMsgStroke.textBaseline = "middle";
+        _oMsgStroke.outline = 1;
+        _oContainer.addChild(_oMsgStroke);
+
+        _oMsg = new createjs.Text(_oMsgStroke.text, "80px " + FONT_GAME, TEXT_COLOR);
+        _oMsg.x = _oMsgStroke.x;
+        _oMsg.y = _oMsgStroke.y;
+        _oMsg.textAlign = "center";
+        _oMsg.textBaseline = "middle";
+        _oContainer.addChild(_oMsg);
+
+        _oContainer.on("click", function() {});
+
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
+
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
+        _oButNo.pulseAnimation();
+    };
+
+    this.show = function() {
+        s_oGame.unpause(false);
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, 500, createjs.Ease.cubicOut);
+    };
+
+    this._onButYes = function() {
+        s_oGame.unpause(true);
+        this.unload();
+        s_oGame.onExit();
+    };
+
+    this._onButNo = function() {
+        var oParent = this;
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 0
+        }, 500, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unpause(true);
+            oParent.unload();
+        });
+    };
+
+    this.unload = function() {
+        _oButYes.unload();
+        _oButYes = null;
+
+        _oButNo.unload();
+        _oButNo = null;
+
+        _oContainer.removeAllEventListeners();
+
+        s_oStage.removeChild(_oContainer);
+    };
+
+    _oParentContainer = oParentContainer;
+
+    this._init();
+}
+/* ==== classes/CVector2.js ==== */
+function CVector2(iX, iY) {
+
+    var x;
+    var y;
+
+    this._init = function(iX, iY) {
+        x = iX;
+        y = iY;
+    };
+    this.add = function(vx, vy) {
+        x += vx;
+        y += vy;
+    };
+    this.addV = function(v) {
+        x += v.getX();
+        y += v.getY();
+    };
+    this.scalarDivision = function(n) {
+        x /= n;
+        y /= n;
+    };
+    this.subtract = function(v) {
+        x -= v.getX();
+        y -= v.getY();
+    };
+    this.scalarProduct = function(n) {
+        x *= n;
+        y *= n;
+    };
+    this.invert = function() {
+        x *= -1;
+        y *= -1;
+    };
+    this.dotProduct = function(v) {
+        return (x * v.getX() + y * v.getY());
+    };
+    this.set = function(fx, fy) {
+        x = fx;
+        y = fy;
+    };
+    this.setV = function(v) {
+        x = v.getX();
+        y = v.getY();
+    };
+    this.length = function() {
+        return Math.sqrt(x * x + y * y);
+    };
+    this.length2 = function() {
+        return x * x + y * y;
+    };
+    this.normalize = function() {
+        var len = this.length();
+        if (len > 0) {
+            x /= len;
+            y /= len;
+        }
+    };
+
+    this.angleBetweenVectors = function(v2) {
+        var iAngle = Math.acos(this.dotProduct(v2) / (this.length() * v2.length()));
+        if (isNaN(iAngle) === true) {
+            return 0;
+        } else {
+            return iAngle;
+        }
+    };
+
+    this.getNormalize = function(outV) {
+        var len = this.length();
+        outV.set(x, y);
+        outV.normalize();
+    };
+    this.rot90CCW = function() {
+        var a = x;
+        x = -y;
+        y = a;
+    };
+    this.rot90CW = function() {
+        var a = x;
+        x = y;
+        y = -a;
+    };
+    this.getRotCCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CCW();
+    };
+    this.getRotCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CW();
+    };
+    this.ceil = function() {
+        x = Math.ceil(x);
+        y = Math.ceil(y);
+    };
+    this.round = function() {
+        x = Math.round(x);
+        y = Math.round(y);
+    };
+    this.toString = function() {
+        return "Vector2: " + x + ", " + y;
+    };
+    this.print = function() {
+        trace("Vector2: " + x + ", " + y + "");
+    };
+    this.getX = function() {
+        return x;
+    };
+    this.getY = function() {
+        return y;
+    };
+
+    this.rotate = function(iAngle) {
+        var fNewX = x;
+        var fNewY = y;
+
+        x = fNewX * Math.cos(iAngle) + fNewY * Math.sin(iAngle);
+        y = fNewX * (-Math.sin(iAngle)) + fNewY * Math.cos(iAngle);
+    };
+
+    this._init(iX, iY);
+}
+/* ==== classes/CEdge.js ==== */
+function CEdge(xA, yA, xB, yB, oInfo) {
+    //--------------------
+    // Attributes
+    var m_pA = null;
+    var m_pB = null;
+    var m_pCenter = null;
+    var m_pProj = null;
+    var m_vNormal = null;
+    var _oInfo = null;
+
+    var LENGTH_NORMAL = 5;
+
+    //--------------------
+    // Methods
+    this._init = function(xA, yA, xB, yB, oInfo) {
+        this.set(xA, yA, xB, yB);
+        _oInfo = oInfo;
+    };
+
+    this.destroy = function() {
+        m_pA = null;
+        m_pB = null;
+        m_pCenter = null;
+        m_pProj = null;
+        m_vNormal = null;
+    };
+
+    this.render = function(oLineDraw) {
+        oLineDraw.moveTo(m_pA.x, m_pA.y);
+        oLineDraw.lineTo(m_pB.x, m_pB.y);
+    };
+
+    this.toString = function(sz) {
+        trace(sz + " " + m_pA.x + " " + m_pA.y + " " + m_pB.x + " " + m_pB.y);
+    };
+
+    this.add = function(vAdd) {
+        m_pA.addV(vAdd);
+        m_pB.addV(vAdd);
+    };
+
+    this.set = function(xA, yA, xB, yB) {
+        m_pA = new CVector2();
+        m_pB = new CVector2();
+        m_pA.set(xA, yA);
+        m_pB.set(xB, yB);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.scale = function(iVal) {
+        m_pA.scalarProduct(iVal);
+        m_pB.scalarProduct(iVal);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.calculateNormal = function() {
+        m_vNormal = null;
+        m_vNormal = new CVector2();
+        m_vNormal.setV(m_pB);
+        m_vNormal.subtract(m_pA);
+        m_vNormal.rot90CCW();
+        m_vNormal.normalize();
+    };
+
+    this.calculateCenter = function() {
+        m_pCenter = null;
+        m_pCenter = centerBetweenPointsV2(m_pA, m_pB);
+
+        m_pProj = new CVector2();
+        m_pProj.setV(m_vNormal);
+        m_pProj.scalarProduct(LENGTH_NORMAL);
+        m_pProj.addV(m_pCenter);
+    };
+
+    this.getPointA = function() {
+        return m_pA;
+    };
+
+    this.m_pCenter = function() {
+        return m_pCenter;
+    };
+
+    this.getPointB = function() {
+        return m_pB;
+    };
+
+    this.getNormal = function() {
+        return m_vNormal;
+    };
+
+    this.getInfo = function() {
+        return oInfo;
+    };
+
+    this.toString = function() {
+        return "A: " + m_pA.toString() + " B: " + m_pB.toString() + " oInfo: " + _oInfo;
+    };
+
+    this.renderNormal = function(oLineDraw) {
+        oLineDraw.moveTo(m_pCenter.x, m_pCenter.y);
+        oLineDraw.lineTo(m_pProj.x, m_pProj.y);
+    };
+
+    this._init(xA, yA, xB, yB, oInfo);
+
+    return this;
+}
+/* ==== classes/CScoreBoard.js ==== */
+function CScoreBoard(oParentContainer) {
+
+    var _pContainerPos;
+    var _pBestScorePos;
+    var _oScoreText;
+    var _oScoreTextStroke;
+    var _oBestScore;
+    var _oBestScoreStroke;
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oContainerScore;
+    var _oContainerBest;
+    var _oBestLight;
+
+
+    this._init = function() {
+
+        _oContainerScore = new createjs.Container();
+        _oContainerBest = new createjs.Container();
+        _oContainerBest.x = -360;
+        _oContainerBest.y = 120;
+
+        _pContainerPos = {
+            x: CANVAS_WIDTH * 0.5,
+            y: 61
+        };
+        _oContainer = new createjs.Container();
+        _oContainer.x = _pContainerPos.x;
+        _oContainer.y = _pContainerPos.y;
+        _oParentContainer.addChild(_oContainer);
+
+        _oContainer.addChild(_oContainerBest, _oContainerScore);
+
+        _oScoreTextStroke = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oScoreTextStroke.textAlign = "center";
+        _oScoreTextStroke.textBaseline = "middle";
+        _oScoreTextStroke.x = -7;
+        _oScoreTextStroke.outline = 3;
+        _oContainerScore.addChild(_oScoreTextStroke);
+
+        _oScoreText = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR);
+        _oScoreText.textAlign = "center";
+        _oScoreText.textBaseline = "middle";
+        _oScoreText.x = _oScoreTextStroke.x;
+        _oContainerScore.addChild(_oScoreText);
+
+        var oSpriteScore = s_oSpriteLibrary.getSprite("bg_score");
+        var oScore = createBitmap(oSpriteScore);
+        oScore.regX = oSpriteScore.width * 0.5;
+        oScore.regY = oSpriteScore.height * 0.5;
+        _oContainerScore.addChild(oScore);
+        _oContainerScore.x = -360;
+
+        _oBestScoreStroke = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oBestScoreStroke.textAlign = "center";
+        _oBestScoreStroke.textBaseline = "middle";
+        _oBestScoreStroke.outline = 3;
+        _oBestScoreStroke.x = -5;
+        _oContainerBest.addChild(_oBestScoreStroke);
+
+        _oBestScore = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR);
+        _oBestScore.textAlign = "center";
+        _oBestScore.textBaseline = "middle";
+        _oBestScore.x = _oBestScoreStroke.x;
+        _oContainerBest.addChild(_oBestScore);
+        _pBestScorePos = {
+            x: _oContainerBest.x,
+            y: 0
+        };
+
+        var oBest = this.createStar();
+        _oContainerBest.addChild(oBest);
+
+        _oBestLight = this.createStar();
+        _oBestLight.visible = false;
+        _oBestLight.alpha = 0;
+        _oContainerBest.addChild(_oBestLight);
+    };
+
+    this.createStar = function() {
+        var oSpriteBest = s_oSpriteLibrary.getSprite("bg_bestscore");
+
+        var oData = {
+            images: [oSpriteBest],
+            // width, height & registration point of each sprite
+            frames: {
+                width: oSpriteBest.width / 2,
+                height: oSpriteBest.height,
+                regX: (oSpriteBest.width / 2) / 2,
+                regY: oSpriteBest.height / 2
+            },
+            animations: {
+                normal: [0],
+                active: [1]
+            }
+        };
+        var oSpriteSheet = new createjs.SpriteSheet(oData);
+
+        var oBest = createSprite(oSpriteSheet, "normal", (oSpriteSheet.width / 2) / 2, oSpriteSheet.height / 2, oSpriteSheet.width / 2, oSpriteSheet.height);
+        oBest.y = -5;
+        oBest.x = 5;
+
+        return oBest;
+    };
+
+    this.getStartPosScore = function() {
+        return _pContainerPos;
+    };
+
+    this.getStartPosBestScore = function() {
+        return _pBestScorePos;
+    };
+
+    this.setBestScorePos = function(iX, iY) {
+        _oContainerBest.x = iX;
+        _oContainerBest.y = iY;
+    };
+
+    this.setPosScore = function(iX, iY) {
+        _oContainer.x = iX;
+        _oContainer.y = iY;
+    };
+
+    this.refreshTextBestScore = function(iScore, bAnim) {
+        _oBestScore.text = iScore;
+        _oBestScoreStroke.text = iScore;
+        if (bAnim) {
+            //            _oBestScore.color = TEXT_COLOR_BEST_SORE;
+            _oBestLight.visible = true;
+            createjs.Tween.get(_oBestLight, {
+                override: true
+            }).to({
+                    alpha: 1
+                },
+                250, createjs.Ease.cubicOut).to({
+                alpha: 0
+            }, 250, createjs.Ease.cubicIn).set({
+                visible: false
+            });
+        }
+    };
+
+    this.refreshTextScore = function(iScore) {
+        _oScoreText.text = iScore;
+        _oScoreTextStroke.text = iScore;
+    };
+
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CStack.js ==== */
+function CStack(oInfo, oColor, aEdge, oParentContainer) {
+
+    var _aEdges;
+    var _aEdgesLDRU;
+    var _aEdgesLURD;
+    var _aEdgesDepth;
+    var _aLimitPosition;
+    var _vDir;
+    var _iControlDir = 0;
+    var _iID;
+    var _aLocalEdge;
+
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oLines;
+    var _oDepth;
+    var _oColor;
+
+    var _bCached = false;
+    var _oWindows;
+    var _oVecinos;
+    var _aVecinos = [];
+    var _fFrenteX = 0;
+    var _fFrenteY = 0;
+    var _fIzqX = 0;
+    var _fIzqY = 0;
+    var _aWindowSeed;
+    var _bPerfectFloor = false;
+    var _aVecinoPerfectLocal = [];
+    var _aEdgesWindows = null;
+    var _aVentanasLocal = [];
+    var _iLitCount = 0;
+    var _fVidaT = 0;
+    var _bAterrizando = false;
+    var _bAzotea = false;
+    var _aTerraza = null;
+    var _bSimple = false;
+    var _bCelebrando = false;
+    var _iCelebraInicio = 0;
+    var _oCelebraLis = null;
+    var _oThisStack = this;
+
+    this._init = function(oInfo, oColor, aEdge) {
+        _oContainer = new createjs.Container();
+        _oParentContainer.addChild(_oContainer);
+        _oLines = new createjs.Shape();
+        _oDepth = new createjs.Shape();
+        _oWindows = new createjs.Shape();
+        _oVecinos = new createjs.Shape();
+        _aWindowSeed = [];
+        for (var iW = 0; iW < 32; iW++) {
+            _aWindowSeed.push(Math.random());
+        }
+        _oColor = oColor;
+        _iControlDir = oInfo.dir;
+        _vDir = new CVector2(DIRECTION_STACKS[oInfo.dir].x, DIRECTION_STACKS[oInfo.dir].y);
+        _aLimitPosition = new Array();
+
+        this.setPosition(oInfo.x, oInfo.y);
+
+        this.setEdges(aEdge, {
+            x: _oContainer.x,
+            y: _oContainer.y
+        });
+
+        this.updateSize();
+        _oContainer.addChild(_oLines);
+        _oContainer.addChild(_oDepth);
+        _oContainer.addChild(_oWindows);
+        _oContainer.addChild(_oVecinos);
+    };
+
+    this.setLimitPosition = function(aLimit) {
+        for (var i = 0; i < aLimit.length; i++) {
+            _aLimitPosition.push(aLimit[i]);
+        }
+    };
+
+    this.getLimitPosition = function(i) {
+        return _aLimitPosition[i];
+    };
+
+    this.getAllLimitPosition = function() {
+        return _aLimitPosition;
+    };
+
+    this.getLeftDownAndRightUpEdges = function() {
+        return _aEdgesLDRU;
+    };
+
+    this.getLeftUpAndRightDownEdges = function() {
+        return _aEdgesLURD;
+    };
+
+    this.setDir = function(vDir) {
+        _vDir.set(vDir.x, vDir.y);
+    };
+
+    this.getDir = function() {
+        return _vDir;
+    };
+
+    this.isVisible = function() {
+        return _oContainer.visible;
+    };
+
+    this.setVisible = function(bVal) {
+        _oContainer.visible = bVal;
+        if (!bVal) {                                // fuera de pantalla: soltar la imagen
+            if (_oLines && _oLines.cacheCanvas) { _oLines.uncache(); }
+            if (_oDepth && _oDepth.cacheCanvas) { _oDepth.uncache(); }
+            if (_oWindows && _oWindows.cacheCanvas) { _oWindows.uncache(); }
+        }
+    };
+
+    this.getPosLocal = function() {
+        return _oParentContainer.localToGlobal(_oContainer.x, _oContainer.y);
+    };
+
+    this.getDirID = function() {
+        return _iControlDir;
+    };
+
+    this.getID = function() {
+        return _iID;
+    };
+
+    this.setID = function(iVal) {
+        _iID = iVal;
+    };
+
+    this.cacheStack = function() {
+        //        var oResult = BoundingBoxEdge(_aEdges);
+        //
+        //        _oContainer.cache(-oResult.xMin, -oResult.yMin, oResult.xMax*2, oResult.yMax*2);
+        //
+        //        _bCached = true;
+    };
+
+    this.updateCache = function() {
+        if (!_bCached) {
+            return;
+        }
+        _oLines.updateCache();
+        _oDepth.updateCache();
+    };
+
+    this.updateSize = function() {
+        this.createGraph(_aEdges, _oColor);
+        this.createDepthEdge();
+        this.updateDepthEffect(_aEdgesDepth, _oColor, true);
+    };
+
+    this.createDepthEdge = function() {
+        _aEdgesDepth = new Array();
+
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointA().getX(),
+            y: _aEdges[1].getPointA().getY()
+        }); //RIGHTDOWN
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointB().getX(),
+            y: _aEdges[1].getPointB().getY()
+        }); //CENTER
+        _aEdgesDepth.push({
+            x: _aEdges[2].getPointB().getX(),
+            y: _aEdges[2].getPointB().getY()
+        }); //LEFTDOWN
+        _aEdgesDepth.push({
+            x: _aEdges[2].getPointB().getX(),
+            y: _aEdges[2].getPointB().getY() + STACK_DEPTH_SIZE
+        }); //LEFTDOWN ISOMETRIC
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointB().getX(),
+            y: _aEdges[1].getPointB().getY() + STACK_DEPTH_SIZE
+        }); //CENTER ISOMETRIC
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointA().getX(),
+            y: _aEdges[1].getPointA().getY() + STACK_DEPTH_SIZE
+        }); //RIGHTDOWN ISOMETRIC
+    };
+
+    this.updateDepthEffect = function(aEdge, oColor, bLuminance) {
+
+        if (bLuminance) {
+            _oColor.depth = colorLuminance(_oColor.plane, DEPTH_LUMINANCE);
+        }
+        _oDepth.graphics.clear();
+        if (SHOW_EDGES) {
+            _oDepth.graphics.beginStroke(oColor.depth);
+        }
+        if (SHOW_FILL) {
+            _oDepth.graphics.beginFill(oColor.depth);
+        }
+        _oDepth.graphics.setStrokeStyle(_oColor.width);
+        for (var i = 0; i < aEdge.length; i++) {
+            _oDepth.graphics.lineTo(aEdge[i].x, aEdge[i].y);
+        }
+
+        _oDepth.graphics.closePath();
+
+        // Piel EDIFICIO REAL: hiladas de ladrillo, juntas trabadas, zocalo y
+        // cornisa. Va en la capa fija, que solo se repinta al colocar el piso,
+        // asi la textura no cuesta nada por cuadro.
+        if (esEdificio() && aEdge && aEdge.length >= 3) {
+            _oThisStack.texturaMuro(_oDepth.graphics, aEdge[0], aEdge[1], oColor.depth, _aWindowSeed[3]);
+            _oThisStack.texturaMuro(_oDepth.graphics, aEdge[1], aEdge[2], oColor.depth, _aWindowSeed[19]);
+            // El sol pega en una cara y la otra queda en sombra. Es lo que mas
+            // hace que parezca un edificio de verdad y no una caja pintada.
+            _oThisStack.luzCara(_oDepth.graphics, aEdge[0], aEdge[1], "rgba(255,236,200,0.13)");
+            _oThisStack.luzCara(_oDepth.graphics, aEdge[1], aEdge[2], "rgba(8,14,32,0.30)");
+        }
+
+        _oDepth.x = -_oContainer.x;
+        _oDepth.y = -_oContainer.y;
+
+        _oThisStack.updateWindows(aEdge);
+    };
+
+    // Pinta las ventanas sobre las dos caras visibles del bloque.
+    // aEdge trae 6 puntos: [0]=derecha arriba, [1]=esquina del frente, [2]=izquierda arriba
+    this.updateWindows = function(aEdge) {
+        if (!_oWindows) {
+            return;
+        }
+        if (_oWindows.cacheCanvas) { _oWindows.uncache(); }
+        if (_oDepth && _oDepth.cacheCanvas) { _oDepth.uncache(); }
+        if (_oLines && _oLines.cacheCanvas) { _oLines.uncache(); }
+        _oWindows.graphics.clear();
+        _oVecinos.graphics.clear();
+        _oWindows.x = -_oContainer.x;
+        _oWindows.y = -_oContainer.y;
+        _oVecinos.x = -_oContainer.x;
+        _oVecinos.y = -_oContainer.y;
+        _aVecinoPerfectLocal = [];
+        _aVentanasLocal = [];
+        _aVecinos = [];
+        _iLitCount = 0;
+        if (!aEdge || aEdge.length < 3) {
+            return;
+        }
+        _aEdgesWindows = aEdge;
+        // aEdge[1] es la esquina del frente: la pared que da hacia el jugador
+        _fFrenteX = aEdge[1].x;
+        _fFrenteY = aEdge[1].y;
+        _fIzqX = aEdge[2].x;
+        _fIzqY = aEdge[2].y;
+        if (!SHOW_WINDOWS) {
+            return;
+        }
+        _oThisStack.drawFaceWindows(aEdge[0], aEdge[1], 0);
+        _oThisStack.drawFaceWindows(aEdge[1], aEdge[2], 16);
+    };
+
+    // Este piso es el de arriba de la torre: le tocan los trastos de azotea
+    this.mostrarAzotea = function(bVal) {
+        if (_bAzotea === !!bVal) {
+            return;
+        }
+        _bAzotea = !!bVal;
+        if (_aEdges) {
+            _oThisStack.createGraph(_aEdges, _oColor);
+        }
+    };
+
+    // Punto del techo en coordenadas (u,v): el mismo calculo que usa
+    // cajaAzotea, compartido por los trastos de terraza.
+    this.puntoAzotea = function(aQ, fU, fV) {
+        var ax = aQ[0].x + (aQ[1].x - aQ[0].x) * fU;
+        var ay = aQ[0].y + (aQ[1].y - aQ[0].y) * fU;
+        var bx = aQ[3].x + (aQ[2].x - aQ[3].x) * fU;
+        var by = aQ[3].y + (aQ[2].y - aQ[3].y) * fU;
+        return { x: ax + (bx - ax) * fV, y: ay + (by - ay) * fV };
+    };
+
+    // El piso de arriba ya cayo: la parte de esta azotea que queda libre
+    // (oRect = su huella en coordenadas u,v de este techo) se convierte en
+    // terraza. Cada zona libre recibe UN trasto con el tamano que le toca
+    // en el mundo real (fracciones del techo entero, como los trastos de
+    // azotea) y centrado en su zona: nada de aires gigantes ocupando media
+    // azotea ni paneles pegados a la pared. Se decide una sola vez y se
+    // guarda, para que los repintados dibujen siempre la misma terraza.
+    this.ponerTerraza = function(oRect) {
+        if (_aTerraza !== null || !oRect) {
+            return;
+        }
+        _aTerraza = [];
+        // la huella se engorda un poco: ningun trasto toca la pared de arriba
+        var oR = {
+            u0: Math.max(0, oRect.u0 - 0.03), v0: Math.max(0, oRect.v0 - 0.03),
+            u1: Math.min(1, oRect.u1 + 0.03), v1: Math.min(1, oRect.v1 + 0.03)
+        };
+        var aZonas = [];
+        if (oR.u0 >= 0.15) { aZonas.push({ u: 0, v: 0, su: oR.u0, sv: 1, lado: "u0" }); }
+        if (1 - oR.u1 >= 0.15) { aZonas.push({ u: oR.u1, v: 0, su: 1 - oR.u1, sv: 1, lado: "u1" }); }
+        if (oR.v0 >= 0.15) { aZonas.push({ u: oR.u0, v: 0, su: oR.u1 - oR.u0, sv: oR.v0, lado: "v0" }); }
+        if (1 - oR.v1 >= 0.15) { aZonas.push({ u: oR.u0, v: oR.v1, su: oR.u1 - oR.u0, sv: 1 - oR.v1, lado: "v1" }); }
+        for (var i = 0; i < aZonas.length; i++) {
+            var oZ = aZonas[i];
+            var fFino = Math.min(oZ.su, oZ.sv);
+            var fLargo = Math.max(oZ.su, oZ.sv);
+            if (fLargo < 0.28) {
+                continue;
+            }
+            var aCand = ["jardin", "aires", "tinaco"];
+            if (fFino >= 0.32) { aCand.push("panel", "jardin"); }
+            if (oZ.lado === "u1" || oZ.lado === "v1") { aCand.push("balcon", "balcon"); }
+            if (fFino >= 0.36 && fLargo >= 0.52) { aCand.push("piscina", "piscina"); }
+            var szTipo = aCand[Math.floor(Math.random() * aCand.length)];
+            if (szTipo !== "piscina" && Math.random() < 0.08) {
+                continue;    // de vez en cuando una zona queda limpia
+            }
+            var fSU, fSV, bDoble = false;
+            if (szTipo === "piscina") {
+                fSU = Math.min(oZ.su * 0.94, 0.60);
+                fSV = Math.min(oZ.sv * 0.94, 0.60);
+            } else if (szTipo === "panel") {
+                fSU = 0.36; fSV = 0.30;
+            } else if (szTipo === "tinaco") {
+                fSU = 0.24; fSV = 0.20;
+            } else if (szTipo === "aires") {
+                bDoble = fLargo >= 0.55;
+                if (oZ.su >= oZ.sv) { fSU = bDoble ? 0.46 : 0.20; fSV = 0.18; }
+                else { fSU = 0.20; fSV = bDoble ? 0.44 : 0.18; }
+            } else if (szTipo === "jardin") {
+                fSU = Math.min(oZ.su, 0.55); fSV = Math.min(oZ.sv, 0.30);
+            } else {    // balcon: llena su zona, es una terraza corrida
+                fSU = oZ.su; fSV = oZ.sv;
+            }
+            var bCabe = true;
+            if (szTipo === "piscina" || szTipo === "panel" || szTipo === "tinaco" || szTipo === "aires") {
+                bCabe = (fSU <= oZ.su - 0.03 && fSV <= oZ.sv - 0.03);
+                if (!bCabe && szTipo !== "tinaco") {
+                    szTipo = "tinaco"; fSU = 0.24; fSV = 0.20; bDoble = false;
+                    bCabe = (fSU <= oZ.su - 0.03 && fSV <= oZ.sv - 0.03);
+                }
+            }
+            if (!bCabe) {
+                continue;
+            }
+            _aTerraza.push({
+                u: oZ.u + (oZ.su - fSU) / 2, v: oZ.v + (oZ.sv - fSV) / 2,
+                su: fSU, sv: fSV, tipo: szTipo, lado: oZ.lado, sem: Math.random(), doble: bDoble
+            });
+        }
+        if (!_bAzotea && _aEdges) {
+            _oThisStack.createGraph(_aEdges, _oColor);
+        }
+    };
+
+    // Pinta los trastos de terraza guardados sobre el techo (aQ ya viene
+    // recortado al interior del pretil, como la tela asfaltica).
+    this.dibujarTerraza = function(g, aQ) {
+        for (var i = 0; i < _aTerraza.length; i++) {
+            var oT = _aTerraza[i];
+            // Aunque el piso ya este simplificado (lejos), la terraza se
+            // dibuja SIEMPRE con su trasto de verdad: son pocas formas y
+            // antes salia una caja blanca generica que parecia un bug.
+            if (oT.tipo === "piscina") { _oThisStack.terrazaPiscina(g, aQ, oT); }
+            else if (oT.tipo === "balcon") { _oThisStack.terrazaBalcon(g, aQ, oT); }
+            else if (oT.tipo === "jardin") { _oThisStack.terrazaJardin(g, aQ, oT); }
+            else if (oT.tipo === "aires") { _oThisStack.terrazaAires(g, aQ, oT); }
+            else if (oT.tipo === "tinaco") {
+                _oThisStack.cajaAzotea(g, aQ, oT.u, oT.v, oT.su, oT.sv, 10, "#CDC8BE", "#7C776E");
+            }
+            else if (oT.tipo === "panel") { _oThisStack.terrazaPanel(g, aQ, oT); }
+        }
+    };
+
+    // Piscina en la terraza: borde de hormigon y el agua dentro
+    this.terrazaPiscina = function(g, aQ, oT) {
+        var o = _oThisStack.cajaAzotea(g, aQ, oT.u, oT.v, oT.su, oT.sv, 5, "#CFC9BB", "#8E887B");
+        var fCx = (o.tapa[0].x + o.tapa[2].x) * 0.5, fCy = (o.tapa[0].y + o.tapa[2].y) * 0.5;
+        g.beginFill("#35A6C9");
+        for (var k = 0; k < 4; k++) {
+            var fX = fCx + (o.tapa[k].x - fCx) * 0.80, fY = fCy + (o.tapa[k].y - fCy) * 0.80;
+            if (k === 0) { g.moveTo(fX, fY); } else { g.lineTo(fX, fY); }
+        }
+        g.closePath().endFill();
+        g.beginFill("rgba(255,255,255,0.35)").drawEllipse(fCx - 6, fCy - 3, 13, 5).endFill();
+    };
+
+    // Balcon corrido en el borde libre: losa, barandilla, matas y sombrilla
+    this.terrazaBalcon = function(g, aQ, oT) {
+        var aEsq = [_oThisStack.puntoAzotea(aQ, oT.u, oT.v), _oThisStack.puntoAzotea(aQ, oT.u + oT.su, oT.v),
+                    _oThisStack.puntoAzotea(aQ, oT.u + oT.su, oT.v + oT.sv), _oThisStack.puntoAzotea(aQ, oT.u, oT.v + oT.sv)];
+        g.beginFill("#7E7A6E").moveTo(aEsq[0].x, aEsq[0].y).lineTo(aEsq[1].x, aEsq[1].y)
+            .lineTo(aEsq[2].x, aEsq[2].y).lineTo(aEsq[3].x, aEsq[3].y).closePath().endFill();
+        var pA, pB;
+        if (oT.lado === "u0") { pA = aEsq[3]; pB = aEsq[0]; }
+        else if (oT.lado === "u1") { pA = aEsq[1]; pB = aEsq[2]; }
+        else if (oT.lado === "v0") { pA = aEsq[0]; pB = aEsq[1]; }
+        else { pA = aEsq[2]; pB = aEsq[3]; }
+        var fLargo = Math.sqrt((pB.x - pA.x) * (pB.x - pA.x) + (pB.y - pA.y) * (pB.y - pA.y));
+        var iBar = Math.max(3, Math.round(fLargo / 12));
+        g.setStrokeStyle(1.5).beginStroke("#24221E");
+        for (var k = 0; k <= iBar; k++) {
+            var f = k / iBar, fPx = pA.x + (pB.x - pA.x) * f, fPy = pA.y + (pB.y - pA.y) * f;
+            g.moveTo(fPx, fPy).lineTo(fPx, fPy - 10);
+        }
+        g.endStroke();
+        g.setStrokeStyle(2.2).beginStroke("#24221E");
+        g.moveTo(pA.x, pA.y - 10).lineTo(pB.x, pB.y - 10);
+        g.endStroke();
+        g.setStrokeStyle(1.1).beginStroke("#24221E");
+        g.moveTo(pA.x, pA.y - 5).lineTo(pB.x, pB.y - 5);
+        g.endStroke();
+        for (var m = 0; m < 2; m++) {
+            var fM = 0.25 + m * 0.5;
+            var pM = { x: pA.x + (pB.x - pA.x) * fM, y: pA.y + (pB.y - pA.y) * fM };
+            g.beginFill("#6B4328").drawRect(pM.x - 2.6, pM.y - 4.4, 5.2, 4.4).endFill();
+            g.beginFill("#2F6B38").drawCircle(pM.x, pM.y - 7.4, 4.0).endFill();
+            g.beginFill("#4FA657").drawCircle(pM.x + 2.8, pM.y - 6.2, 2.4).endFill();
+        }
+        if (oT.su < 0.30 || oT.sv < 0.30) { return; }
+        var pC = _oThisStack.puntoAzotea(aQ, oT.u + oT.su * (0.35 + oT.sem * 0.3), oT.v + oT.sv * 0.5);
+        g.setStrokeStyle(1.8).beginStroke("#5A4632");
+        g.moveTo(pC.x, pC.y).lineTo(pC.x, pC.y - 17);
+        g.endStroke();
+        g.beginFill("#D95D4E").drawEllipse(pC.x - 12, pC.y - 25, 24, 9).endFill();
+        g.beginFill("#E87A6A").drawEllipse(pC.x - 6, pC.y - 23.5, 12, 5.5).endFill();
+    };
+
+    // Jardin de azotea: maceteros de 0.13 en fila a lo largo de la zona
+    this.terrazaJardin = function(g, aQ, oT) {
+        var bU = oT.su >= oT.sv;
+        var fLargo = bU ? oT.su : oT.sv;
+        var iN = Math.max(2, Math.min(4, Math.round(fLargo / 0.17)));
+        for (var m = 0; m < iN; m++) {
+            var f = (m + 0.5) / iN;
+            var fU = bU ? oT.u + oT.su * f - 0.065 : oT.u + (oT.su - 0.13) / 2;
+            var fV = bU ? oT.v + (oT.sv - 0.13) / 2 : oT.v + oT.sv * f - 0.065;
+            var o = _oThisStack.cajaAzotea(g, aQ, fU, fV, 0.13, 0.13, 5, "#8A5A34", "#6B4328");
+            g.beginFill("#2F6B38").drawCircle(o.centro.x, o.centro.y - 3, 6.2).endFill();
+            g.beginFill("#3F8A47").drawCircle(o.centro.x - 4.4, o.centro.y - 1, 4.2).endFill();
+            g.beginFill("#4FA657").drawCircle(o.centro.x + 4.2, o.centro.y - 2, 3.8).endFill();
+        }
+    };
+
+    // Aires acondicionados de terraza, con su rejilla redonda. Cada unidad
+    // mide lo mismo que las de los trastos de azotea: 0.20 x 0.18 del techo.
+    this.terrazaAires = function(g, aQ, oT) {
+        var bU = oT.su >= oT.sv;
+        var iN = oT.doble ? 2 : 1;
+        for (var m = 0; m < iN; m++) {
+            var fU = oT.u + (bU ? m * 0.26 : 0);
+            var fV = oT.v + (bU ? 0 : m * 0.26);
+            var o = _oThisStack.cajaAzotea(g, aQ, fU, fV, 0.20, 0.18, 10, "#DCD8D0", "#78736A");
+            g.beginFill("#7E7970").drawCircle(o.centro.x, o.centro.y, 4.0).endFill();
+            g.beginFill("#504C46").drawCircle(o.centro.x, o.centro.y, 1.5).endFill();
+        }
+    };
+
+    // Panel solar: caja baja con la tapa azul y su rejilla
+    this.terrazaPanel = function(g, aQ, oT) {
+        var o = _oThisStack.cajaAzotea(g, aQ, oT.u, oT.v, oT.su, oT.sv, 3, "#27435E", "#5C564E");
+        g.setStrokeStyle(1.0).beginStroke("rgba(160,200,230,0.6)");
+        for (var k = 1; k < 3; k++) {
+            var f = k / 3;
+            var pA = { x: o.tapa[0].x + (o.tapa[1].x - o.tapa[0].x) * f, y: o.tapa[0].y + (o.tapa[1].y - o.tapa[0].y) * f };
+            var pB = { x: o.tapa[3].x + (o.tapa[2].x - o.tapa[3].x) * f, y: o.tapa[3].y + (o.tapa[2].y - o.tapa[3].y) * f };
+            g.moveTo(pA.x, pA.y).lineTo(pB.x, pB.y);
+            var pC = { x: o.tapa[0].x + (o.tapa[3].x - o.tapa[0].x) * f, y: o.tapa[0].y + (o.tapa[3].y - o.tapa[0].y) * f };
+            var pD = { x: o.tapa[1].x + (o.tapa[2].x - o.tapa[1].x) * f, y: o.tapa[1].y + (o.tapa[2].y - o.tapa[1].y) * f };
+            g.moveTo(pC.x, pC.y).lineTo(pD.x, pD.y);
+        }
+        g.endStroke();
+    };
+
+    // Una caja en perspectiva sobre la azotea. aQ son las cuatro esquinas del
+    // techo; (u,v) donde ponerla, (su,sv) su tamano y fH su altura.
+    this.cajaAzotea = function(g, aQ, u, v, su, sv, fH, szTapa, szLado) {
+        function punto(fU, fV) {
+            var ax = aQ[0].x + (aQ[1].x - aQ[0].x) * fU;
+            var ay = aQ[0].y + (aQ[1].y - aQ[0].y) * fU;
+            var bx = aQ[3].x + (aQ[2].x - aQ[3].x) * fU;
+            var by = aQ[3].y + (aQ[2].y - aQ[3].y) * fU;
+            return { x: ax + (bx - ax) * fV, y: ay + (by - ay) * fV };
+        }
+        var aBase = [punto(u, v), punto(u + su, v), punto(u + su, v + sv), punto(u, v + sv)];
+        var aTapa = [], k;
+        for (k = 0; k < 4; k++) { aTapa.push({ x: aBase[k].x, y: aBase[k].y - fH }); }
+        // caras laterales, las de atras primero para que no tapen a las de delante
+        var aCaras = [];
+        for (k = 0; k < 4; k++) {
+            var k2 = (k + 1) % 4;
+            aCaras.push({ a: aBase[k], b: aBase[k2], ta: aTapa[k], tb: aTapa[k2],
+                          prof: (aBase[k].y + aBase[k2].y) * 0.5 });
+        }
+        aCaras.sort(function(x, y) { return x.prof - y.prof; });
+        for (k = 0; k < 4; k++) {
+            var c = aCaras[k];
+            g.beginFill(szLado)
+                .moveTo(c.a.x, c.a.y).lineTo(c.b.x, c.b.y)
+                .lineTo(c.tb.x, c.tb.y).lineTo(c.ta.x, c.ta.y)
+                .closePath().endFill();
+        }
+        g.beginFill(szTapa)
+            .moveTo(aTapa[0].x, aTapa[0].y).lineTo(aTapa[1].x, aTapa[1].y)
+            .lineTo(aTapa[2].x, aTapa[2].y).lineTo(aTapa[3].x, aTapa[3].y)
+            .closePath().endFill();
+        return { tapa: aTapa, base: aBase, centro: { x: (aTapa[0].x + aTapa[2].x) * 0.5,
+                                                     y: (aTapa[0].y + aTapa[2].y) * 0.5 } };
+    };
+
+    // Los trastos: cuarto de maquinas, dos aires, chimenea, antena y parabolica
+    this.trastosAzotea = function(g, aQ) {
+        var o;
+        // cuarto de la escalera, con su puerta
+        o = _oThisStack.cajaAzotea(g, aQ, 0.08, 0.10, 0.30, 0.26, 20, "#C6C0B4", "#6F6A60");
+        g.beginFill("#4A4540").drawRect(o.base[1].x - 7, o.base[1].y - 13, 5.5, 13).endFill();
+        // dos aires acondicionados, con su rejilla
+        o = _oThisStack.cajaAzotea(g, aQ, 0.50, 0.08, 0.20, 0.18, 10, "#DCD8D0", "#78736A");
+        g.beginFill("#7E7970").drawCircle(o.centro.x, o.centro.y, 4.0).endFill();
+        g.beginFill("#504C46").drawCircle(o.centro.x, o.centro.y, 1.5).endFill();
+        o = _oThisStack.cajaAzotea(g, aQ, 0.72, 0.13, 0.17, 0.16, 9, "#DCD8D0", "#78736A");
+        g.beginFill("#7E7970").drawCircle(o.centro.x, o.centro.y, 3.5).endFill();
+        g.beginFill("#504C46").drawCircle(o.centro.x, o.centro.y, 1.3).endFill();
+        // chimenea alta
+        _oThisStack.cajaAzotea(g, aQ, 0.82, 0.50, 0.08, 0.08, 26, "#3E3A35", "#5C564E");
+        // deposito de agua
+        _oThisStack.cajaAzotea(g, aQ, 0.10, 0.60, 0.22, 0.18, 9, "#CDC8BE", "#7C776E");
+        // antena: mastil con tres travesanos
+        o = _oThisStack.cajaAzotea(g, aQ, 0.42, 0.72, 0.05, 0.05, 6, "#6E6A62", "#4F4B45");
+        var fAx = o.centro.x, fAy = o.centro.y;
+        g.setStrokeStyle(2.0).beginStroke("#3A3732");
+        g.moveTo(fAx, fAy).lineTo(fAx, fAy - 38);
+        var t;
+        for (t = 0; t < 3; t++) {
+            var fTy = fAy - 16 - t * 9;
+            var fTw = 10 - t * 2.2;
+            g.moveTo(fAx - fTw, fTy).lineTo(fAx + fTw, fTy);
+        }
+        g.endStroke();
+        // parabolica
+        o = _oThisStack.cajaAzotea(g, aQ, 0.62, 0.68, 0.05, 0.05, 6, "#6E6A62", "#4F4B45");
+        g.setStrokeStyle(1.8).beginStroke("#3A3732");
+        g.moveTo(o.centro.x, o.centro.y).lineTo(o.centro.x + 5, o.centro.y - 11);
+        g.endStroke();
+        g.beginFill("#E2DED6").drawEllipse(o.centro.x - 5, o.centro.y - 22, 15, 11).endFill();
+        g.beginFill("#9B968D").drawEllipse(o.centro.x - 1, o.centro.y - 19, 8, 6).endFill();
+        g.beginFill("#3A3732").drawCircle(o.centro.x + 3, o.centro.y - 16, 1.6).endFill();
+    };
+
+    // Tine una cara entera: sirve para el lado del sol y el lado en sombra
+    this.luzCara = function(g, oA, oB, szColor) {
+        g.beginFill(szColor)
+            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+            .closePath().endFill();
+    };
+
+    // Balcon corrido: en la foto no hay un balconcito por ventana, hay una
+    // terraza larga con barandilla de hierro que pasa por delante de varias.
+    this.balconLargo = function(g, oA, oB, fT0, fT1, fSeed) {
+        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
+        var fY = WINDOW_TOP_INSET + WINDOW_HEIGHT + 3.2;
+        var fAlto = 11.5;
+        var ax = oA.x + fDx * fT0, ay = oA.y + fDy * fT0;
+        var bx = oA.x + fDx * fT1, by = oA.y + fDy * fT1;
+        // losa de hormigon, con su canto en sombra
+        g.beginFill("#C2BCAF")
+            .moveTo(ax, ay + fY).lineTo(bx, by + fY)
+            .lineTo(bx, by + fY + 2.4).lineTo(ax, ay + fY + 2.4)
+            .closePath().endFill();
+        g.beginFill("rgba(0,0,0,0.30)")
+            .moveTo(ax, ay + fY + 2.4).lineTo(bx, by + fY + 2.4)
+            .lineTo(bx, by + fY + 3.8).lineTo(ax, ay + fY + 3.8)
+            .closePath().endFill();
+        if (_bSimple) {
+            // de lejos: barrotes y pasamanos, sin travesano ni matas
+            var fLg = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+            var iBs = Math.max(3, Math.round(fLg / 11));
+            g.setStrokeStyle(1.4).beginStroke("#15130F");
+            for (var kb = 0; kb <= iBs; kb++) {
+                var fb = kb / iBs;
+                var pbx = ax + (bx - ax) * fb, pby = ay + (by - ay) * fb;
+                g.moveTo(pbx, pby + fY).lineTo(pbx, pby + fY - fAlto);
+            }
+            g.moveTo(ax, ay + fY - fAlto).lineTo(bx, by + fY - fAlto);
+            g.endStroke();
+            return;
+        }
+        // barrotes
+        var fLargo = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+        var iBar = Math.max(4, Math.round(fLargo / 7));
+        g.setStrokeStyle(1.5).beginStroke("#15130F");
+        for (var k = 0; k <= iBar; k++) {
+            var f = k / iBar;
+            var px = ax + (bx - ax) * f, py = ay + (by - ay) * f;
+            g.moveTo(px, py + fY).lineTo(px, py + fY - fAlto);
+        }
+        g.endStroke();
+        g.setStrokeStyle(2.3).beginStroke("#15130F");      // pasamanos
+        g.moveTo(ax, ay + fY - fAlto).lineTo(bx, by + fY - fAlto);
+        g.endStroke();
+        g.setStrokeStyle(1.2).beginStroke("#15130F");      // travesano bajo
+        g.moveTo(ax, ay + fY - fAlto * 0.42).lineTo(bx, by + fY - fAlto * 0.42);
+        g.endStroke();
+        // matas en la terraza
+        var iMatas = 2 + (Math.floor(fSeed * 71) % 2);
+        for (var m = 0; m < iMatas; m++) {
+            var fM = 0.18 + m * (0.64 / Math.max(1, iMatas - 1 || 1));
+            var mx = ax + (bx - ax) * fM, my = ay + (by - ay) * fM;
+            g.beginFill("#6B4328").drawRect(mx - 2.4, my + fY - 4.2, 4.8, 4.2).endFill();
+            g.beginFill("#2F6B38").drawCircle(mx, my + fY - 7.2, 3.8).endFill();
+            g.beginFill("#3F8A47").drawCircle(mx - 2.8, my + fY - 5.8, 2.6).endFill();
+            g.beginFill("#4FA657").drawCircle(mx + 2.6, my + fY - 6.2, 2.3).endFill();
+        }
+    };
+
+    // Hiladas de ladrillo sobre una cara, con las juntas trabadas una fila
+    // si y otra no, mas cornisa arriba y zocalo abajo.
+    this.texturaMuro = function(g, oA, oB, szBase, fSeedCara) {
+        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
+        var fLargo = Math.sqrt(fDx * fDx + fDy * fDy);
+        if (fLargo < 8) {
+            return;
+        }
+        // junta en sombra neutra: queda bien tanto en ladrillo como en hormigon
+        var szJunta = "rgba(0,0,0,0.24)";
+        if (_bSimple) {
+            // Version barata, pero NO plana: se quedan las hiladas
+            // horizontales (un solo trazado), que son las que hacen que el
+            // muro siga leyendose como ladrillo. Se van las juntas
+            // verticales y los ladrillos sueltos, que son lo caro.
+            var hS, fAltoS = STACK_DEPTH_SIZE / 5;
+            g.setStrokeStyle(1.0).beginStroke("rgba(0,0,0,0.20)");
+            for (hS = 1; hS < 5; hS++) {
+                g.moveTo(oA.x, oA.y + hS * fAltoS).lineTo(oB.x, oB.y + hS * fAltoS);
+            }
+            g.endStroke();
+            g.beginFill("#B9B3A6")
+                .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+                .lineTo(oB.x, oB.y + 2.6).lineTo(oA.x, oA.y + 2.6)
+                .closePath().endFill();
+            g.beginFill("#6E6A62")
+                .moveTo(oA.x, oA.y + STACK_DEPTH_SIZE - 3.4).lineTo(oB.x, oB.y + STACK_DEPTH_SIZE - 3.4)
+                .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+                .closePath().endFill();
+            return;
+        }
+        var szLuz = "#B9B3A6";                       // hormigon: nunca tono del muro
+        var iHiladas = 5;
+        var fAlto = STACK_DEPTH_SIZE / iHiladas;
+        var h, t;
+        // juntas horizontales
+        g.setStrokeStyle(1.1).beginStroke(szJunta);
+        for (h = 1; h < iHiladas; h++) {
+            var fY = h * fAlto;
+            g.moveTo(oA.x, oA.y + fY).lineTo(oB.x, oB.y + fY);
+        }
+        g.endStroke();
+        // Ladrillos sueltos mas oscuros o mas claros: en la foto el muro no es
+        // de un solo color, se ven ladrillos distintos salpicados.
+        // Ladrillos sueltos de otro tono. Van en DOS trazados (uno oscuro y uno
+        // claro) en vez de uno por ladrillo: el motor hace dos rellenos por
+        // cara en vez de veinte, y en un telefono eso se nota.
+        var iPorHilada = 7;
+        var fAnchoL = 1 / iPorHilada;
+        var iPasada;
+        for (iPasada = 0; iPasada < 2; iPasada++) {
+            var bAlgo = false;
+            g.beginFill(iPasada === 0 ? "rgba(0,0,0,0.17)" : "rgba(255,255,255,0.11)");
+            for (h = 0; h < iHiladas; h++) {
+                var fDesf0 = (h % 2) * 0.5;
+                for (t = 0; t < iPorHilada; t++) {
+                    // pseudoazar estable: el mismo muro sale siempre igual
+                    var fR = Math.abs(Math.sin((h * 12.9898 + t * 78.233) * 43758.5453) % 1);
+                    if (fR > 0.17) { continue; }
+                    if ((fR < 0.085) !== (iPasada === 0)) { continue; }
+                    var fT0 = (t + fDesf0) * fAnchoL, fT1 = fT0 + fAnchoL;
+                    if (fT0 < 0 || fT1 > 1) { continue; }
+                    bAlgo = true;
+                    g.moveTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + h * fAlto)
+                     .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + h * fAlto)
+                     .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + (h + 1) * fAlto)
+                     .lineTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + (h + 1) * fAlto)
+                     .closePath();
+                }
+            }
+            g.endFill();
+            if (!bAlgo) { continue; }
+        }
+        // juntas verticales, trabadas
+        g.setStrokeStyle(0.95).beginStroke(szJunta);
+        for (h = 0; h < iHiladas; h++) {
+            var fDesf = (h % 2) * 0.5;
+            for (t = 0; t < iPorHilada; t++) {
+                var fT = (t + fDesf) / iPorHilada;
+                if (fT <= 0.01 || fT >= 0.99) { continue; }
+                var fPx = oA.x + fDx * fT, fPy = oA.y + fDy * fT;
+                g.moveTo(fPx, fPy + h * fAlto).lineTo(fPx, fPy + (h + 1) * fAlto);
+            }
+        }
+        g.endStroke();
+        // cornisa arriba y zocalo abajo: dan el canto de hormigon
+        g.beginFill(szLuz)
+            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+            .lineTo(oB.x, oB.y + 2.6).lineTo(oA.x, oA.y + 2.6)
+            .closePath().endFill();
+        g.beginFill("#6E6A62")
+            .moveTo(oA.x, oA.y + STACK_DEPTH_SIZE - 3.4).lineTo(oB.x, oB.y + STACK_DEPTH_SIZE - 3.4)
+            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+            .closePath().endFill();
+
+        // Bajante: el tubo negro que baja por la fachada. En la foto se ve
+        // cruzando los pisos, asi que va de arriba abajo del muro.
+        if (fSeedCara !== undefined && fSeedCara < 0.55) {
+            var fTb = 0.12 + (fSeedCara * 13 % 0.74);
+            var fBx = oA.x + fDx * fTb, fBy = oA.y + fDy * fTb;
+            g.beginFill("#2A2724")
+                .moveTo(fBx - 1.5, fBy).lineTo(fBx + 1.5, fBy)
+                .lineTo(fBx + 1.5, fBy + STACK_DEPTH_SIZE).lineTo(fBx - 1.5, fBy + STACK_DEPTH_SIZE)
+                .closePath().endFill();
+            g.beginFill("rgba(255,255,255,0.16)")          // brillo del tubo
+                .moveTo(fBx - 1.0, fBy).lineTo(fBx - 0.3, fBy)
+                .lineTo(fBx - 0.3, fBy + STACK_DEPTH_SIZE).lineTo(fBx - 1.0, fBy + STACK_DEPTH_SIZE)
+                .closePath().endFill();
+            // abrazaderas
+            var ab;
+            for (ab = 0; ab < 2; ab++) {
+                var fAy2 = fBy + 10 + ab * 24;
+                g.beginFill("#17150F").drawRect(fBx - 2.4, fAy2, 4.8, 1.6).endFill();
+            }
+        }
+    };
+
+    // Las ventanas de una cara, dibujadas AGRUPADAS POR COLOR. Antes cada
+    // ventana hacia sus doce rellenos por separado: con doce ventanas por piso
+    // eran mas de ciento cincuenta operaciones, y en un telefono eso se
+    // arrastra. Asi el motor hace unas quince por cara, con el mismo dibujo.
+    this.ventanasEdificio = function(g, aV) {
+        if (!aV.length) { return; }
+        var i, v, fT = WINDOW_TOP_INSET;
+
+        // Pisos lejanos: recerco, cristal y alfeizar, y nada mas. Mantiene la
+        // silueta y el ritmo de huecos, que es lo unico que se nota a ese
+        // tamano, con cuatro rellenos por cara en vez de quince.
+        if (_bSimple) {
+            g.beginFill("#C9C3B6");
+            for (i = 0; i < aV.length; i++) {
+                v = aV[i];
+                g.moveTo(v.x0 - v.ux * 2.6, v.y0 - v.uy * 2.6 + fT - 3.2)
+                 .lineTo(v.x1 + v.ux * 2.6, v.y1 + v.uy * 2.6 + fT - 3.2)
+                 .lineTo(v.x1 + v.ux * 2.6, v.y1 + v.uy * 2.6 + fT + v.h + 3.6)
+                 .lineTo(v.x0 - v.ux * 2.6, v.y0 - v.uy * 2.6 + fT + v.h + 3.6)
+                 .closePath();
+            }
+            g.endFill();
+            g.beginFill("#FFDB94");
+            for (i = 0; i < aV.length; i++) {
+                v = aV[i];
+                if (!v.lit) { continue; }
+                g.moveTo(v.x0, v.y0 + fT).lineTo(v.x1, v.y1 + fT)
+                 .lineTo(v.x1, v.y1 + fT + v.h).lineTo(v.x0, v.y0 + fT + v.h).closePath();
+            }
+            g.endFill();
+            g.beginFill("#39465C");
+            for (i = 0; i < aV.length; i++) {
+                v = aV[i];
+                if (v.lit) { continue; }
+                g.moveTo(v.x0, v.y0 + fT).lineTo(v.x1, v.y1 + fT)
+                 .lineTo(v.x1, v.y1 + fT + v.h).lineTo(v.x0, v.y0 + fT + v.h).closePath();
+            }
+            g.endFill();
+            // alfeizar: marca la linea de cada ventana
+            g.beginFill("#E4DED1");
+            for (i = 0; i < aV.length; i++) {
+                v = aV[i];
+                g.moveTo(v.x0 - v.ux * 3.6, v.y0 - v.uy * 3.6 + fT + v.h + 1.0)
+                 .lineTo(v.x1 + v.ux * 3.6, v.y1 + v.uy * 3.6 + fT + v.h + 1.0)
+                 .lineTo(v.x1 + v.ux * 3.6, v.y1 + v.uy * 3.6 + fT + v.h + 3.4)
+                 .lineTo(v.x0 - v.ux * 3.6, v.y0 - v.uy * 3.6 + fT + v.h + 3.4)
+                 .closePath();
+            }
+            g.endFill();
+            // carpinteria en cruz: en un solo trazado para todas
+            g.setStrokeStyle(1.0).beginStroke("rgba(52,44,36,0.85)");
+            for (i = 0; i < aV.length; i++) {
+                v = aV[i];
+                g.moveTo(v.x0 + v.dx * 0.5, v.y0 + v.dy * 0.5 + fT)
+                 .lineTo(v.x0 + v.dx * 0.5, v.y0 + v.dy * 0.5 + fT + v.h);
+                g.moveTo(v.x0, v.y0 + fT + v.h * 0.42).lineTo(v.x1, v.y1 + fT + v.h * 0.42);
+            }
+            g.endStroke();
+            return;
+        }
+
+        // helper: un paralelogramo de la ventana i, entre dos alturas
+        function hueco(v, fA, fB, fExp) {
+            var e = fExp || 0;
+            g.moveTo(v.x0 - v.ux * e, v.y0 - v.uy * e + fA)
+             .lineTo(v.x1 + v.ux * e, v.y1 + v.uy * e + fA)
+             .lineTo(v.x1 + v.ux * e, v.y1 + v.uy * e + fB)
+             .lineTo(v.x0 - v.ux * e, v.y0 - v.uy * e + fB)
+             .closePath();
+        }
+        function trozo(v, f0, f1, fA, fB) {
+            g.moveTo(v.x0 + v.dx * f0, v.y0 + v.dy * f0 + fA)
+             .lineTo(v.x0 + v.dx * f1, v.y0 + v.dy * f1 + fA)
+             .lineTo(v.x0 + v.dx * f1, v.y0 + v.dy * f1 + fB)
+             .lineTo(v.x0 + v.dx * f0, v.y0 + v.dy * f0 + fB)
+             .closePath();
+        }
+
+        // 1) recerco de piedra y dintel
+        g.beginFill("#C9C3B6");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; hueco(v, fT - 3.2, fT + v.h + 3.6, 2.6); }
+        g.endFill();
+        g.beginFill("#DED8CB");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; hueco(v, fT - 3.2, fT - 0.9, 2.6); }
+        g.endFill();
+
+        // 2) cristales
+        g.beginFill("#8A6A3C");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.lit) { hueco(v, fT, fT + v.h, 0); } }
+        g.endFill();
+        g.beginFill("#39465C");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (!v.lit) { hueco(v, fT, fT + v.h, 0); } }
+        g.endFill();
+        g.beginFill("#FFDB94");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.lit) { trozo(v, 0.08, 0.92, fT + 1.2, fT + v.h - 1.2); } }
+        g.endFill();
+        g.beginFill("rgba(255,255,255,0.30)");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.lit) { trozo(v, 0.20, 0.72, fT + 2.4, fT + v.h * 0.55); } }
+        g.endFill();
+        g.beginFill("rgba(176,201,228,0.22)");
+        for (i = 0; i < aV.length; i++) {
+            v = aV[i];
+            if (!v.lit) {
+                g.moveTo(v.x0, v.y0 + fT).lineTo(v.x0 + v.dx * 0.55, v.y0 + v.dy * 0.55 + fT)
+                 .lineTo(v.x0 + v.dx * 0.18, v.y0 + v.dy * 0.18 + fT + v.h).lineTo(v.x0, v.y0 + fT + v.h)
+                 .closePath();
+            }
+        }
+        g.endFill();
+
+        // 3) sombra bajo el dintel: el cristal esta metido hacia dentro
+        g.beginFill("rgba(0,0,0,0.30)");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; hueco(v, fT, fT + 2.0, 0); }
+        g.endFill();
+
+        // 4) persianas
+        g.beginFill("rgba(214,186,140,0.85)");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.persiana) { hueco(v, fT + 1.6, fT + v.h * 0.40, 0); } }
+        g.endFill();
+        g.setStrokeStyle(0.7).beginStroke("rgba(120,96,62,0.7)");
+        for (i = 0; i < aV.length; i++) {
+            v = aV[i];
+            if (!v.persiana) { continue; }
+            for (var pb = 1; pb < 4; pb++) {
+                var fPy = fT + 1.6 + (v.h * 0.40 - 1.6) * (pb / 4);
+                g.moveTo(v.x0, v.y0 + fPy).lineTo(v.x1, v.y1 + fPy);
+            }
+        }
+        g.endStroke();
+
+        // 5) carpinteria
+        g.setStrokeStyle(1.15).beginStroke("rgba(52,44,36,0.9)");
+        for (i = 0; i < aV.length; i++) {
+            v = aV[i];
+            g.moveTo(v.x0 + v.dx * 0.5, v.y0 + v.dy * 0.5 + fT)
+             .lineTo(v.x0 + v.dx * 0.5, v.y0 + v.dy * 0.5 + fT + v.h);
+            g.moveTo(v.x0, v.y0 + fT + v.h * 0.42).lineTo(v.x1, v.y1 + fT + v.h * 0.42);
+        }
+        g.endStroke();
+
+        // 6) alfeizar y su sombra
+        g.beginFill("#E4DED1");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; hueco(v, fT + v.h + 1.0, fT + v.h + 3.4, 3.6); }
+        g.endFill();
+        g.beginFill("rgba(0,0,0,0.26)");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; hueco(v, fT + v.h + 3.4, fT + v.h + 4.5, 3.6); }
+        g.endFill();
+
+        // 7) aires acondicionados colgados
+        g.beginFill("#8C8880");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.aire) { trozo(v, 0.22, 0.78, fT + v.h + 4.6, fT + v.h + 10.8); } }
+        g.endFill();
+        g.beginFill("rgba(0,0,0,0.34)");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.aire) { trozo(v, 0.22, 0.78, fT + v.h + 10.8, fT + v.h + 12.0); } }
+        g.endFill();
+
+        // 8) jardineras con flores
+        g.beginFill("#7A4B33");
+        for (i = 0; i < aV.length; i++) { v = aV[i]; if (v.flores) { trozo(v, 0.12, 0.88, fT + v.h + 3.4, fT + v.h + 7.0); } }
+        g.endFill();
+        var aFlor = ["#E8556E", "#F2A33C", "#F2E04C", "#D977C8", "#F26D5B"];
+        g.beginFill("#3E7A42");
+        for (i = 0; i < aV.length; i++) {
+            v = aV[i];
+            if (!v.flores) { continue; }
+            for (var q = 0; q < 4; q++) {
+                var fQ = 0.20 + q * 0.20;
+                g.drawCircle(v.x0 + v.dx * fQ, v.y0 + v.dy * fQ + fT + v.h + 3.0, 2.3);
+            }
+        }
+        g.endFill();
+        for (var cf = 0; cf < aFlor.length; cf++) {
+            g.beginFill(aFlor[cf]);
+            for (i = 0; i < aV.length; i++) {
+                v = aV[i];
+                if (!v.flores) { continue; }
+                for (var q2 = 0; q2 < 4; q2++) {
+                    if (Math.floor(v.s * 997 + q2 * 7) % aFlor.length !== cf) { continue; }
+                    var fQ2 = 0.20 + q2 * 0.20;
+                    g.drawCircle(v.x0 + v.dx * fQ2 + 0.6, v.y0 + v.dy * fQ2 + fT + v.h + 1.2, 1.25);
+                }
+            }
+            g.endFill();
+        }
+    };
+
+    // Tine una cara entera: sirve para el lado del sol y el lado en sombra
+    this.luzCara = function(g, oA, oB, szColor) {
+        g.beginFill(szColor)
+            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+            .closePath().endFill();
+    };
+
+    // Balcon corrido: en la foto no hay un balconcito por ventana, hay una
+    // terraza larga con barandilla de hierro que pasa por delante de varias.
+    this.balconLargo = function(g, oA, oB, fT0, fT1, fSeed) {
+        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
+        var fY = WINDOW_TOP_INSET + WINDOW_HEIGHT + 3.2;
+        var fAlto = 11.5;
+        var ax = oA.x + fDx * fT0, ay = oA.y + fDy * fT0;
+        var bx = oA.x + fDx * fT1, by = oA.y + fDy * fT1;
+        // losa de hormigon, con su canto en sombra
+        g.beginFill("#C2BCAF")
+            .moveTo(ax, ay + fY).lineTo(bx, by + fY)
+            .lineTo(bx, by + fY + 2.4).lineTo(ax, ay + fY + 2.4)
+            .closePath().endFill();
+        g.beginFill("rgba(0,0,0,0.30)")
+            .moveTo(ax, ay + fY + 2.4).lineTo(bx, by + fY + 2.4)
+            .lineTo(bx, by + fY + 3.8).lineTo(ax, ay + fY + 3.8)
+            .closePath().endFill();
+        // barrotes
+        var fLargo = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+        var iBar = Math.max(4, Math.round(fLargo / 7));
+        g.setStrokeStyle(1.5).beginStroke("#15130F");
+        for (var k = 0; k <= iBar; k++) {
+            var f = k / iBar;
+            var px = ax + (bx - ax) * f, py = ay + (by - ay) * f;
+            g.moveTo(px, py + fY).lineTo(px, py + fY - fAlto);
+        }
+        g.endStroke();
+        g.setStrokeStyle(2.3).beginStroke("#15130F");      // pasamanos
+        g.moveTo(ax, ay + fY - fAlto).lineTo(bx, by + fY - fAlto);
+        g.endStroke();
+        g.setStrokeStyle(1.2).beginStroke("#15130F");      // travesano bajo
+        g.moveTo(ax, ay + fY - fAlto * 0.42).lineTo(bx, by + fY - fAlto * 0.42);
+        g.endStroke();
+        // matas en la terraza
+        var iMatas = 2 + (Math.floor(fSeed * 71) % 2);
+        for (var m = 0; m < iMatas; m++) {
+            var fM = 0.18 + m * (0.64 / Math.max(1, iMatas - 1 || 1));
+            var mx = ax + (bx - ax) * fM, my = ay + (by - ay) * fM;
+            g.beginFill("#6B4328").drawRect(mx - 2.4, my + fY - 4.2, 4.8, 4.2).endFill();
+            g.beginFill("#2F6B38").drawCircle(mx, my + fY - 7.2, 3.8).endFill();
+            g.beginFill("#3F8A47").drawCircle(mx - 2.8, my + fY - 5.8, 2.6).endFill();
+            g.beginFill("#4FA657").drawCircle(mx + 2.6, my + fY - 6.2, 2.3).endFill();
+        }
+    };
+
+    // Hiladas de ladrillo sobre una cara, con las juntas trabadas una fila
+    // si y otra no, mas cornisa arriba y zocalo abajo.
+    this.texturaMuro = function(g, oA, oB, szBase, fSeedCara) {
+        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
+        var fLargo = Math.sqrt(fDx * fDx + fDy * fDy);
+        if (fLargo < 8) {
+            return;
+        }
+        // junta en sombra neutra: queda bien tanto en ladrillo como en hormigon
+        var szJunta = "rgba(0,0,0,0.24)";
+        var szLuz = "#B9B3A6";                       // hormigon: nunca tono del muro
+        var iHiladas = 7;
+        var fAlto = STACK_DEPTH_SIZE / iHiladas;
+        var h, t;
+        // juntas horizontales
+        g.setStrokeStyle(1.1).beginStroke(szJunta);
+        for (h = 1; h < iHiladas; h++) {
+            var fY = h * fAlto;
+            g.moveTo(oA.x, oA.y + fY).lineTo(oB.x, oB.y + fY);
+        }
+        g.endStroke();
+        // Ladrillos sueltos mas oscuros o mas claros: en la foto el muro no es
+        // de un solo color, se ven ladrillos distintos salpicados.
+        // Ladrillos sueltos de otro tono. Van en DOS trazados (uno oscuro y uno
+        // claro) en vez de uno por ladrillo: el motor hace dos rellenos por
+        // cara en vez de veinte, y en un telefono eso se nota.
+        var iPorHilada = 9;
+        var fAnchoL = 1 / iPorHilada;
+        var iPasada;
+        for (iPasada = 0; iPasada < 2; iPasada++) {
+            var bAlgo = false;
+            g.beginFill(iPasada === 0 ? "rgba(0,0,0,0.17)" : "rgba(255,255,255,0.11)");
+            for (h = 0; h < iHiladas; h++) {
+                var fDesf0 = (h % 2) * 0.5;
+                for (t = 0; t < iPorHilada; t++) {
+                    // pseudoazar estable: el mismo muro sale siempre igual
+                    var fR = Math.abs(Math.sin((h * 12.9898 + t * 78.233) * 43758.5453) % 1);
+                    if (fR > 0.17) { continue; }
+                    if ((fR < 0.085) !== (iPasada === 0)) { continue; }
+                    var fT0 = (t + fDesf0) * fAnchoL, fT1 = fT0 + fAnchoL;
+                    if (fT0 < 0 || fT1 > 1) { continue; }
+                    bAlgo = true;
+                    g.moveTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + h * fAlto)
+                     .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + h * fAlto)
+                     .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + (h + 1) * fAlto)
+                     .lineTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + (h + 1) * fAlto)
+                     .closePath();
+                }
+            }
+            g.endFill();
+            if (!bAlgo) { continue; }
+        }
+        // juntas verticales, trabadas
+        g.setStrokeStyle(0.95).beginStroke(szJunta);
+        for (h = 0; h < iHiladas; h++) {
+            var fDesf = (h % 2) * 0.5;
+            for (t = 0; t < iPorHilada; t++) {
+                var fT = (t + fDesf) / iPorHilada;
+                if (fT <= 0.01 || fT >= 0.99) { continue; }
+                var fPx = oA.x + fDx * fT, fPy = oA.y + fDy * fT;
+                g.moveTo(fPx, fPy + h * fAlto).lineTo(fPx, fPy + (h + 1) * fAlto);
+            }
+        }
+        g.endStroke();
+        // cornisa arriba y zocalo abajo: dan el canto de hormigon
+        g.beginFill(szLuz)
+            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+            .lineTo(oB.x, oB.y + 2.6).lineTo(oA.x, oA.y + 2.6)
+            .closePath().endFill();
+        g.beginFill("#6E6A62")
+            .moveTo(oA.x, oA.y + STACK_DEPTH_SIZE - 3.4).lineTo(oB.x, oB.y + STACK_DEPTH_SIZE - 3.4)
+            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+            .closePath().endFill();
+
+        // Bajante: el tubo negro que baja por la fachada. En la foto se ve
+        // cruzando los pisos, asi que va de arriba abajo del muro.
+        if (fSeedCara !== undefined && fSeedCara < 0.55) {
+            var fTb = 0.12 + (fSeedCara * 13 % 0.74);
+            var fBx = oA.x + fDx * fTb, fBy = oA.y + fDy * fTb;
+            g.beginFill("#2A2724")
+                .moveTo(fBx - 1.5, fBy).lineTo(fBx + 1.5, fBy)
+                .lineTo(fBx + 1.5, fBy + STACK_DEPTH_SIZE).lineTo(fBx - 1.5, fBy + STACK_DEPTH_SIZE)
+                .closePath().endFill();
+            g.beginFill("rgba(255,255,255,0.16)")          // brillo del tubo
+                .moveTo(fBx - 1.0, fBy).lineTo(fBx - 0.3, fBy)
+                .lineTo(fBx - 0.3, fBy + STACK_DEPTH_SIZE).lineTo(fBx - 1.0, fBy + STACK_DEPTH_SIZE)
+                .closePath().endFill();
+            // abrazaderas
+            var ab;
+            for (ab = 0; ab < 2; ab++) {
+                var fAy2 = fBy + 10 + ab * 24;
+                g.beginFill("#17150F").drawRect(fBx - 2.4, fAy2, 4.8, 1.6).endFill();
+            }
+        }
+    };
+
+
+    // Tine una cara entera: sirve para el lado del sol y el lado en sombra
+    this.luzCara = function(g, oA, oB, szColor) {
+        g.beginFill(szColor)
+            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+            .closePath().endFill();
+    };
+
+    // Balcon corrido: en la foto no hay un balconcito por ventana, hay una
+    // terraza larga con barandilla de hierro que pasa por delante de varias.
+    this.balconLargo = function(g, oA, oB, fT0, fT1, fSeed) {
+        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
+        var fY = WINDOW_TOP_INSET + WINDOW_HEIGHT + 3.2;
+        var fAlto = 11.5;
+        var ax = oA.x + fDx * fT0, ay = oA.y + fDy * fT0;
+        var bx = oA.x + fDx * fT1, by = oA.y + fDy * fT1;
+        // losa de hormigon, con su canto en sombra
+        g.beginFill("#C2BCAF")
+            .moveTo(ax, ay + fY).lineTo(bx, by + fY)
+            .lineTo(bx, by + fY + 2.4).lineTo(ax, ay + fY + 2.4)
+            .closePath().endFill();
+        g.beginFill("rgba(0,0,0,0.30)")
+            .moveTo(ax, ay + fY + 2.4).lineTo(bx, by + fY + 2.4)
+            .lineTo(bx, by + fY + 3.8).lineTo(ax, ay + fY + 3.8)
+            .closePath().endFill();
+        // barrotes
+        var fLargo = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+        var iBar = Math.max(4, Math.round(fLargo / 7));
+        g.setStrokeStyle(1.5).beginStroke("#15130F");
+        for (var k = 0; k <= iBar; k++) {
+            var f = k / iBar;
+            var px = ax + (bx - ax) * f, py = ay + (by - ay) * f;
+            g.moveTo(px, py + fY).lineTo(px, py + fY - fAlto);
+        }
+        g.endStroke();
+        g.setStrokeStyle(2.3).beginStroke("#15130F");      // pasamanos
+        g.moveTo(ax, ay + fY - fAlto).lineTo(bx, by + fY - fAlto);
+        g.endStroke();
+        g.setStrokeStyle(1.2).beginStroke("#15130F");      // travesano bajo
+        g.moveTo(ax, ay + fY - fAlto * 0.42).lineTo(bx, by + fY - fAlto * 0.42);
+        g.endStroke();
+        // matas en la terraza
+        var iMatas = 2 + (Math.floor(fSeed * 71) % 2);
+        for (var m = 0; m < iMatas; m++) {
+            var fM = 0.18 + m * (0.64 / Math.max(1, iMatas - 1 || 1));
+            var mx = ax + (bx - ax) * fM, my = ay + (by - ay) * fM;
+            g.beginFill("#6B4328").drawRect(mx - 2.4, my + fY - 4.2, 4.8, 4.2).endFill();
+            g.beginFill("#2F6B38").drawCircle(mx, my + fY - 7.2, 3.8).endFill();
+            g.beginFill("#3F8A47").drawCircle(mx - 2.8, my + fY - 5.8, 2.6).endFill();
+            g.beginFill("#4FA657").drawCircle(mx + 2.6, my + fY - 6.2, 2.3).endFill();
+        }
+    };
+
+    // Hiladas de ladrillo sobre una cara, con las juntas trabadas una fila
+    // si y otra no, mas cornisa arriba y zocalo abajo.
+    this.texturaMuro = function(g, oA, oB, szBase) {
+        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
+        var fLargo = Math.sqrt(fDx * fDx + fDy * fDy);
+        if (fLargo < 8) {
+            return;
+        }
+        // junta en sombra neutra: queda bien tanto en ladrillo como en hormigon
+        var szJunta = "rgba(0,0,0,0.24)";
+        var szLuz = "#B9B3A6";                       // hormigon: nunca tono del muro
+        var iHiladas = 7;
+        var fAlto = STACK_DEPTH_SIZE / iHiladas;
+        var h, t;
+        // juntas horizontales
+        g.setStrokeStyle(1.1).beginStroke(szJunta);
+        for (h = 1; h < iHiladas; h++) {
+            var fY = h * fAlto;
+            g.moveTo(oA.x, oA.y + fY).lineTo(oB.x, oB.y + fY);
+        }
+        g.endStroke();
+        // Ladrillos sueltos mas oscuros o mas claros: en la foto el muro no es
+        // de un solo color, se ven ladrillos distintos salpicados.
+        var iPorHilada = 9;
+        var fAnchoL = 1 / iPorHilada;
+        for (h = 0; h < iHiladas; h++) {
+            var fDesf0 = (h % 2) * 0.5;
+            for (t = 0; t < iPorHilada; t++) {
+                // pseudoazar estable: el mismo muro sale siempre igual
+                var fR = Math.abs(Math.sin((h * 12.9898 + t * 78.233) * 43758.5453) % 1);
+                if (fR > 0.30) { continue; }
+                var fT0 = (t + fDesf0) * fAnchoL, fT1 = fT0 + fAnchoL;
+                if (fT0 < 0 || fT1 > 1) { continue; }
+                g.beginFill(fR < 0.15 ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.10)")
+                    .moveTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + h * fAlto)
+                    .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + h * fAlto)
+                    .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + (h + 1) * fAlto)
+                    .lineTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + (h + 1) * fAlto)
+                    .closePath().endFill();
+            }
+        }
+        // juntas verticales, trabadas
+        g.setStrokeStyle(0.95).beginStroke(szJunta);
+        for (h = 0; h < iHiladas; h++) {
+            var fDesf = (h % 2) * 0.5;
+            for (t = 0; t < iPorHilada; t++) {
+                var fT = (t + fDesf) / iPorHilada;
+                if (fT <= 0.01 || fT >= 0.99) { continue; }
+                var fPx = oA.x + fDx * fT, fPy = oA.y + fDy * fT;
+                g.moveTo(fPx, fPy + h * fAlto).lineTo(fPx, fPy + (h + 1) * fAlto);
+            }
+        }
+        g.endStroke();
+        // cornisa arriba y zocalo abajo: dan el canto de hormigon
+        g.beginFill(szLuz)
+            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
+            .lineTo(oB.x, oB.y + 2.6).lineTo(oA.x, oA.y + 2.6)
+            .closePath().endFill();
+        g.beginFill("#6E6A62")
+            .moveTo(oA.x, oA.y + STACK_DEPTH_SIZE - 3.4).lineTo(oB.x, oB.y + STACK_DEPTH_SIZE - 3.4)
+            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
+            .closePath().endFill();
+    };
+
+
+    this.drawFaceWindows = function(oA, oB, iSeedOffset) {
+        var bEdif = esEdificio();
+        var aVentanas = [];
+        var fDx = oB.x - oA.x;
+        var fDy = oB.y - oA.y;
+        var fLen = Math.sqrt(fDx * fDx + fDy * fDy);
+        var iCount = Math.floor(fLen / WINDOW_SPACING);
+        if (iCount < 1) {
+            return;
+        }
+        if (iCount > WINDOW_MAX_PER_FACE) {
+            iCount = WINDOW_MAX_PER_FACE;
+        }
+        for (var i = 0; i < iCount; i++) {
+            var fA0 = 0.26, fA1 = 0.74, fAltoVent = WINDOW_HEIGHT;
+            if (bEdif) {
+                // En la foto no todas las ventanas son iguales: unas estrechas,
+                // otras anchas, y alguna mas baja.
+                var fVar = _aWindowSeed[(i + iSeedOffset + 11) % _aWindowSeed.length];
+                if (fVar < 0.20) { fA0 = 0.345; fA1 = 0.655; }
+                else if (fVar > 0.82) { fA0 = 0.155; fA1 = 0.845; }
+                if (fVar > 0.46 && fVar < 0.56) { fAltoVent = WINDOW_HEIGHT * 0.70; }
+            }
+            var fT0 = (i + fA0) / iCount;
+            var fT1 = (i + fA1) / iCount;
+            var fX0 = oA.x + fDx * fT0;
+            var fY0 = oA.y + fDy * fT0;
+            var fX1 = oA.x + fDx * fT1;
+            var fY1 = oA.y + fDy * fT1;
+            var fSeed = _aWindowSeed[(i + iSeedOffset) % _aWindowSeed.length];
+            var bLit = _bPerfectFloor || (fSeed < WINDOW_LIT_CHANCE);
+
+            if (bEdif) {
+                var fLv = Math.sqrt((fX1 - fX0) * (fX1 - fX0) + (fY1 - fY0) * (fY1 - fY0));
+                if (fLv > 2) {
+                    aVentanas.push({
+                        x0: fX0, y0: fY0, x1: fX1, y1: fY1,
+                        dx: fX1 - fX0, dy: fY1 - fY0,
+                        ux: (fX1 - fX0) / fLv, uy: (fY1 - fY0) / fLv,
+                        h: fAltoVent, lit: bLit, s: fSeed,
+                        flores: (fSeed < 0.42),
+                        aire: (fSeed > 0.70 && fSeed < 0.80),
+                        persiana: (bLit && fSeed > 0.62)
+                    });
+                }
+            } else {
+                _oWindows.graphics.beginFill(bLit ? WINDOW_COLOR_ON : WINDOW_COLOR_OFF)
+                    .moveTo(fX0, fY0 + WINDOW_TOP_INSET)
+                    .lineTo(fX1, fY1 + WINDOW_TOP_INSET)
+                    .lineTo(fX1, fY1 + WINDOW_TOP_INSET + WINDOW_HEIGHT)
+                    .lineTo(fX0, fY0 + WINDOW_TOP_INSET + WINDOW_HEIGHT)
+                    .closePath().endFill();
+            }
+
+            // Alguien asomado a la ventana. En un piso perfecto se asoma
+            // media planta; en los demas, solo algunas ventanas encendidas.
+            var bVecino = bLit && (_bPerfectFloor ? (i % 2 === 0) : (fSeed < 0.13));
+            var fVx = (fX0 + fX1) * 0.5;
+            var fVy = (fY0 + fY1) * 0.5 + WINDOW_TOP_INSET + WINDOW_HEIGHT * 0.55;
+            if (bLit) {
+                _aVentanasLocal.push({ x: fVx, y: fVy });
+                _iLitCount++;
+            }
+            if (bVecino) {
+                // Solo se apunta donde va cada vecino. Pintarlos es otra capa,
+                // que es la unica que se repinta mientras se mueven.
+                _aVecinos.push({ x: fVx, y: fVy, s: fSeed,
+                                 pose: Math.floor(fSeed * 613) % 3, i: i + iSeedOffset });
+                if (_bPerfectFloor) {
+                    _aVecinoPerfectLocal.push({ x: fVx, y: fVy });
+                }
+            }
+        }
+        if (bEdif) {
+            _oThisStack.ventanasEdificio(_oWindows.graphics, aVentanas);
+        }
+        // terraza corrida en algunas caras, por delante de varias ventanas
+        if (bEdif) {
+            var fSc = _aWindowSeed[(iSeedOffset + 7) % _aWindowSeed.length];
+            if (fSc < 0.50) {
+                var fB0 = 0.06 + (fSc * 5 % 0.22);
+                var fB1 = Math.min(0.95, fB0 + 0.46 + (fSc * 11 % 0.28));
+                _oThisStack.balconLargo(_oWindows.graphics, oA, oB, fB0, fB1, fSc);
+            }
+        }
+        _oThisStack.repintarVecinos();
+    };
+
+    // Llamado cuando el jugador clava un bloque perfecto: el piso se enciende entero
+    this.setPerfectFloor = function() {
+        _bPerfectFloor = true;
+        _oThisStack.updateSize();
+    };
+
+    // Los vecinos de este piso festejan: se asoman por la ventana, levantan los
+    // brazos y brincan. Repintamos las ventanas en cada cuadro mientras dura.
+    this.celebrarPerfecto = function() {
+        if (!_oVecinos || !SHOW_WINDOWS) {
+            return;
+        }
+        _bCelebrando = true;
+        _iCelebraInicio = Date.now();
+        if (_oCelebraLis) {
+            return;                                  // ya esta festejando: solo reinicia
+        }
+        _oCelebraLis = createjs.Ticker.on("tick", function() {
+            if (!_bCelebrando) {
+                return;
+            }
+            if (_bAterrizando) {
+                return;                              // primero asienta, despues festejan
+            }
+            // margen extra para que al ultimo vecino le de tiempo de bajar
+            if (Date.now() - _iCelebraInicio > MS_CELEBRA_PERFECTO * 1.5) {
+                _oThisStack.pararCelebracion();
+                return;
+            }
+            _oThisStack.repintarVecinos();
+        });
+    };
+
+    // Golpe de aterrizaje: el piso se asienta con peso. Mientras dura NO se
+    // repintan las ventanas: si se repintan a 10 por segundo mientras el
+    // bloque se escala a 60, los vecinos tiemblan y se ve roto.
+    this.golpeAterrizar = function(fFuerza) {
+        if (!_oContainer) {
+            return;
+        }
+        var f = fFuerza === undefined ? 1 : fFuerza;
+        _bAterrizando = true;
+        createjs.Tween.removeTweens(_oContainer);
+        _oContainer.scaleX = 1 + 0.02 * f;
+        _oContainer.scaleY = 1 - 0.03 * f;
+        createjs.Tween.get(_oContainer)
+            .to({ scaleX: 1, scaleY: 1 }, 150, createjs.Ease.quadOut)
+            .call(function() {
+                _oContainer.scaleX = 1;
+                _oContainer.scaleY = 1;
+                _bAterrizando = false;
+            });
+    };
+
+    // El motor vuelve a trazar todos los dibujos en cada cuadro. El ladrillo
+    // son cientos de lineas por piso, asi que en un telefono eso se arrastra.
+    // Guardamos las capas fijas como imagen y el motor ya solo pega la imagen.
+    // Este piso ya queda lejos: se repinta sin los detalles finos
+    this.simplificar = function() {
+        if (_bSimple || !esEdificio()) {
+            return;
+        }
+        _bSimple = true;
+        if (_aEdges) {
+            _oThisStack.updateSize();
+        }
+    };
+
+
+
+    // Pinta SOLO a los vecinos. Es lo unico que cambia cuando se mueven, asi
+    // que repintar esto cuesta una fraccion de repintar toda la fachada.
+    this.repintarVecinos = function() {
+        if (!_oVecinos) {
+            return;
+        }
+        var g = _oVecinos.graphics;
+        g.clear();
+        if (!_aVecinos.length) {
+            return;
+        }
+        var bFiesta = _bCelebrando;
+        var fProg = bFiesta ? (Date.now() - _iCelebraInicio) / MS_CELEBRA_PERFECTO : 0;
+        for (var v = 0; v < _aVecinos.length; v++) {
+            var oV = _aVecinos[v];
+            if (bFiesta) {
+                var fMio = fProg - v * 0.045;
+                if (fMio > 0 && fMio < 1) {
+                    var fSalida = Math.min(fMio * 4, 1);
+                    var fBrinco = Math.abs(Math.sin(fMio * Math.PI * 3)) * 3.4;
+                    var fDes = fMio > 0.82 ? (1 - fMio) / 0.18 : 1;
+                    dibujarInquilino(g, oV.x, oV.y - (CELEBRA_SALIDA * fSalida + fBrinco) * fDes,
+                                     vecinoDe(oV.s), 3, fMio);
+                    continue;
+                }
+            }
+            var fFase = _fVidaT + oV.s * 43.0 + oV.i * 1.7;
+            var fResp = Math.sin(fFase * 1.55) * 0.62;
+            var iPoseViva = (Math.sin(fFase * 0.27) > 0.88) ? 1 : oV.pose;
+            dibujarInquilino(g, oV.x, oV.y + fResp, vecinoDe(oV.s), iPoseViva, fFase);
+        }
+    };
+
+    // Avanza la vida de los vecinos de este piso (lo llama el juego por cuadro)
+    this.animarVecinos = function(fT) {
+        if (_bCelebrando || _bAterrizando || !_oVecinos || !SHOW_WINDOWS) {
+            return;                                   // si festejan o aterrizan, no se repinta
+        }
+        _fVidaT = fT;
+        _oThisStack.repintarVecinos();
+    };
+
+    this.pararCelebracion = function() {
+        _bCelebrando = false;
+        if (_oCelebraLis) {
+            createjs.Ticker.off("tick", _oCelebraLis);
+            _oCelebraLis = null;
+        }
+        _oThisStack.repintarVecinos();                   // deja la pose normal
+    };
+
+    // Posiciones (en coordenadas globales del escenario) de los vecinos que
+    // quedaron asomados en un piso perfecto, para animar su celebracion.
+    this.getPerfectCelebrationPositions = function() {
+        if (!_bPerfectFloor || !_aVecinoPerfectLocal.length) {
+            return [];
+        }
+        var aOut = [];
+        for (var i = 0; i < _aVecinoPerfectLocal.length; i++) {
+            var p = _aVecinoPerfectLocal[i];
+            aOut.push(_oParentContainer.localToGlobal(p.x, p.y));
+        }
+        return aOut;
+    };
+
+    this.perfectPosition = function() {
+        var oStartColorRGB = hexToRgb(_oColor.plane);
+        var oEndColorRGB = hexToRgb(colorLuminance(_oColor.plane, 0.5));
+
+        var oParent = this;
+        new colorLerpShape(_oLines, {
+            r: oStartColorRGB.r,
+            g: oStartColorRGB.g,
+            b: oStartColorRGB.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGB.r,
+            g: oEndColorRGB.g,
+            b: oEndColorRGB.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", function() {
+
+            new colorLerpShape(_oLines, {
+                r: oEndColorRGB.r,
+                g: oEndColorRGB.g,
+                b: oEndColorRGB.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGB.r,
+                g: oStartColorRGB.g,
+                b: oStartColorRGB.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", null);
+        });
+
+        var oStartColorRGBDepth = hexToRgb(_oColor.depth);
+        var oEndColorRGBDepth = hexToRgb(colorLuminance(_oColor.depth, 0.5));
+        new colorLerpShape(_oDepth, {
+            r: oStartColorRGBDepth.r,
+            g: oStartColorRGBDepth.g,
+            b: oStartColorRGBDepth.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGBDepth.r,
+            g: oEndColorRGBDepth.g,
+            b: oEndColorRGBDepth.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", function() {
+            new colorLerpShape(_oDepth, {
+                r: o
