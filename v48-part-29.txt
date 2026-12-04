@@ -1,0 +1,1987 @@
+oor(Math.random() * 4);
+        var iIdx = _aStacks.length - 2 - iCaida;
+        if (iIdx < 0) { iIdx = 0; }
+        var oAbajo = _aStacks[iIdx];
+        if (!oAbajo || !oAbajo.getFrontCorner) {
+            return;
+        }
+        var oP = oAbajo.getFrontCorner();
+        var fAgarre = oP.y + s_oGame.altoTrepador() * 0.86;
+        if (fAgarre <= _oTrep.y + 20) {
+            return;
+        }
+        _oTrep.cayendo = true;
+        _oTrep.agarreY = fAgarre;
+        _oTrep.vy = 0.6;
+        _oTrep.vx *= 0.3;
+    };
+
+    // Lo pone de pie en el suelo, al lado de la primera columna, esperando.
+    // Ahi se queda fumando hasta que el jugador coloca el primer bloque.
+    this.plantarTrepadorAbajo = function(oStack) {
+        if (!_oTrepador || !oStack || !oStack.getFrontCorner) {
+            return;
+        }
+        var oEsq = oStack.getLeftCorner ? oStack.getLeftCorner() : oStack.getFrontCorner();
+        _oTrep.estado = "esperando";
+        // de pie sobre la esquina izquierda de la primera columna
+        var oCen = oStack.getTopCenter ? oStack.getTopCenter() : oEsq;
+        _oTrep.x = (oEsq.x + oCen.x) * 0.5;
+        _oTrep.y = oCen.y + 2;
+        _oTrep.tx = _oTrep.x;
+        _oTrep.ty = _oTrep.y;
+        _oTrep.vx = 0;
+        _oTrep.vy = 0;
+        _oTrep.activo = true;
+        _oTrepador.visible = true;
+        _oContainerStack.addChild(_oTrepador);
+    };
+
+    // Le pone el nuevo agarre: la esquina de afuera del bloque que quedo arriba
+    this.subirTrepador = function(oStack, bPerfecto) {
+        if (!_oTrepador || !oStack || !oStack.getFrontCorner) {
+            return;
+        }
+        var oEsq = oStack.getFrontCorner();
+        if (_oTrep.estado === "esperando") {
+            // se acabo el descanso: suelta el humo y se va a la pared
+            _oTrep.estado = "trepando";
+            _oTrep.beat = 0;
+            _oTrep.ag = null;
+        }
+        _oTrep.tx = oEsq.x;
+        _oTrep.ty = oEsq.y + s_oGame.altoTrepador() * 0.86;
+
+        if (!_oTrepador.visible) {
+            _oTrepador.visible = true;
+            _oTrep.x = _oTrep.tx;
+            _oTrep.y = _oTrep.ty;
+            _oTrep.vx = 0;
+            _oTrep.vy = 0;
+        } else if (bPerfecto) {
+            // en un perfecto se impulsa: sube de un tiron
+            _oTrep.vy -= (_oTrepDef ? _oTrepDef.impulso : 3.2);
+        }
+        _oTrep.activo = true;
+
+        _oContainerStack.addChild(_oTrepador);
+        if (_oContainerStack.numChildren >= 3) {
+            _oContainerStack.setChildIndex(_oTrepador, _oContainerStack.numChildren - 2);
+        }
+    };
+
+    // Fisica, cuadro a cuadro: resorte hacia el agarre, gravedad y roce.
+    // Por eso trepa por la pared en vez de aparecer arriba de un salto.
+    // Alto real del personaje en pantalla, contando su escala y el alejamiento
+    // de la camara. Con esto lo colgamos de la pared a la altura justa.
+    this.altoTrepador = function() {
+        var oDef = _oTrepDef || PERSONAJES.muneco;
+        var fZoom = _oContainerStack.scaleX || 1;
+        return (oDef.alto || 46) * oDef.escala * Math.min(1 / fZoom, 1.55);
+    };
+
+
+    // Helicoptero de rescate: aparece arriba cuando el personaje se queda
+    // muy abajo despues de un resbalon, y lo suelta sobre la plataforma.
+    function crearHelicoptero() {
+        var c = new createjs.Container();
+        var g = new createjs.Shape();
+        var q = g.graphics;
+        q.beginFill("#E8A33D").drawRect(-56, -5, 34, 6);              // cola
+        q.beginFill("#C9842A").drawRect(-60, -17, 6, 16);             // aleta
+        q.beginFill("#2F3E52").drawRoundRect(-28, -13, 56, 26, 11);   // cuerpo
+        q.beginFill("#E8A33D").drawRoundRect(-26, -4, 40, 8, 4);      // franja
+        q.beginFill("#8FDCF2").drawCircle(17, -2, 9);                 // cabina
+        q.beginFill("#2F3E52").drawRect(-3, -21, 6, 9);               // mastil
+        q.setStrokeStyle(3).beginStroke("#1C2735").moveTo(-22, 16).lineTo(20, 16);
+        q.setStrokeStyle(3).beginStroke("#1C2735").moveTo(-14, 13).lineTo(-14, 16);
+        q.setStrokeStyle(3).beginStroke("#1C2735").moveTo(12, 13).lineTo(12, 16);
+        c.addChild(g);
+        var r = new createjs.Shape();
+        r.graphics.beginFill("#1C2735").drawRoundRect(-46, -2, 92, 4, 2);
+        r.y = -21;
+        c.addChild(r);
+        var rc = new createjs.Shape();
+        rc.graphics.beginFill("#1C2735").drawRoundRect(-1.5, -11, 3, 22, 1.5);
+        rc.x = -58; rc.y = -9;
+        c.addChild(rc);
+        c.__rotor = r;
+        c.__cola = rc;
+        c.__giro = 0;
+        return c;
+    }
+
+    // Rescate: el helicoptero entra POR FUERA de la torre, baja al personaje
+    // colgado de una cuerda, y cuando llega a la altura de la plataforma se
+    // balancea hasta engancharse en ella.
+    function moverRescate(b) {
+        if (!_oHeli) {
+            _oHeli = crearHelicoptero();
+            _oContainerStack.addChild(_oHeli);
+            _oHeli.x = _oTrep.tx + 520;
+            _oHeli.y = _oTrep.ty - 250;
+        }
+        if (!_oCuerda) {
+            _oCuerda = new createjs.Shape();
+            _oContainerStack.addChild(_oCuerda);
+        }
+        _oHeli.visible = true;
+        _oHeli.__giro += 0.85;
+        _oHeli.__rotor.scaleX = Math.cos(_oHeli.__giro);
+        _oHeli.__cola.scaleY = Math.cos(_oHeli.__giro * 1.7);
+        var fZ = _oContainerStack.scaleX || 1;
+        var fEscH = Math.min(1 / fZ, 1.55);
+        _oHeli.scaleX = _oHeli.scaleY = fEscH;
+
+        // se queda en el aire, fuera del edificio
+        var fFueraX = _oTrep.tx + 150 * fEscH;
+        var fAltoH = _oTrep.ty - 185 * fEscH;
+        var fBrazo = b.torso + b.brazo1 + b.brazo2;
+
+        if (_oTrep.faseR === 0) {                       // entra volando
+            _oHeli.x += (fFueraX - _oHeli.x) * 0.05;
+            _oHeli.y += (fAltoH - _oHeli.y) * 0.05;
+            _oHeli.rotation = (fFueraX - _oHeli.x) * 0.03;
+            _oTrepador.visible = false;
+            _oCuerda.graphics.clear();
+            if (Math.abs(_oHeli.x - fFueraX) < 8) {
+                _oTrep.faseR = 1; _oTrep.rt = 0; _oHeli.rotation = 0;
+            }
+            return;
+        }
+
+        _oHeli.y += Math.sin(_oTrep.rt * 0.1) * 0.3;    // el helicoptero flota
+        _oTrep.rt++;
+
+        if (_oTrep.faseR === 1) {                       // se descuelga
+            _oTrepador.visible = true;
+            _oTrep.x = _oHeli.x;
+            _oTrep.y = _oHeli.y + 30 * fEscH;
+            _oTrep.vx = 0; _oTrep.vy = 0;
+            _oTrep.faseR = 2;
+        }
+
+        if (_oTrep.faseR === 2) {                       // baja por la cuerda
+            _oTrep.y += 3.4;
+            _oTrep.x += (_oHeli.x - _oTrep.x) * 0.2;
+            if (_oTrep.y >= _oTrep.ty - 2) {
+                _oTrep.y = _oTrep.ty;
+                _oTrep.faseR = 3;
+            }
+        } else if (_oTrep.faseR === 3) {                // se balancea a la plataforma
+            _oTrep.x += (_oTrep.tx - _oTrep.x) * 0.075;
+            _oTrep.y += (_oTrep.ty - _oTrep.y) * 0.15;
+            if (Math.abs(_oTrep.tx - _oTrep.x) < 7) {   // enganchado
+                _oTrep.x = _oTrep.tx;
+                _oTrep.y = _oTrep.ty;
+                _oTrep.vx = 0; _oTrep.vy = 0;
+                _oTrep.estado = "trepando";
+                _oTrep.ag = null;
+                _oTrep.ini = null;
+                _oTrep.recuperando = false;
+                _oTrep.cayendo = false;
+                _oTrep.faseR = 4;
+                _oCuerda.graphics.clear();
+                if (_oAccesorio) { _oAccesorio.visible = true; }
+                return;
+            }
+        }
+
+        // colgado: los brazos arriba agarrando la cuerda, las piernas sueltas
+        _oTrepador.x = _oTrep.x;
+        _oTrepador.y = _oTrep.y;
+        _oTrepador.rotation = 0;
+        var fBal = Math.sin(_oTrep.rt * 0.16) * 2.2;
+        posarEscalador(_oRefEsc, { x: fBal * 0.5, y: 0 }, {
+            manoI: { x: -3, y: -fBrazo + 2 },
+            manoD: { x:  3, y: -fBrazo + 2 },
+            pieI:  { x: -b.cadera - 3 + fBal, y: b.pierna1 + b.pierna2 - 2 },
+            pieD:  { x:  b.cadera + 2 + fBal, y: b.pierna1 + b.pierna2 - 6 }
+        }, fBal * 0.1);
+
+        // la cuerda, del helicoptero a sus manos
+        var g = _oCuerda.graphics;
+        g.clear();
+        g.setStrokeStyle(2.2 * fEscH).beginStroke("#6B5B4A");
+        g.moveTo(_oHeli.x, _oHeli.y + 14 * fEscH);
+        g.lineTo(_oTrepador.x, _oTrepador.y - (fBrazo + 2) * (_oTrepador.scaleY || 1));
+    }
+
+    // El helicoptero se retira solo, pase lo que pase con el personaje.
+    function alejarHelicoptero() {
+        if (!_oHeli || !_oHeli.visible || _oTrep.faseR < 4) { return; }
+        _oHeli.__giro += 0.85;
+        _oHeli.__rotor.scaleX = Math.cos(_oHeli.__giro);
+        _oHeli.__cola.scaleY = Math.cos(_oHeli.__giro * 1.7);
+        _oHeli.x += 5.2;
+        _oHeli.y -= 1.3;
+        _oHeli.rotation = -7;
+        if (_oCuerda) { _oCuerda.graphics.clear(); }
+        if (_oHeli.x > _oTrep.tx + 560) {
+            _oHeli.visible = false;
+            _oTrep.faseR = 0;
+            _oHeli.rotation = 0;
+        }
+    }
+
+    this.moverTrepador = function() {
+        if (!_oTrepador || !_oTrep.activo || !_oRefEsc) {
+            return;
+        }
+        var oDef = _oTrepDef || PERSONAJES.muneco;
+        var b = _oRefEsc.b;
+        alejarHelicoptero();
+        if (_oTrep.estado === "rescate") {
+            moverRescate(b);
+            return;
+        }
+        var oAcc = getAccesorioDef();
+
+        /* ---------- ESPERANDO ABAJO, DE PIE ---------- */
+        if (_oTrep.estado === "esperando") {
+            _oTrep.respira += 0.045;
+            var fResp = Math.sin(_oTrep.respira) * 1.3;
+            var oAgQ = {
+                manoI: { x: -b.hombro - 5, y: fResp + b.torso * 0.02 },
+                manoD: { x:  b.hombro - 2, y: fResp - b.torso * 0.72 },
+                pieI:  { x: -b.cadera - 4, y: b.pierna1 + b.pierna2 - 3 },
+                pieD:  { x:  b.cadera + 4, y: b.pierna1 + b.pierna2 - 3 }
+            };
+            posarEscalador(_oRefEsc, { x: 0, y: fResp }, oAgQ, 0.15);
+            // que no se lo tape la torre mientras espera
+            if (_oContainerStack.getChildIndex(_oTrepador) !== _oContainerStack.numChildren - 1) {
+                _oContainerStack.addChild(_oTrepador);
+            }
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation = 0;
+            var fZoomQ = _oContainerStack.scaleX || 1;
+            _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoomQ, 1.55);
+            if (_oAccesorio) {
+                _oAccesorio.x = oAgQ.manoD.x;
+                _oAccesorio.y = oAgQ.manoD.y;
+                _oAccesorio.rotation = -12;
+            }
+            s_oGame.moverHumo(oAcc, oAgQ.manoD);
+            return;
+        }
+
+        /* ---------- CAYENDO ---------- */
+        if (_oTrep.cayendo) {
+            _oTrep.vy += 0.95;
+            _oTrep.vx *= 0.96;
+            _oTrep.x += _oTrep.vx;
+            _oTrep.y += _oTrep.vy;
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation += (24 - _oTrepador.rotation) * 0.12;
+            var oAgC = {
+                manoI: { x: -b.hombro - 10, y: -b.torso * 0.9 },
+                manoD: { x:  b.hombro + 10, y: -b.torso * 0.9 },
+                pieI:  { x: -b.cadera - 12, y: b.pierna1 + b.pierna2 - 10 },
+                pieD:  { x:  b.cadera + 12, y: b.pierna1 + b.pierna2 - 10 }
+            };
+            posarEscalador(_oRefEsc, { x: 0, y: 0 }, oAgC, 0);
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            if (_oTrep.y >= _oTrep.agarreY) {
+                _oTrep.cayendo = false;
+                _oTrep.y = _oTrep.agarreY;
+                _oTrep.vy = 0;
+                _oTrepador.rotation = 0;
+                var oPt = _oContainerStack.localToGlobal(_oTrep.x, _oTrep.y);
+                if (oPt.y > CANVAS_HEIGHT - 40) {
+                    // se salio de la pantalla: no hay trepada que valga, viene el helicoptero
+                    _oTrep.estado = "rescate";
+                    _oTrep.faseR = 0;
+                    _oTrep.rt = 0;
+                    _oTrep.recuperando = false;
+                } else {
+                    _oTrep.recuperando = true;
+                    _oTrep.tyActual = _oTrep.y;
+                }
+            }
+            return;
+        }
+
+        /* ---------- TREPANDO ----------
+           Tres puntos de apoyo: los agarres se quedan donde estan y solo
+           el miembro del tiempo actual se suelta y busca uno mas arriba.
+           El cuerpo sube y los agarres van quedando atras.              */
+        var fAlcanceMano = b.torso + b.brazo1 + b.brazo2 - 9;
+        var fAlcancePie = b.pierna1 + b.pierna2 - 5;
+        var fAnchoMano = b.hombro + 4;
+        var fAnchoPie = b.cadera + 5;
+
+        if (!_oTrep.ag) {
+            _oTrep.ag = {
+                manoI: { x: -fAnchoMano, y: -fAlcanceMano },
+                manoD: { x:  fAnchoMano, y: -fAlcanceMano },
+                pieI:  { x: -fAnchoPie,  y:  fAlcancePie },
+                pieD:  { x:  fAnchoPie,  y:  fAlcancePie }
+            };
+        }
+
+        var fDist = Math.sqrt((_oTrep.tx - _oTrep.x) * (_oTrep.tx - _oTrep.x) +
+                              ((_oTrep.recuperando ? _oTrep.tyActual : _oTrep.ty) - _oTrep.y) *
+                              ((_oTrep.recuperando ? _oTrep.tyActual : _oTrep.ty) - _oTrep.y));
+        var fActivo = _oTrep.recuperando ? 1 : Math.min(1, fDist / 14);
+        var fRitmo = _oTrep.recuperando ? 0.17 : Math.min(0.30, 0.03 + fDist * 0.011);
+        _oTrep.fase += fRitmo;
+
+        var fCiclo = (_oTrep.fase / (Math.PI * 2)) % 1;
+        if (fCiclo < 0) { fCiclo += 1; }
+        var iTiempo = Math.floor(fCiclo * 4) % 4;
+        if (_oTrep.ultTiempo !== iTiempo || !_oTrep.ini) {
+            _oTrep.ultTiempo = iTiempo;
+            var oSuelta = _oTrep.ag[["manoD", "pieI", "manoI", "pieD"][iTiempo]];
+            _oTrep.ini = { x: oSuelta.x, y: oSuelta.y };
+        }
+        var fPaso = (fCiclo * 4) % 1;
+        var fArco = Math.sin(fPaso * Math.PI) * fActivo;
+        var bPie = (iTiempo === 1 || iTiempo === 3);
+
+        // avance: lo empujan las piernas
+        var fMetaY = _oTrep.ty;
+        if (_oTrep.recuperando) {
+            var fTrepa = oDef.trepa * (oAcc.trepaDoble ? 2 : 1);
+            _oTrep.tyActual -= fTrepa * (bPie ? (0.5 + fArco * 1.6) : 0.25);
+            if (_oTrep.tyActual <= _oTrep.ty) {
+                _oTrep.tyActual = _oTrep.ty;
+                _oTrep.recuperando = false;
+            }
+            fMetaY = _oTrep.tyActual;
+        }
+
+        var dx = _oTrep.tx - _oTrep.x;
+        var dy = fMetaY - _oTrep.y;
+        _oTrep.vx += dx * oDef.fuerza;
+        _oTrep.vy += dy * oDef.fuerza + oDef.gravedad;
+        _oTrep.vx *= oDef.roce;
+        _oTrep.vy *= oDef.roce;
+        _oTrep.x += _oTrep.vx;
+        _oTrep.y += _oTrep.vy;
+
+        // los tres apoyos se quedan quietos: al subir el cuerpo, bajan solos
+        var fSubida = -_oTrep.vy;
+        var aNom = ["manoD", "pieI", "manoI", "pieD"];
+        for (var k = 0; k < 4; k++) {
+            var oA = _oTrep.ag[aNom[k]];
+            oA.y += fSubida;
+            if (k === iTiempo && _oTrep.ini) { _oTrep.ini.y += fSubida; }
+            var bEsManoK = (k === 0 || k === 2);
+            var fTope = bEsManoK ? -fAlcanceMano : fAlcancePie;
+            if (k === iTiempo) {
+                // este se solto: va buscando su agarre nuevo, mas arriba.
+                // Arranca despacio, acelera y frena al llegar (como una persona),
+                // y de paso despega de la pared y vuelve, en arco.
+                var fDestX = (aNom[k] === "manoI" ? -fAnchoMano : (aNom[k] === "manoD" ? fAnchoMano :
+                              (aNom[k] === "pieI" ? -fAnchoPie : fAnchoPie)));
+                var fS = fPaso * fPaso * (3 - 2 * fPaso);
+                var fVuelo = Math.sin(fPaso * Math.PI) * fActivo;
+                oA.x = _oTrep.ini.x + (fDestX - _oTrep.ini.x) * fS
+                       + (fDestX < 0 ? -1 : 1) * (bEsManoK ? 5.5 : 4.5) * fVuelo;
+                oA.y = _oTrep.ini.y + (fTope - _oTrep.ini.y) * fS
+                       - (bEsManoK ? 4 : 6.5) * fVuelo;
+            } else {
+                // los que aguantan no se despegan, pero no se quedan atras del todo
+                if (bEsManoK && oA.y > fTope + 26) { oA.y = fTope + 26; }
+                if (!bEsManoK && oA.y > fTope + 20) { oA.y = fTope + 20; }
+                if (!bEsManoK && oA.y < fTope - 22) { oA.y = fTope - 22; }
+            }
+        }
+
+        // el peso se va al lado contrario del miembro que esta suelto
+        var szLibre = aNom[iTiempo];
+        var iLadoLibre = (szLibre === "manoI" || szLibre === "pieI") ? 1 : -1;
+        var fCadera = iLadoLibre * 3.4 * fArco + Math.sin(_oTrep.fase * 0.5) * 1.0 * fActivo;
+        posarEscalador(_oRefEsc, { x: fCadera, y: 0 }, _oTrep.ag,
+                       (iTiempo === 0 ? 1.0 : (iTiempo === 2 ? -1.0 : 0)) * fArco);
+
+        _oTrepador.x = _oTrep.x;
+        _oTrepador.y = _oTrep.y;
+        var fZoom = _oContainerStack.scaleX || 1;
+        _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoom, 1.55);
+        _oTrepador.rotation += (0 - _oTrepador.rotation) * 0.2;
+
+        if (_oAccesorio) { _oAccesorio.visible = false; }
+        s_oGame.moverHumo(oAcc, null);
+    };
+
+    // Humo del tabaco o del vape mientras espera abajo
+    this.moverHumo = function(oAcc, oBoca) {
+        if (!_oHumo) {
+            return;
+        }
+        if (oBoca && oAcc && oAcc.humo && _aHumo.length < 14 && Math.random() < 0.10) {
+            _aHumo.push({ x: oBoca.x + 2, y: oBoca.y - 24, r: oAcc.humoGrande ? 5 : 3, vida: 1,
+                          vx: 0.25 + Math.random() * 0.5, vy: -(0.5 + Math.random() * 0.5) });
+        }
+        var g = _oHumo.graphics;
+        g.clear();
+        for (var i = _aHumo.length - 1; i >= 0; i--) {
+            var h = _aHumo[i];
+            h.x += h.vx; h.y += h.vy; h.r += oAcc && oAcc.humoGrande ? 0.42 : 0.20; h.vida -= 0.012;
+            if (h.vida <= 0) { _aHumo.splice(i, 1); continue; }
+            g.beginFill("rgba(225,228,235," + (h.vida * 0.5).toFixed(3) + ")").drawCircle(h.x, h.y, h.r);
+        }
+    };
+    this.createStartStacks = function() {
+        var aEdge = new Array();
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            aEdge.push(new CEdge(START_EDGES_POSITION[i].startX, START_EDGES_POSITION[i].startY,
+                START_EDGES_POSITION[i].endX, START_EDGES_POSITION[i].endY));
+        }
+
+        _oPrevStack = new CStack({
+            x: CANVAS_WIDTH_HALF,
+            y: CANVAS_HEIGHT_HALF + 150,
+            dir: NO_DIR
+        }, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aEdge, _oContainerStack);
+        _oPrevStack.setID(0);
+        _aStacks.push(_oPrevStack);
+        this.crearTrepador();
+        this.plantarTrepadorAbajo(_oPrevStack);
+        this.nextColorGradient();
+
+        var oInfo = {
+            x: STACKS_START_POSITION[_iStartPos].x,
+            y: STACKS_START_POSITION[_iStartPos].y - STACK_DEPTH_SIZE,
+            dir: STACKS_START_POSITION[_iStartPos].dir
+        };
+
+        _oCurrentStack = new CStack(oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aEdge, _oContainerStack);
+        _oCurrentStack.setID(1);
+
+        var oPos = _oPrevStack.getPos();
+        oPos.y -= STACK_DEPTH_SIZE;
+        _oCurrentStack.setLimitPosition(this.getLimitPos(oPos));
+        _oCurrentStack.setPosition(_oCurrentStack.getLimitPosition(3 - _iStartPos).x, _oCurrentStack.getLimitPosition(3 - _iStartPos).y);
+        this.nextColorGradient();
+
+        _aStacks.push(_oCurrentStack);
+    };
+
+    this.zoomOutContainerStacks = function() {
+        var fZoom = 1 / (_iScore * 0.06);
+        if (fZoom > 1) {
+            fZoom = 1;
+        }
+        var fPosY = _oContainerStack.y + (_aStacks[Math.floor(_aStacks.length - 1)].getPos().y - _aStacks[0].getPos().y);
+
+        createjs.Tween.get(_oContainerStack).to({
+            scaleX: fZoom,
+            scaleY: fZoom,
+            y: fPosY
+        }, MS_TIME_ZOOM_OUT, createjs.Ease.quartOut);
+    };
+
+    this.gameOver = function() {
+        _iGameState = STATE_FINISH;
+        _oCurrentStack.fallEffect();
+        this.zoomOutContainerStacks();
+        this.visibleAllStacks();
+
+        if (_iScore > s_iBestScore) {
+            s_iBestScore = _iScore;
+            saveItem("box_best_score", _iScore);
+        }
+
+        // V3: cada punto de la partida se convierte en monedas
+        var iEarn = _iScore - _iCoinsBanked;
+        if (iEarn > 0) {
+            addCoins(iEarn);
+            _iCoinsBanked = _iScore;
+        }
+        var aObjDone = getObjDone();
+        var iObjBonus = 0;
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            if (aObjDone.indexOf(OBJECTIVES[oi].id) === -1 && OBJECTIVES[oi].test(_iScore, _iLevel)) {
+                aObjDone.push(OBJECTIVES[oi].id);
+                iObjBonus += OBJECTIVES[oi].reward;
+            }
+        }
+        if (iObjBonus > 0) {
+            saveItem("box_obj_done", JSON.stringify(aObjDone));
+            addCoins(iObjBonus);
+        }
+        _oInterface.refreshCoinsHud(getCoins());
+        if (_oDroneFx) {
+            _oDroneFx.visible = false;
+        }
+
+        playSound("game_over", 1, false);
+        _oInterface.createWinPanel(_iScore);
+		gradle.event('game_over');
+    };
+
+    this.onMouseDown = function() {
+        if (_iGameState !== STATE_PLAY || Date.now() < _iReanudarEn) {
+            return;
+        }
+        var oPlacedStack = _oCurrentStack;
+        _oCurrentStack.updateEdgesPosition();
+        var oResult = s_oGame.intersectionPointsStacks(_oPrevStack, _oCurrentStack);
+        if (oResult.result === false) {
+            s_oGame.gameOver();
+            return;
+        }
+
+        s_oGame.nextColorGradient();
+        s_oGame.moveContainerStack();
+        _oCurrentStack.updateSize();
+        _oCurrentStack.cacheStack();
+        s_oGame.changeDirStack();
+        s_oGame.createNewStack(_oCurrentStack.getEdges(), oResult.point, oResult.cut);
+        s_oGame.addScore(1);
+        _iStacksPlaced++;
+
+        if (!oResult.cut) {
+            _iPerfectCombo++;
+            if (_iPerfectCombo >= 2) {
+                s_oGame.addScore(_iPerfectCombo - 1);
+            }
+            if (oPlacedStack && oPlacedStack.setPerfectFloor) {
+                oPlacedStack.setPerfectFloor();
+                if (oPlacedStack.celebrarPerfecto) {
+                    try { oPlacedStack.celebrarPerfecto(); } catch (e) {}
+                }
+                if (window.onPerfectWindowCelebration) {
+                    try { window.onPerfectWindowCelebration(oPlacedStack); } catch (e) {}
+                }
+            }
+            var oAccP = getAccesorioDef();
+            if (oAccP.monedasPerfecto) {
+                setCoins(getCoins() + oAccP.monedasPerfecto);
+            }
+            if (oAccP.comboDoble) {
+                _iPerfectCombo++;
+            }
+            _bLentoNivel = false;
+        } else {
+            _iPerfectCombo = 0;
+            // cortaste feo: hay chance de que se le resbale y caiga unos pisos
+            if (_iStacksPlaced > 3 && Math.random() < 0.5) {
+                s_oGame.resbalarTrepador();
+            }
+        }
+        s_oGame.subirTrepador(oPlacedStack, !oResult.cut);
+        s_oGame.animPerfectText(oResult.cut);
+
+        if (_iStacksPlaced % STACKS_PER_LEVEL === 0) {
+            if (getAccesorioDef().lentoNivel) { _bLentoNivel = true; }
+            _iLevel++;
+            var iBonus = _iLevel * LEVEL_BONUS_PER_LEVEL;
+            addCoins(iBonus);
+        }
+        _oInterface.refreshLevelHud(_iLevel, _iStacksPlaced % STACKS_PER_LEVEL);
+        _oInterface.refreshCoinsHud(getCoins() + (_iScore - _iCoinsBanked));
+        s_oGame.checkVisibleStack();
+    };
+
+    this.animPerfectText = function(bVal) {
+        if (!bVal) {
+            if (_iPerfectCombo >= 2) {
+                _oInterface.animPerfectText(TEXT_COMBO + _iPerfectCombo);
+            } else {
+                _oInterface.animPerfectText();
+            }
+        }
+    };
+
+    this.getContinuesLeft = function() {
+        return MAX_CONTINUES_PER_GAME + getExtraContinues() - _iContinuesUsed;
+    };
+
+    this.onContinue = function() {
+        if (_iGameState !== STATE_FINISH || this.getContinuesLeft() <= 0) {
+            return;
+        }
+        _iContinuesUsed++;
+
+        if (_aStacks.length > 0 && _aStacks[_aStacks.length - 1] === _oCurrentStack) {
+            _aStacks.pop();
+        }
+
+        // El bloque de reemplazo nace por EXACTAMENTE el mismo camino que usa
+        // una jugada normal, con corte cero. Antes se armaba aqui a mano, con
+        // otra convencion de bordes, y el sitio donde encajaba de verdad no
+        // coincidia con donde se veia: parecia encima y perdias igual.
+        _oCurrentStack = _oPrevStack;
+        _oOffset.x = 0;
+        _oOffset.y = 0;
+        this.nextColorGradient();
+        this.createNewStack(_oPrevStack.getEdges(), { x: 0, y: 0 }, true, true);
+
+        createjs.Tween.get(_oContainerStack, {
+            override: true
+        }).to({
+            scaleX: 1,
+            scaleY: 1,
+            y: _iContainerY
+        }, MS_TIME_ZOOM_OUT, createjs.Ease.quartOut);
+
+        _iPerfectCombo = 0;
+        _iGameState = STATE_PLAY;
+        _iReanudarEn = Date.now() + MS_PAUSA_TRAS_SEGUIR;
+    };
+
+    this.nextColorGradient = function() {
+        _iColorPos++;
+        _iBgColorPos++;
+        if (_iColorPos === COLOR_GRADIENTS_STACKS.length) {
+            _iColorPos = 0;
+        }
+        if (_iBgColorPos === COLOR_GRADIENTS_STACKS.length) {
+            _iBgColorPos = 0;
+        }
+        _oBg.graphics.clear();
+        _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[_iBgColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).endFill();
+        _oBg.updateCache();
+    };
+
+    this.checkVisibleStack = function() {
+        for (var i = _iStartCheckStack; i < _aStacks.length; i++) {
+            if (_aStacks[i].isVisible()) {
+                var oPosLocal = _aStacks[i].getPosLocal();
+                if (oPosLocal.y > CANVAS_HEIGHT) {
+                    _aStacks[i].setVisible(false);
+                    _iStartCheckStack = i;
+                    break;
+                }
+            }
+        }
+    };
+
+    this.visibleAllStacks = function() {
+        for (var i = 0; i < _aStacks.length; i++) {
+            _aStacks[i].setVisible(true);
+        }
+    };
+
+    this.addScore = function(iVal) {
+        _iScore += iVal;
+        _oInterface.refreshScoreText(_iScore);
+        _oInterface.refreshCoinsHud(getCoins() + (_iScore - _iCoinsBanked));
+        if (_iScore > s_iBestScore) {
+            _oInterface.refreshBestScore(_iScore, true);
+        }
+    };
+
+    this.intersectionPointsStacks = function(oPrevStack, oCurrentStack) {
+        var iSidesEdges = 1;
+        if (oCurrentStack.getDirID() === LEFT_UP || oCurrentStack.getDirID() === RIGHT_DOWN) {
+            iSidesEdges = 0;
+        }
+        var aPrevStackEdges;
+        var aCurrentStackEdges;
+        var aCurrentStackSpecularEdges;
+        var oResultRight;
+        var oResultLeft;
+
+        if (iSidesEdges === 0) {
+            aPrevStackEdges = oPrevStack.getLeftDownAndRightUpEdges();
+            aCurrentStackEdges = oCurrentStack.getLeftDownAndRightUpEdges();
+            aCurrentStackSpecularEdges = oCurrentStack.getLeftUpAndRightDownEdges();
+            oResultRight = this.checkIntersectionPoint(aPrevStackEdges[0], aCurrentStackEdges[0]);
+            oResultLeft = this.checkIntersectionPoint(aPrevStackEdges[1], aCurrentStackEdges[1]);
+        } else {
+            aPrevStackEdges = oPrevStack.getLeftUpAndRightDownEdges();
+            aCurrentStackEdges = oCurrentStack.getLeftUpAndRightDownEdges();
+            aCurrentStackSpecularEdges = oCurrentStack.getLeftDownAndRightUpEdges();
+            oResultRight = this.checkIntersectionPoint(aPrevStackEdges[0], aCurrentStackEdges[0]);
+            oResultLeft = this.checkIntersectionPoint(aPrevStackEdges[1], aCurrentStackEdges[1]);
+        }
+
+        if (oResultLeft.result === 0 || oResultLeft.result === 1 || oResultRight.result === 0 || oResultRight.result === 1) {
+            return {
+                result: false
+            };
+        }
+
+        var iCutDimRightPointAX = aCurrentStackEdges[0].getPointA().getX() - oResultRight.vec1.getX();
+        var iCutDimLeftPointAX = aCurrentStackEdges[1].getPointA().getX() - oResultLeft.vec1.getX();
+        var iCutDimRightPointAY = aCurrentStackEdges[0].getPointA().getY() - oResultRight.vec1.getY();
+        var iCutDimLeftPointAY = aCurrentStackEdges[1].getPointA().getY() - oResultLeft.vec1.getY();
+
+        var iCutDimRightPointBX = aCurrentStackEdges[0].getPointB().getX() - oResultRight.vec2.getX();
+        var iCutDimLeftPointBX = aCurrentStackEdges[1].getPointB().getX() - oResultLeft.vec2.getX();
+        var iCutDimRightPointBY = aCurrentStackEdges[0].getPointB().getY() - oResultRight.vec2.getY();
+        var iCutDimLeftPointBY = aCurrentStackEdges[1].getPointB().getY() - oResultLeft.vec2.getY();
+
+        var oPointOffset = {
+            x: 0,
+            y: 0
+        };
+        var bCut = false;
+        var oStartCut;
+        var oPointCut;
+        var bRightEdgeCollision = false;
+
+        if (iSidesEdges === 0) {
+            if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) { //RIGHT
+                oPointOffset = {
+                    x: iCutDimRightPointAX,
+                    y: iCutDimRightPointAY
+                };
+                if (Math.abs(iCutDimRightPointAX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointBX) > PERFECT_RANGE) { //RIGHT
+                    bRightEdgeCollision = true;
+
+                    oStartCut = aCurrentStackSpecularEdges[1];
+
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[1].getPointB().getX(), aCurrentStackSpecularEdges[1].getPointB().getY(),
+                        aCurrentStackSpecularEdges[1].getPointA().getX(), aCurrentStackSpecularEdges[1].getPointA().getY(), aCurrentStackSpecularEdges[1].getInfo());
+
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[0],
+                        left: aCurrentStackEdges[1],
+                        distance: aCurrentStackSpecularEdges[1],
+                        point1: {
+                            x: iCutDimRightPointAX,
+                            y: iCutDimRightPointAY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointBX,
+                            y: iCutDimLeftPointBY
+                        }
+                    });
+                    bCut = true;
+                }
+
+            } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+
+                oPointOffset = {
+                    x: iCutDimLeftPointAX,
+                    y: iCutDimLeftPointAY
+                };
+                if (Math.abs(iCutDimRightPointBX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointAX) > PERFECT_RANGE) {
+                    oStartCut = aCurrentStackSpecularEdges[0];
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[0].getPointB().getX(), aCurrentStackSpecularEdges[0].getPointB().getY(),
+                        aCurrentStackSpecularEdges[0].getPointA().getX(), aCurrentStackSpecularEdges[0].getPointA().getY(), aCurrentStackSpecularEdges[0].getInfo());
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[1],
+                        left: aCurrentStackEdges[0],
+                        distance: aCurrentStackSpecularEdges[0],
+                        point1: {
+                            x: iCutDimRightPointBX,
+                            y: iCutDimRightPointBY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointAX,
+                            y: iCutDimLeftPointAY
+                        }
+                    });
+                    bCut = true;
+                }
+            }
+        } else {
+            if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) { //LEFT
+                oPointOffset = {
+                    x: iCutDimLeftPointBX,
+                    y: iCutDimLeftPointBY
+                };
+                if (Math.abs(iCutDimRightPointAX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointBX) > PERFECT_RANGE) {
+                    oStartCut = aCurrentStackSpecularEdges[0];
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[0].getPointB().getX(), aCurrentStackSpecularEdges[0].getPointB().getY(),
+                        aCurrentStackSpecularEdges[0].getPointA().getX(), aCurrentStackSpecularEdges[0].getPointA().getY(), aCurrentStackSpecularEdges[0].getInfo());
+
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[0],
+                        left: aCurrentStackEdges[1],
+                        distance: aCurrentStackSpecularEdges[0],
+                        point1: {
+                            x: iCutDimRightPointAX,
+                            y: iCutDimRightPointAY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointBX,
+                            y: iCutDimLeftPointBY
+                        }
+                    });
+
+                    bCut = true;
+                }
+            } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+                bRightEdgeCollision = true;
+                oPointOffset = {
+                    x: iCutDimRightPointBX,
+                    y: iCutDimRightPointBY
+                };
+                if (Math.abs(iCutDimRightPointBX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointAX) > PERFECT_RANGE) {
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[1].getPointB().getX(), aCurrentStackSpecularEdges[1].getPointB().getY(),
+                        aCurrentStackSpecularEdges[1].getPointA().getX(), aCurrentStackSpecularEdges[1].getPointA().getY(), aCurrentStackSpecularEdges[1].getInfo());
+
+                    oStartCut = aCurrentStackSpecularEdges[1];
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[1],
+                        left: aCurrentStackEdges[0],
+                        distance: aCurrentStackSpecularEdges[1],
+                        point1: {
+                            x: iCutDimRightPointBX,
+                            y: iCutDimRightPointBY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointAX,
+                            y: iCutDimLeftPointAY
+                        }
+                    });
+
+                    bCut = true;
+                }
+            }
+        }
+
+        if (bCut) {
+            this.cutStack(oStartCut, oPointCut, oPointOffset, bRightEdgeCollision);
+        }
+
+
+        return {
+            result: true,
+            point: oPointOffset,
+            cut: bCut
+        };
+    };
+
+    this.cutStack = function(oStartEdge, oPointsCut, oPointOffset, bRightCol) {
+        var aEdges = new Array();
+
+        switch (_oCurrentStack.getDirID()) {
+            case 0:
+            case 3:
+                if (bRightCol) {
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                } else {
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                }
+                break;
+            case 1:
+            case 2:
+                if (bRightCol) {
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                } else {
+
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                }
+                break;
+        }
+
+        var oInfo = {
+            x: _oCurrentStack.getPos().x,
+            y: _oCurrentStack.getPos().y,
+            dir: NO_DIR
+        };
+        if (SHOW_CUT_EDGES) {
+            for (var i = 0; i < aEdges.length; i++) {
+                var oLineDraw = new createjs.Shape();
+                oLineDraw.graphics.beginStroke(DEFAULT_COLOR[i]);
+                oLineDraw.graphics.setStrokeStyle(LINES_WIDTH);
+                oLineDraw.graphics.moveTo(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY());
+                oLineDraw.graphics.lineTo(aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY());
+
+                var oCircle1 = new createjs.Shape();
+                oCircle1.graphics.beginFill("#fff").drawCircle(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), 10);
+
+                var oCircle2 = new createjs.Shape();
+                oCircle2.graphics.beginFill("#000").drawCircle(aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(), 10);
+
+                _oContainerStack.addChild(oLineDraw, oCircle2, oCircle1);
+
+            }
+        }
+
+        var oCutStack = this.createStack(aEdges, {
+            x: 0,
+            y: 0
+        }, oInfo, _oCurrentStack.getColor());
+
+        if (oPointOffset.x < 0 && oPointOffset.y < 0) {
+            oCutStack.setChildIndex(0);
+        } else if (oPointOffset.x > 0 && oPointOffset.y < 0) {
+            oCutStack.setChildIndex(0);
+        }
+        oCutStack.fallEffect();
+    };
+
+    this.newEdgesPosition = function(oEdgesMod) {
+        oEdgesMod.right.set(oEdgesMod.right.getPointA().getX() - oEdgesMod.point1.x,
+            oEdgesMod.right.getPointA().getY() - oEdgesMod.point1.y, oEdgesMod.right.getPointB().getX(),
+            oEdgesMod.right.getPointB().getY());
+
+        oEdgesMod.left.set(oEdgesMod.left.getPointA().getX(), oEdgesMod.left.getPointA().getY(),
+            oEdgesMod.left.getPointB().getX() - oEdgesMod.point2.x, oEdgesMod.left.getPointB().getY() - oEdgesMod.point2.y);
+
+        oEdgesMod.distance.set(oEdgesMod.left.getPointB().getX(), oEdgesMod.left.getPointB().getY(),
+            oEdgesMod.right.getPointA().getX(), oEdgesMod.right.getPointA().getY());
+    };
+
+    this.checkIntersectionPoint = function(oPrevEdge, oCurentEdge) {
+        var iRegOffsetHalf = 0;
+        var oVec1 = new CVector2(0, 0);
+        var oVec2 = new CVector2(0, 0);
+        var oPrevEdgeOffset = new CEdge(oPrevEdge.getPointA().getX() + iRegOffsetHalf, oPrevEdge.getPointA().getY() + iRegOffsetHalf,
+            oPrevEdge.getPointB().getX() + iRegOffsetHalf, oPrevEdge.getPointB().getY() + iRegOffsetHalf);
+
+        var iResult = intersect2D_Segments(oPrevEdgeOffset, oCurentEdge, oVec1, oVec2);
+
+        return {
+            vec1: oVec1,
+            vec2: oVec2,
+            result: iResult
+        };
+    };
+
+    this.createNewStack = function(aEdges, oOffset, bCut, bSilencio) {
+        var oInfo;
+        if (!bCut) {
+            playSound("perfect", 1, false);
+            _oCurrentStack.perfectPosition();
+            _oCurrentStack.setPosition(_oPrevStack.getPos().x - _oOffset.x, (_oPrevStack.getPos().y - _oOffset.y) - STACK_DEPTH_SIZE);
+            _oCurrentStack.updateEdgesPosition();
+            oInfo = {
+                x: _oCurrentStack.getPos().x + _oOffset.x - oOffset.x,
+                y: _oCurrentStack.getPos().y - STACK_DEPTH_SIZE + _oOffset.y - oOffset.y,
+                dir: STACKS_START_POSITION[_iStartPos].dir
+            };
+        } else {
+            if (!bSilencio) { playSound("cut", 1, false); }
+            oInfo = {
+                x: _oCurrentStack.getPos().x - oOffset.x,
+                y: _oCurrentStack.getPos().y - STACK_DEPTH_SIZE - oOffset.y,
+                dir: STACKS_START_POSITION[_iStartPos].dir
+            };
+        }
+        _oOffset.x = oOffset.x;
+        _oOffset.y = oOffset.y;
+
+        var oCurrentStack = this.createStack(aEdges, oOffset, oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        });
+
+        oCurrentStack.setLimitPosition(this.getLimitPos(oInfo));
+
+        oCurrentStack.setPosition(oCurrentStack.getLimitPosition(3 - _iStartPos).x, oCurrentStack.getLimitPosition(3 - _iStartPos).y);
+        _aStacks.push(oCurrentStack);
+
+        _oPrevStack = _oCurrentStack;
+        _oCurrentStack = oCurrentStack;
+    };
+
+    this.createStack = function(aEdges, oOffset, oInfo, oColor) {
+        var oStackPos = _oCurrentStack.getPos();
+        var aLocalEdges = new Array();
+        for (var i = 0; i < aEdges.length; i++) {
+            aLocalEdges[i] = new CEdge(aEdges[i].getPointA().getX() - oStackPos.x + oOffset.x, aEdges[i].getPointA().getY() - oStackPos.y + oOffset.y,
+                aEdges[i].getPointB().getX() - oStackPos.x + oOffset.x, aEdges[i].getPointB().getY() - oStackPos.y + oOffset.y, START_EDGES_POSITION[i].type);
+        }
+
+        var oStack = new CStack(oInfo, oColor, aLocalEdges, _oContainerStack);
+
+        return oStack;
+    };
+
+    this.changeDirStack = function() {
+        if (_iStartPos === 1) {
+            _iStartPos = 0;
+        } else {
+            _iStartPos++;
+        }
+    };
+
+    this.moveContainerStack = function() {
+        _iContainerY += STACK_DEPTH_SIZE;
+        createjs.Tween.get(_oContainerStack, {
+            override: true
+        }).to({
+            y: _iContainerY
+        }, MS_SCROLL_CONTAINER_STACK, createjs.Ease.cubicOut).call(function() {
+
+        }, null, this);
+    };
+
+    this.getLimitPos = function(oPos) {
+        var aLimitPosition = new Array();
+        for (var i = 0; i < STACKS_LIMIT_POSITION.length; i++) {
+            aLimitPosition.push({
+                x: oPos.x + (DIRECTION_STACKS[i].x * STACKS_DISTANCE_OFFSET),
+                y: oPos.y + (DIRECTION_STACKS[i].y * STACKS_DISTANCE_OFFSET)
+            });
+        }
+        return aLimitPosition;
+    };
+
+
+    this.unload = function() {
+        _bStartGame = false;
+
+        _oInterface.unload();
+
+        s_oStage.removeAllChildren();
+
+        createjs.Tween.removeAllTweens();
+    };
+
+    this.onExit = function() {
+        $(s_oMain).trigger("end_session");
+        $(s_oMain).trigger("end_level", 1);
+        var oParent = this;
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            $(s_oMain).trigger("show_interlevel_ad");
+            oParent.unload();
+            setVolume("soundtrack", 1);
+            s_oMain.gotoMenu();
+        });
+    };
+
+    this._onStart = function() {
+        _iGameState = STATE_PLAY;
+        setVolume("soundtrack", 0.3);
+    };
+
+    this.restartGame = function() {
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            ignoreGlobalPause: true,
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            for (var i = 0; i < _aStacks.length; i++) {
+                _aStacks[i].unload();
+            }
+            _aStacks = new Array();
+            s_oGame.resetContainerStacks();
+            _oPrevStack = null;
+            _oOffset = {
+                x: 0,
+                y: 0
+            };
+            _iScore = 0;
+            _iPerfectCombo = 0;
+            _iStacksPlaced = 0;
+            _iContinuesUsed = 0;
+            _iCoinsBanked = 0;
+            _iLevel = 1;
+            _oInterface.refreshScoreText(_iScore);
+            s_oGame.restartColorGrandients();
+            s_oGame.createStartStacks();
+            s_oGame.startFade();
+            _oInterface.refreshBestScore(s_iBestScore, false);
+            _iGameState = STATE_PLAY;
+        });
+    };
+
+    this.unpause = function(bVal) {
+        _bStartGame = bVal;
+        if (bVal === true) {
+
+        } else {
+
+        }
+    };
+
+    this._onEnd = function() {
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unload();
+            $(s_oMain).trigger("end_level", 1);
+            $(s_oMain).trigger("end_session");
+            setVolume("soundtrack", 1);
+            s_oMain.gotoMenu();
+        });
+    };
+
+    this._updatePlay = function() {
+        this.moverTrepador();
+        if (_bStartGame) {
+            if (Date.now() < _iReanudarEn) {
+                this.updateDroneFx();
+                return;
+            }
+            var iSpeedBonus = Math.floor(_iStacksPlaced / SPEED_UP_EVERY_STACKS);
+            if (iSpeedBonus > SPEED_UP_MAX_BONUS) {
+                iSpeedBonus = SPEED_UP_MAX_BONUS;
+            }
+            // el accesorio puede frenar la pieza (tabaco), y el helado la frena
+            // tambien durante el primer bloque de cada nivel
+            var fMod = (getAccesorioDef().velocidad || 1) * (_bLentoNivel ? 0.75 : 1);
+            _oCurrentStack.update((STACK_VELOCITY + iSpeedBonus) * (window.__v6Speed || 1) * fMod);
+            this.updateDroneFx();
+        }
+    };
+
+
+    this.createDroneFx = function() {
+        // ---- Operador con el control remoto (esquina inferior izquierda) ----
+        _oOperator = new createjs.Container();
+        _oOperator.x = 86;
+        _oOperator.y = CANVAS_HEIGHT - 6;
+        var oOp = new createjs.Shape();
+        var g = oOp.graphics;
+        var _bOperArt = false;
+        // El operario es el personaje que el jugador tenga elegido.
+        // Si ese personaje trae pixel art propio, se usa su imagen;
+        // si no, se dibuja el operario de siempre.
+        var oArtOp = (window.OPER_ART || {})[getPersonajeActual()];
+        if (oArtOp) {
+            var imOp = new Image();
+            imOp.src = "data:image/png;base64," + oArtOp.b64;
+            var bmOp = new createjs.Bitmap(imOp);
+            bmOp.regX = oArtOp.w * 0.5;
+            bmOp.regY = oArtOp.h;
+            _oOperator.addChild(bmOp);
+            // ya lleva algo en la mano levantada: no le pintamos otro control
+            _bOperArt = true;
+        } else {
+        g.beginFill("#263238").drawRect(-19, -50, 14, 50).drawRect(5, -50, 14, 50); // piernas
+        g.beginFill("#111111").drawRect(-23, -8, 20, 8).drawRect(3, -8, 20, 8); // zapatos
+        g.beginFill("#00ACC1").drawRoundRect(-23, -106, 46, 58, 9); // camisa
+        g.beginFill("#F2C79B").drawRect(16, -98, 27, 11); // brazo
+        g.beginFill("#263238").drawRoundRect(38, -106, 22, 15, 3); // control remoto
+        g.beginFill("#F2C79B").drawCircle(0, -122, 17); // cabeza
+        g.beginFill("#E53935").drawCircle(0, -128, 17); // gorra
+        g.beginFill("#B71C1C").drawRect(0, -132, 30, 7); // visera
+        g.beginFill("#263238").drawRect(-17, -116, 34, 5); // parte baja de la gorra
+        }
+        _oOperator.addChild(oOp);
+        // las ondas salen de la mano que lleva el mando
+        var fSgX = _bOperArt ? 20 : 66, fSgY = _bOperArt ? -126 : -112;
+        var oSig1 = new createjs.Shape();
+        oSig1.graphics.setStrokeStyle(3).beginStroke("#FFFFFF").arc(fSgX, fSgY, 9, -0.9, 0.9);
+        var oSig2 = new createjs.Shape();
+        oSig2.graphics.setStrokeStyle(3).beginStroke("#FFFFFF").arc(fSgX, fSgY, 17, -0.9, 0.9);
+        oSig2.alpha = 0.5;
+        _oOperator.addChild(oSig1, oSig2);
+        createjs.Tween.get(oSig1, { loop: true }).to({ alpha: 0.15 }, 600).to({ alpha: 1 }, 600);
+        createjs.Tween.get(oSig2, { loop: true }).to({ alpha: 1 }, 600).to({ alpha: 0.15 }, 600);
+        createjs.Tween.get(_oOperator, { loop: true }).to({ y: CANVAS_HEIGHT - 12 }, 1400, createjs.Ease.sineInOut).to({ y: CANVAS_HEIGHT - 6 }, 1400, createjs.Ease.sineInOut);
+        s_oStage.addChild(_oOperator);
+
+        // ---- Gancho con UNA sola cuerda (v10: simple y ligero) ----
+        _oDroneFx = new createjs.Container();
+        _oDroneCables = new createjs.Shape();
+        _oDroneFx.addChild(_oDroneCables);
+        _oDrone = new createjs.Container();
+        _oDrone.x = CANVAS_WIDTH / 2;
+        _oDrone.y = -24;
+        _oDroneFx.addChild(_oDrone);
+        s_oStage.addChild(_oDroneFx);
+    };
+
+    this.updateDroneFx = function() {
+        if (!_oDroneFx || !_oCurrentStack) {
+            return;
+        }
+        _oDroneFx.visible = true;
+        // V9: ataque de invisibilidad del jefe (la capa fija __bossHideUntil)
+        if (window.__bossHideUntil) {
+            try { var bHide9 = Date.now() < window.__bossHideUntil; _oCurrentStack.setVisible(!bHide9); if (!bHide9) window.__bossHideUntil = 0; } catch (eHide9) {}
+        }
+        var oPos = _oCurrentStack.getPosLocal();
+        // Geometria real de la pieza (los cortes la achican y la desplazan)
+        var oBlk = null;
+        try {
+            var aLE = _oCurrentStack.getLocalEdges();
+            var aPts = [];
+            for (var ei = 0; ei < aLE.length; ei++) { aPts.push(aLE[ei].getPointA()); aPts.push(aLE[ei].getPointB()); }
+            var pT = aPts[0], pB = aPts[0], pL = aPts[0], pR = aPts[0];
+            for (var pi = 1; pi < aPts.length; pi++) { var pp = aPts[pi]; if (pp.getY() < pT.getY()) pT = pp; if (pp.getY() > pB.getY()) pB = pp; if (pp.getX() < pL.getX()) pL = pp; if (pp.getX() > pR.getX()) pR = pp; }
+            var cX10 = oPos.x + (pT.getX() + pB.getX()) / 2, cY10 = oPos.y + (pT.getY() + pB.getY()) / 2;
+            var mkP10 = function (lx, ly) { return { x: cX10 + (oPos.x + lx - cX10) * 0.88, y: cY10 + (oPos.y + ly - cY10) * 0.88 }; };
+            oBlk = { cx: cX10, cy: cY10, topX: oPos.x + pT.getX(), topY: oPos.y + pT.getY(), w: Math.abs(pR.getX() - pL.getX()),
+                pts: [ mkP10(pL.getX(), pL.getY()), mkP10((pT.getX() + pL.getX()) / 2, (pT.getY() + pL.getY()) / 2), mkP10((pT.getX() + pR.getX()) / 2, (pT.getY() + pR.getY()) / 2), mkP10(pR.getX(), pR.getY()) ] };
+        } catch (eBlk) { oBlk = null; }
+        window.__v10Geom = oBlk;
+        window.__v9Geom = oBlk;
+        var fTX = oBlk ? oBlk.cx : oPos.x;
+        var fTopY = oBlk ? oBlk.topY : oPos.y;
+        // Balanceo por gravedad: el punto de arriba sigue al bloque con retraso (pendulo)
+        var oSw = window.__v10Sway;
+        if (!oSw) { oSw = window.__v10Sway = { ax: fTX, vx: 0 }; }
+        oSw.vx = (oSw.vx + (fTX - oSw.ax) * 0.012) * 0.90;
+        oSw.ax += oSw.vx;
+        _oDrone.x = oSw.ax;
+        _oDrone.y = -24;
+        // Dibujo: UNA sola cuerda con gancho sobre el centro superior de la pieza
+        var gc = _oDroneCables.graphics;
+        gc.clear();
+        var fHookY = fTopY + 3;
+        gc.setStrokeStyle(4.4).beginStroke("rgba(26,33,40,0.92)");
+        gc.moveTo(oSw.ax, -4).lineTo(fTX, fHookY);
+        gc.setStrokeStyle(1.4).beginStroke("rgba(215,228,238,0.5)");
+        gc.moveTo(oSw.ax - 1, -4).lineTo(fTX - 1, fHookY);
+        gc.beginFill("#37474F").drawRoundRect(oSw.ax - 14, -9, 28, 15, 4);
+        gc.beginFill("#90A4AE").drawCircle(oSw.ax, -2, 3.6);
+        gc.beginFill("#263238").drawRect(fTX - 17, fHookY - 5, 34, 10);
+        gc.setStrokeStyle(4.2).beginStroke("#263238");
+        gc.moveTo(fTX, fHookY + 5).quadraticCurveTo(fTX + 4, fHookY + 21, fTX - 10, fHookY + 18);
+        gc.beginFill("#FFD54F").drawCircle(fTX - 8, fHookY, 3).drawCircle(fTX + 8, fHookY, 3);
+    };
+
+    this.update = function() {
+
+        switch (_iGameState) {
+            case STATE_INIT:
+
+                break;
+            case STATE_PLAY:
+                this._updatePlay();
+                break;
+            case STATE_FINISH:
+
+                break;
+            case STATE_PAUSE:
+
+                break;
+        }
+    };
+
+    s_oGame = this;
+
+    STACK_VELOCITY = oData.stack_velocity;
+    NUM_LEVEL_FOR_ADS = oData.num_levels_for_ads;
+
+
+    this._init();
+}
+
+var s_oGame;
+/* ==== classes/CInterface.js ==== */
+function CInterface(iPlayerTeam, iOpponentTeam) {
+    var _pStartPosAudio;
+    var _pStartPosExit;
+    var _pStartPosRestart;
+    var _pStartPosFullscreen;
+
+    var _oButExit;
+    var _oButRestart;
+    var _oButStart;
+    var _oHitArea;
+    var _oHelpPanel;
+    var _oAudioToggle;
+    var _oLosePanel;
+    var _oWinPanel;
+    var _oScoreBoard;
+    var _oController;
+    var _oPerfectText;
+    var _oPause;
+    var _oLevelBoard;
+    var _oCoinText;
+    var _oCoinTextStroke;
+    var _oLevelText;
+    var _oLevelTextStroke;
+    var _oButFullscreen;
+    var _fRequestFullScreen = null;
+    var _fCancelFullScreen = null;
+
+    this._init = function() {
+
+        var oSprite = s_oSpriteLibrary.getSprite('but_exit');
+        _pStartPosExit = {
+            x: CANVAS_WIDTH - (oSprite.height / 2) - 15,
+            y: (oSprite.height / 2) + 15
+        };
+        _oButExit = new CGfxButton(_pStartPosExit.x, _pStartPosExit.y, oSprite, s_oStage);
+        _oButExit.addEventListener(ON_MOUSE_UP, this._onExit, this);
+
+        var oSprite = s_oSpriteLibrary.getSprite('but_restart_small');
+        _pStartPosRestart = {
+            x: _pStartPosExit.x - oSprite.height - 15,
+            y: _pStartPosExit.y
+        };
+        _oButRestart = new CGfxButton(_pStartPosRestart.x, _pStartPosRestart.y, oSprite, s_oStage);
+        _oButRestart.addEventListener(ON_MOUSE_UP, this._onRestart, this);
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            var oSprite = s_oSpriteLibrary.getSprite('audio_icon');
+            _pStartPosAudio = {
+                x: _pStartPosRestart.x - oSprite.height - 15,
+                y: _pStartPosExit.y
+            };
+            _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
+            _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
+        } else {
+            _pStartPosAudio = _pStartPosRestart;
+        }
+
+        var doc = window.document;
+        var docEl = doc.documentElement;
+        _fRequestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+        _fCancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+        if (ENABLE_FULLSCREEN === false) {
+            _fRequestFullScreen = false;
+        }
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            oSprite = s_oSpriteLibrary.getSprite("but_fullscreen")
+            _pStartPosFullscreen = {
+                x: _pStartPosAudio.x - oSprite.width / 2 - 15,
+                y: _pStartPosExit.y
+            };
+            _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
+            _oButFullscreen.addEventListener(ON_MOUSE_UP, this._onFullscreen, this);
+        }
+
+        _oScoreBoard = new CScoreBoard(s_oStage);
+
+        _oPerfectText = new CTextPerfect(s_oStage);
+
+        // V3: HUD de monedas (arriba a la izquierda, bajo el marcador)
+        var oCoinIcon = new createjs.Shape();
+        oCoinIcon.graphics.beginFill("#FFC93C").drawCircle(0, 0, 16);
+        oCoinIcon.graphics.beginFill("#F5A623").drawCircle(0, 0, 11);
+        oCoinIcon.x = 372;
+        oCoinIcon.y = 92;
+        s_oStage.addChild(oCoinIcon);
+        _oCoinTextStroke = new createjs.Text("0", "30px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oCoinTextStroke.x = 394;
+        _oCoinTextStroke.y = 92;
+        _oCoinTextStroke.textBaseline = "middle";
+        _oCoinTextStroke.outline = 3;
+        s_oStage.addChild(_oCoinTextStroke);
+        _oCoinText = new createjs.Text("0", "30px " + FONT_GAME, "#FFD94A");
+        _oCoinText.x = 394;
+        _oCoinText.y = 92;
+        _oCoinText.textBaseline = "middle";
+        s_oStage.addChild(_oCoinText);
+
+        // V3: HUD de nivel (arriba en el centro)
+        _oLevelTextStroke = new createjs.Text("", "30px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oLevelTextStroke.x = CANVAS_WIDTH / 2;
+        _oLevelTextStroke.y = 42;
+        _oLevelTextStroke.textAlign = "center";
+        _oLevelTextStroke.textBaseline = "middle";
+        _oLevelTextStroke.outline = 3;
+        s_oStage.addChild(_oLevelTextStroke);
+        _oLevelText = new createjs.Text("", "30px " + FONT_GAME, "#FFFFFF");
+        _oLevelText.x = CANVAS_WIDTH / 2;
+        _oLevelText.y = 42;
+        _oLevelText.textAlign = "center";
+        _oLevelText.textBaseline = "middle";
+        s_oStage.addChild(_oLevelText);
+
+        this.createButStart();
+
+        this.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    };
+
+    this.createButStart = function() {
+        _oHitArea = new createjs.Shape();
+        _oHitArea.graphics.beginFill("rgba(0,0,0,0.01)").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oHitArea.on("click", function() {});
+        s_oStage.addChild(_oHitArea);
+        var oSpriteButStart = s_oSpriteLibrary.getSprite("but_start");
+        _oButStart = new CGfxButton(CANVAS_WIDTH_HALF, CANVAS_HEIGHT_HALF, oSpriteButStart, s_oStage);
+        _oButStart.addEventListener(ON_MOUSE_UP, this._onMouseUpStart, this);
+        _oButStart.pulseAnimation();
+    };
+
+    this.refreshButtonPos = function(iNewX, iNewY) {
+        _oButExit.setPosition(_pStartPosExit.x - iNewX, iNewY + _pStartPosExit.y);
+        _oButRestart.setPosition(_pStartPosRestart.x - iNewX, iNewY + _pStartPosRestart.y);
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle.setPosition(_pStartPosAudio.x - iNewX, iNewY + _pStartPosAudio.y);
+        }
+
+        var oPosScore = _oScoreBoard.getStartPosScore();
+        _oScoreBoard.setPosScore(oPosScore.x + iNewX, oPosScore.y + iNewY);
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.setPosition(_pStartPosFullscreen.x - iNewX, _pStartPosFullscreen.y + iNewY);
+        }
+
+        _oPerfectText.updatePoints(iNewX, iNewY);
+    };
+
+    this._onMouseUpStart = function() {
+        _oHitArea.removeAllEventListeners();
+        s_oStage.removeChild(_oHitArea);
+        s_oGame._onStart();
+        _oButStart.unload();
+        _oButStart = null;
+    };
+
+    this.unload = function() {
+        _oButExit.unload();
+        _oButExit = null;
+
+
+        _oButRestart.unload();
+        _oButRestart = null;
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle.unload();
+            _oAudioToggle = null;
+        }
+
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.unload();
+        }
+
+        s_oInterface = null;
+    };
+
+    this.createHelpPanel = function() {
+        _oHelpPanel = new CHelpPanel(0, 0, s_oSpriteLibrary.getSprite('msg_box'));
+    };
+
+    this.createWinPanel = function(iScore) {
+        _oWinPanel = new CWinPanel(s_oSpriteLibrary.getSprite("msg_box"));
+        _oWinPanel.show(iScore);
+    };
+
+    this.unloadHelpPanel = function() {
+        if (_oHelpPanel) {
+            _oHelpPanel.unload();
+            _oHelpPanel = null;
+        }
+    };
+
+    this.createPauseInterface = function() {
+        _oPause = new CPause();
+    };
+
+    this.refreshScoreText = function(iScore) {
+        _oScoreBoard.refreshTextScore(iScore);
+    };
+
+    this.refreshCoinsHud = function(iVal) {
+        if (_oCoinText) {
+            _oCoinText.text = "" + iVal;
+            _oCoinTextStroke.text = "" + iVal;
+        }
+    };
+
+    this.refreshLevelHud = function(iLevel, iProg) {
+        if (_oLevelText) {
+            var sz = "NIVEL " + iLevel + "  \u00B7  " + iProg + "/" + STACKS_PER_LEVEL;
+            _oLevelText.text = sz;
+            _oLevelTextStroke.text = sz;
+        }
+    };
+
+    this.refreshBestScore = function(iScore, bAnim) {
+        _oScoreBoard.refreshTextBestScore(iScore, bAnim);
+    };
+
+    this.animPerfectText = function(szText) {
+        _oPerfectText.animText(szText);
+    };
+
+    this.refreshLevelText = function(iLevel) {
+        _oLevelBoard.refreshTextLevel(iLevel);
+    };
+
+    this.unloadPause = function() {
+        _oPause.unload();
+        _oPause = null;
+    };
+
+    this.subEffect = function(iScore) {
+        _oScoreBoard.effectSubtractScore(iScore);
+    };
+
+    this.resetFullscreenBut = function() {
+        if (_fRequestFullScreen && inIframe() === false) {
+            _oButFullscreen.setActive(s_bFullscreen);
+        }
+    };
+
+    this._onFullscreen = function() {
+        if (s_bFullscreen) {
+            _fCancelFullScreen.call(window.document);
+        } else {
+            _fRequestFullScreen.call(window.document.documentElement);
+        }
+
+        sizeHandler();
+    };
+
+
+    this._onAudioToggle = function() {
+        Howler.mute(s_bAudioActive);
+        s_bAudioActive = !s_bAudioActive;
+    };
+
+    this._onExit = function() {
+        var _oAreYouSure = new CAreYouSurePanel(s_oStage);
+        _oAreYouSure.show();
+    };
+
+    this.blockCommand = function(bVal) {
+        if (s_bMobile)
+            _oController.block(bVal);
+    };
+
+    this._onRestart = function() {
+        s_oGame.restartGame();
+    };
+
+
+    s_oInterface = this;
+
+    this._init(iPlayerTeam, iOpponentTeam);
+
+    return this;
+}
+
+var s_oInterface = null;
+/* ==== classes/CHelpPanel.js ==== */
+function CHelpPanel(iXPos, iYPos, oSprite) {
+    var _oHelpBg;
+    var _oGroup;
+    var _oPage1Container;
+    var _oFade;
+    var _oGroup;
+    var _oButContinue;
+    var _oArrowPower;
+    var _oArrowRotate;
+    var _oPosPower;
+    var _oInputPower;
+    var _oInputRotate;
+    var _bClick = false;
+
+    this._init = function(iXPos, iYPos, oSprite) {
+        _oHelpBg = createBitmap(oSprite);
+        _oHelpBg.x = CANVAS_WIDTH * 0.5;
+        _oHelpBg.y = CANVAS_HEIGHT * 0.5;
+        _oHelpBg.regX = oSprite.width * 0.5;
+        _oHelpBg.regY = oSprite.height * 0.5;
+
+        _oGroup = new createjs.Container();
+        _oGroup.x = iXPos;
+        _oGroup.y = iYPos;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        _oGroup.addChild(_oFade);
+
+        _oGroup.addChild(_oHelpBg);
+
+        s_oStage.addChild(_oGroup);
+
+        _oGroup.on("pressup", function() {
+            s_oHelpPanel._onExitHelp();
+        }, null, true);
+
+        _oPage1Container = new createjs.Container();
+        _oPage1Container.alpha = 0;
+        this.page1(_oPage1Container);
+
+
+        if (!s_bMobile)
+            _oFade.cursor = "pointer";
+    };
+
+    this.page1 = function(oContainer) {
+
+        var oTextMatchStroke;
+        oTextMatchStroke = new createjs.Text(TEXT_CONTROLS, "32px " + FONT_GAME, "#ff6000");
+        oTextMatchStroke.x = CANVAS_WIDTH * 0.5;
+        oTextMatchStroke.y = CANVAS_HEIGHT * 0.5 - 200;
+        oTextMatchStroke.textAlign = "center";
+        oTextMatchStroke.outline = 5;
+        oContainer.addChild(oTextMatchStroke);
+
+        var oTextMatch;
+        oTextMatch = new createjs.Text(TEXT_CONTROLS, "32px " + FONT_GAME, TEXT_COLOR);
+        oTextMatch.x = CANVAS_WIDTH * 0.5;
+        oTextMatch.y = oTextMatchStroke.y;
+        oTextMatch.textAlign = "center";
+        oContainer.addChild(oTextMatch);
+
+        _oPosPower = {
+            x: CANVAS_WIDTH_HALF,
+            y: 340
+        };
+
+        _oArrowPower = new CArrow(_oPosPower.x, _oPosPower.y, oContainer);
+
+        _oArrowPower.animateMask(1000);
+
+        var oSpriteBall = s_oSpriteLibrary.getSprite("ball");
+
+        var oSpriteInput;
+        if (s_bMobile) {
+            oSpriteInput = s_oSpriteLibrary.getSprite("help_touch");
+        } else {
+            oSpriteInput = s_oSpriteLibrary.getSprite("help_mouse");
+        }
+
+        _oInputPower = createBitmap(oSpriteInput);
+
+        _oInputPower.x = _oPosPower.x - 130;
+        _oInputPower.y = _oPosPower.y - 10;
+        _oInputPower.regX = oSpriteInput.width * 0.5;
+        _oInputPower.regY = oSpriteInput.height * 0.5;
+        oContainer.addChild(_oInputPower);
+
+        var oBallPower = new CBall(_oPosPower.x, _oPosPower.y, null, oSpriteBall, oContainer);
+
+        this.animateInputPower(1000);
+
+        _oArrowRotate = new CArrow(_oPosPower.x, _oPosPower.y + 160, oContainer);
+        _oArrowRotate.animateRotation(1000);
+        _oArrowRotate.mask(100);
+
+        _oInputRotate = createBitmap(oSpriteInput);
+        _oInputRotate.x = _oPosPower.x - 150;
+        _oInputRotate.y = _oPosPower.y + 160;
+        _oInputRotate.regX = oSpriteInput.width * 0.5;
+        _oInputRotate.regY = oSpriteInput.height * 0.5;
+        oContainer.addChild(_oInputRotate);
+
+        var oBallRotate = new CBall(_oPosPower.x, _oPosPower.y + 160, null, oSpriteBall, oContainer);
+
+        this.animateInputRotate(1000);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.Ease.cubicOut);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+
+        _oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5 + 310, CANVAS_HEIGHT * 0.5 + 145, oSpriteContinue, oContainer);
+        _oButContinue.addEventListener(ON_MOUSE_UP, this._onExitHelp, this);
+        _oButContinue.pulseAnimation();
+
+        s_oStage.addChild(oContainer);
+    };
+
+    this.animateInputPower = function(iTime) {
+        createjs.Tween.get(_oInputPower).to({
+            x: _oPosPower.x - 230
+        }, iTime, createjs.Ease.cubicInOut).call(function() {
+            createjs.Tween.get(_oInputPower).to({
+                x: _oPosPower.x - 130
+            }, iTime, createjs.Ease.cubicInOut).call(function() {
+                s_oHelpPanel.animateInputPower(iTime);
+            });
+        });
+    };
+
+    this.animateInputRotate = function(iTime) {
+        createjs.Tween.get(_oInputRotate).to({
+            y: _oPosPower.y + 60
+        }, iTime, createjs.Ease.cubicInOut).call(function() {
+            createjs.Tween.get(_oInputRotate).to({
+                y: _oPosPower.y + 180
+            }, iTime, createjs.Ease.cubicInOut).call(function() {
+                s_oHelpPanel.animateInputRotate(iTime);
+            });
+        });
+    };
+
+
+    this.unload = function() {
+        s_oStage.removeChild(_oGroup, _oPage1Container);
+        s_oHelpPanel = null;
+        _oGroup.off("pressup", function() {
+            s_oHelpPanel._onExitHelp();
+        }, null, true);
+        _oButContinue.unload();
+        _oButContinue = null;
+        createjs.Tween.removeAllTweens();
+    };
+
+    this._onExitHelp = function() {
+        if (_bClick) {
+            return;
+        }
+        _bClick = true;
+
+        var oParent = this;
+        createjs.Tween.get(_oPage1Container).to({
+            alpha: 0
+        }, 300, createjs.Ease.cubicOut).call(function() {
+            oParent.unload();
+            s_oGame._onExitHelp();
+        });
+    };
+
+    s_oHelpPanel = this;
+
+    this._init(iXPos, iYPos, oSprite);
+
+}
+
+var s_oHelpPanel = null;
+/* ==== classes/CWinPanel.js ==== */
+function CWinPanel(oSpriteBg, bEnd) {
+
+    var _oBg;
+    var _oTitleTextStoke;
+    var _oTitleText;
+    var _oNewScoreTextStroke;
+    var _oNewScoreText;
+    var _oBestScoreTextStroke;
+    var _oBestScoreText;
+    var _oGroup;
+    var _oButMenu;
+    var _oButRestart;
+    var _oButContinue;
+    var _oContinueInfoText;
+    var _oContinueInfoTextStroke;
+    var _bRewardPending = false;
+    var _bUnloaded = false;
+    var _oFlagContainer;
+
+    this._init = function(oSpriteBg) {
+        var iSizeFontSecondaryText = 46;
+
+        _oGroup = new createjs.Container();
+        _oGroup.alpha = 0;
+        _oGroup.visible = false;
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oFondoTienda = oFade;
+        _oGroup.addChild(oFade);
+
+        _oBg = createBitmap(oSpriteBg);
+        _oBg.x = CANVAS_WIDTH_HALF;
+        _oBg.y = CANVAS_HEIGHT_HALF;
+        _oBg.regX = oSpriteBg.width * 0.5;
+        _oBg.regY = oSpriteBg.height * 0.5;
+        _oGroup.addChild(_oBg);
+
+        _oTitleTextStoke = new createjs.Text("", "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oTitleTextStoke.x = CANVAS_WIDTH / 2;
+        _oTitleTextStoke.y = 470;
+        _oTitleTextStoke.textAlign = "center";
+        _oTitleTextStoke.outline = 5;
+
+        _oGroup.addChild(_oTitleTextStoke);
+
+        _oTitleText = new createjs.Text("", "80px " + FONT_GAME, TEXT_COLOR);
+        _oTitleText.x = CANVAS_WIDTH / 2;
+        _oTitleText.y = _oTitleTextStoke.y;
+        _oTitleText.textAlign = "center";
+
+        _oGroup.addChild(_oTitleText);
+
+        _oNewScoreTextStroke = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oNewScoreTextStroke.x = CANVAS_WIDTH / 2;
+        _oNewScoreTextStroke.y = 570;
+        _oNewScoreTextStroke.textAlign = "center";
+        _oNewScoreTextStroke.outline = 5;
+
+        _oGroup.addChild(_oNewScoreTextStroke);
+
+        _oNewScoreText = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR);
+        _oNewScoreText.x = CANVAS_WIDTH / 2;
+        _oNewScoreText.y = _oNewScoreTextStroke.y;
+        _oNewScoreText.textAlign = "center";
+
+        _oGroup.addChild(_oNewScoreText);
+
+        _oBestScoreTextStroke = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oBestScoreTextStroke.x = CANVAS_WIDTH / 2;
+        _oBestScoreTextStroke.y = 625;
+        _oBestScoreTextStroke.textAlign = "center";
+        _oBestScoreTextStroke.outline = 5;
+
+        _oGroup.addChild(_oBestScoreTextStroke);
+
+        _oBestScoreText = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR);
+        _oBestScoreText.x = CANVAS_WIDTH / 2;
+        _oBestScoreText.y = _oBestScoreTextStroke.y;
+        _oBestScoreText.textAlign = "center";
+
+        _oGroup.addChild(_oBestScoreText);
+
+        var oSpriteButRestart = s_oSpriteLibrary.getSprite("but_restart");
+        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + 290, CANVAS_HEIGHT * 0.5 + 130, oSpriteButRestart, _oGroup);
+        _oButRestart.pulseAnimation();
+        _oButRestart.addEventListener(ON_MOUSE_DOWN, this._onRestart, this);
+
+        var oSpriteButHome = s_oSpriteLibrary.getSprite("but_home");
+        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - 290, CANVAS_HEIGHT * 0.5 + 130, oSpriteButHome, _oGroup);
+        _oButMenu.addEventListener(ON_MOUSE_DOWN, this._onExit, this);
+
+        var oSpriteButPlay = s_oSpriteLibrary.getSprite("but_play");
+        _oButContinue = new CTextButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 130, oSpriteButPlay, TEXT_CONTINUE, FONT_GAME, TEXT_COLOR, 46, _oGroup);
+        _oButContinue.addEventListener(ON_MOUSE_UP, this._onContinueRequest, this);
+
+        _oContinueInfoTextStroke = new createjs.Text("", "34px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oContinueInfoTextStroke.x = CANVAS_WIDTH / 2;
+        _oContinueInfoTextStroke.y = CANVAS_HEIGHT_HALF + 262;
+        _oContinueInfoTextStroke.textAlign = "center";
+        _oContinueInfoTextStroke.outline = 4;
+        _oGroup.addChild(_oContinueInfoTextStroke);
+
+        _oContinueInfoText = new createjs.Text("", "34px " + FONT_GAME, TEXT_COLOR);
+        _oContinueInfoText.x = CANVAS_WIDTH / 2;
+        _oContinueInfoText.y = _oContinueInfoTextStroke.y;
+        _oContinueInfoText.textAlign = "center";
+        _oGroup.addChild(_oContinueInfoText);
+
+        _oFlagContainer = new createjs.Container();
+
+        _oGroup.addChild(_oFlagContainer);
+
+        _oGroup.on("click", function() {});
+
+        s_oStage.addChild(_oGroup);
+
+    };
+
+    this.unload = function() {
+        _bUnloaded = true;
+        _oGroup.removeAllEventListeners();
+        s_oStage.removeChild(_oGroup);
+        if (_oButContinue) {
+            _oButContinue.unload();
+            _oButContinue = null;
+        }
+        if (_oButMenu) {
+            _oButMenu.unload();
+            _oButMenu = null;
+        }
+
+        if (_oButRestart) {
+            _oButRestart.unload();
+            _oButRestart = null;
+        }
+
+    };
+
+    this.show = function(iScore) {
+
+        _oTitleTextStoke.text = TEXT_GAMEOVER;
+        _oTitleText.text = TEXT_GAMEOVER;
+
+        _oNewScoreTextStroke.text = TEXT_SCORE + ": " + iScore;
+        _oNewScoreText.text = TEXT_SCORE + ": " + iScore;
+
+        _oBestScoreTextStroke.text = TEXT_BEST_SCORE + ": " + s_iBestScore;
+        _oBestScoreText.text = TEXT_BEST_SCORE + ": " + s_iBestScore;
+
+        var iContinuesLeft = s_oGame.getContinuesLeft();
+        if (iContinuesLeft > 0) {
+            _oButContinue.setVisible(true);
+            _oContinueInfoTextStroke.text = TEXT_CONTINUE_INFO + " - " + TEXT_CONTINUES_LEFT + iContinuesLeft;
+            _oContinueInfoText.text = _oContinueInfoTextStroke.text;
+        } else {
+            _oButContinue.setVisible(false);
+            _oContinueInfoTextStroke.text = TEXT_NO_CONTINUES;
+            _oContinueInfoText.text = TEXT_NO_CONTINUES;
+        }
+
+        _oGroup.visible = true;
+
+        createjs.Tween.get(_oGroup).wait(MS_WAIT_SHOW_GAME_OVER_PANEL).to({
+            alpha: 1
+        }, 1250, createjs.Ease.cubicOut).call(function() {
+            if (s_oAdsLevel === NUM_LEVEL_FOR_ADS) {
+                $(s_oMain).trigger("show_interlevel_ad");
+                s_oAdsLevel = 1;
+            } else {
+                s_oAdsLevel++;
+            }
+        });
+
+        $(s_oMain).trigger("save_score", iScore);
+		gradle.save_score(iScore, 0);
+        $(s_oMain).trigger("share_event", iScore);
+    };
+
+    this._onContinueRequest = function() {
+        if (_bRewardPending || _bUnloaded) {
+            return;
+        }
+        _bRewardPending = true;
+        gradle.event('btn_continue');
+        var oParent = this;
+        gradle.requestReward(function(szState) {
+            _bRewardPending = false;
+            if (_bUnloaded) {
+                return;
+            }
+            if (szState === 'yes') {
+                oParent._onContinue();
+            }
+        });
+    };
+
+    this._onContinue = function() {
+        var oParent = this;
+        // El panel se va primero y SOLO entonces se reanuda el juego. Antes la pieza
+        // empezaba a moverse mientras el panel tapaba la pantalla tres cuartos de segundo.
+        createjs.Tween.get(_oGroup, {
+            override: true
+        }).to({
+            alpha: 0
+        }, 350, createjs.Ease.cubicOut).call(function() {
+            oParent.unload();
+            s_oGame.onContinue();
+        });
+    };
+
+    this._onRestart = function() {
+        _oButRestart.block(true);
+        this.unload();
+		gradle.event('btn_retry');
+        s_oGame.restartGame();
+    };
+
+    this._onExit = function() {
+
+        this.unload();
+
+        s_oGame.onExit();
+    };
+
+    this._init(oSpriteBg, bEnd);
+
+    return this;
+}
+/* ==== classes/CShopPanel.js ==== */
+/* ===================================================================
+   V20: PERSONAJES QUE TREPAN, EN GRANDE Y NITIDOS
+   Nayi y Caja son tus dibujos de verdad, recortados en piezas
+   (cabeza, torso, dos brazos, dos piernas) y montados sobre el mismo
+   esqueleto que el resto: por eso se parecen Y mueven los brazos.
+   fuerza   = con cuanta gana se hala hacia el agarre de arriba
+   roce     = cuanto frena cada cuadro (mas bajo = mas seco)
+   gravedad = cuanto lo hala el peso hacia abajo
+   trepa    = cuantos pixeles sube por cuadro cuando va trepando
+   =================================================================== */
+var PIEZAS = {"nayi":{"W":54,"H":132,"headH":37,"torsoH":45,"legH":50,"armW":10,"cabeza":{"w":54,"h":37,"b64":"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"},"torso":{"w":33,"h":45,"b64":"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"},"brazoI":{"w":10,"h":45,"b64":"iVBORw0KGgoAAAANSUhEUgAAAAoAAAAtCAYAAACXm/ozAAAB3ElEQVR42u3Qv2sTYRzH8c/3ee5yuR+JlxBp02ok0lrsmiFSENGhs4KZuvgPuDjoIhy4CmLm4loc7a5DFik4uOhVmhhEUho0Tc70kus9yd3jIthYf3VuXvOb7we+5DhO4vnGxqOLCB7cupQb52ezPG0miXEOGYbRk1fv+Iud7jqv1Wpxz/v20lP0TBCEK4sZIxIiYv2DIcQoopSeIEFkEAACQFJKFBcWnxVC785qISNnMhadzaUxkAzrWw0wANJxHBAR7lef3msiufl610PujI4BU/G2E2Amm4oJPykAxpgtLBeF9/7x6rKUKYsa3gj7fR/sSCgBEMLA1jhFh5FEMZ2EpRK29iZDAJCKojBixC1NQRgD51MayvM2+NHKcRy2vfNhaJlmouf55QVbl9lUkuYsbXLadV1qNxpfg2x+801rH0KM5DiWMDkdmwYAMqMwwxijRquLnucDDJPTruuiUqkwQ1X3eodCttqdq+VzdmxaBuO/nnNdl9Xr9eEQisaj8doFXYl1TT0e/niTcm3lSrsTCPG5/eV6wVDHvwsBgDWbzSCdn5uPDvo3bRnjT2EMQFmr3P64/WnX7/qDG/gLAoC71ap2eWnpIf6BAKBUKqn4D4QTOFE8NTV1Wn0H+PS3eIkTMOoAAAAASUVORK5CYII="},"brazoD":{"w":10,"h":45,"b64":"iVBORw0KGgoAAAANSUhEUgAAAAoAAAAtCAYAAACXm/ozAAAFCUlEQVR42lWSTWxcdxXFf/f/Pubb4xk3jl0nDUmURAnEUQgqccERpbQSReKjdAQUpK4iNiCxR8JSERJSJFawQSwRKGRRVKlqBSwIlKS0JW1RLLVA49qJHc94MvbMm3lv5n38L4uxXfWurq6Ojs6558grl5/QQj4HalFRDA6rG1v609fuyNS5i599/U8vv9FoNBwTDWMcRzBiEAyqioghU9XOVnvI7hhjBGshQ7EKxhgQwWYZaZrqPhBABNSOD6qKqOK6rhycm83vA1Vlb0eAPYrMZvqguT76CGjtmGUXJIJaVbFpZv/z9vJIgGvXrqkRMzaie4yq1CfLWDEye+ZstM8YDCK6gxDHCKpgFamWC/qts4dNZbD120uNxgyg5voHLWySjel2Wa21fGqqQBh0F3utbhlQ0w4TPMfZN6G76FGaIWKSUrlsAUzBNRjDx0cFxwgiOPsaY7Wk1n4MJ7KvhL1ozKsrD7h2awUbJ4gRUEV1nJIg7H3chKOU7cEIa/cMCYgdqxWwnhUAIyK4rsPmVpdeEO7qHYtOreKVSqNxMkZo9SK2+zGt9g7hMMGIwXddqjmPeGPjkaWlJSM4nj4+V+XZ0w/zibkpyqUCmVVQq++sbMrPb67cd6ZPzLsArhGOztbQnM8os/iOAIay75LGsR8GAYYswXcdRgo3NrpshjF7z5mZruH6vu3vqa6Uciw3u2wOUrphSD8a4hiDAIJ+5LrdGxJFMc3eiPVIiJIUtRZEEJG94irN3pB72yGfPFAkM4b/bWyTxOl+UmXArdWnIB1Qc4VZYmbLHqHJ0Y8i/GIBA/QBs/TCC1RrNSYLHjOTRSarBYqTE0SOz9/u9ckQyoB5/rvPcebpZ7n53h3KxQIroeXVlQ6vtyJKnuIb6BNg/nD1Ko8tXKQwd4TX7mwRxhlJkrC13WWm6I8LGoDZ6XZ5/nvPkT+3yPIHH3J+yuexwxPMVYusBxHdJOXCqYdxHWe3m1nMjnVY3RmyPcw4XPFIkgysIQDcK1eucOb0aQrFEoNBiHU92lGfh/JKezDEcyAATLPZZO3uGvPz8xyq19h8EOAa2IiEvgpxllKLInfcPuPwox/+gK986SmGnTaVagVflCC2BAPRRuNXbSkWi7qwcJH5+XNsXv8z8/kQM1GlRMo7zR0Onrejl26Y30m9XtdOpwPA5c9N8P3vPEk06ONM1GitvM+FZx7n0rev4hpj8FyXH/9kiUP9Zf5y/V3KlTImFxF2Q0617+IakHq9rv0gYP78p1mcMBQHW9zLHGpGtdMNZCMX9KL88cuuoCQK/oe3efSLZ1mfmiGXxAxixRPDP97qjqJk5yXj+znEWhZOPsLR6RqzJZeccfCwlPMOlZIIE9tFs90PeerYAb5wcobAwv1gRKYwSpWS55BlYr7+5a8dNIm1lD3DZN7jrXvbdMOETKGY9yV2ciycOlS7deOvbxoBUgs5z+Xl26toknCsmme66HH6oSLfPFmXeNAvGYA0s5okqcZpRvNBjyMln6OVPCeqeVqtrmaqmJzr8P7mjrzy7zXpDIagSpJZekFIP4ztrdWOGMe9a3Kuw311Or/412pvrR1wYKKIOA6jUWL/eadl3hzo8rHFxc+YNE05cfz4z4qTtT9+fnaSR49Mpwr69/9umt/cbr534Yknn7754ostN45jouGQUrmyMjtZCd9d7+RGScbbcW7j0jNf/cbvf/3LtUaj4fwfjHdww4VakNwAAAAASUVORK5CYII="},"piernaI":{"w":27,"h":50,"b64":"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"},"piernaD":{"w":27,"h":50,"b64":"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"}},"caja":{"W":47,"H":132,"headH":31,"torsoH":48,"legH":53,"armW":8,"cabeza":{"w":47,"h":31,"b64":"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"},"torso":{"w":31,"h":48,"b64":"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
