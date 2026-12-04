@@ -374,22 +374,53 @@ function CShopPanel() {
         }
         var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
         this._montarDeslizable(iAltoTotal);
+        this._ponerBotonCerrar();
+    };
+
+    // Un boton CERRAR grande y siempre a la vista. La X de la esquina es
+    // facil de no ver en un movil, y mas con la tienda deslizandose.
+    this._ponerBotonCerrar = function() {
+        var oSelfC = this;
+        var oC = new createjs.Container();
+        oC.x = CANVAS_WIDTH / 2 + 120;
+        oC.y = 48 + 1264 - 52;
+        var fAn = 250, fAl = 86, fR = 26;
+        var oSom = new createjs.Shape();
+        oSom.graphics.beginFill("#8C2F2F").drawRoundRect(-fAn / 2, -fAl / 2 + 7, fAn, fAl, fR);
+        var oCara = new createjs.Container();
+        var oF = new createjs.Shape();
+        oF.graphics.beginFill("#E05252").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl, fR);
+        var oLz = new createjs.Shape();
+        oLz.graphics.beginFill("rgba(255,255,255,0.24)")
+            .drawRoundRect(-fAn / 2 + 9, -fAl / 2 + 7, fAn - 18, fAl * 0.34, fR * 0.7);
+        var oTx = new createjs.Text("✕  CERRAR", "34px " + FONT_GAME, "#FFFFFF");
+        oTx.textAlign = "center"; oTx.textBaseline = "middle"; oTx.y = 1;
+        oCara.addChild(oF, oLz, oTx);
+        oC.addChild(oSom, oCara);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#000").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl + 10, fR);
+        oC.hitArea = oHit;
+        oC.cursor = "pointer";
+        oC.on("mousedown", function() { oCara.y = 7; });
+        oC.on("pressup", function() { oCara.y = 0; oSelfC._onClose(); });
+        oC.__fijo = true;
+        _oGroup.addChild(oC);
     };
 
     // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
     // El fondo, el panel y la X se quedan quietos; lo demas viaja.
     this._montarDeslizable = function(iAltoTotal) {
-        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 16;
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 104;
         var iVisible = iTopeAbajo - iTopeArriba;
         _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
         if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
 
         _oScroll = new createjs.Container();
+        var oBtCerrar = (_oButClose && _oButClose.getButton) ? _oButClose.getButton() : null;
         var aMover = [], i;
         for (i = 0; i < _oGroup.numChildren; i++) {
             var oH = _oGroup.getChildAt(i);
-            if (oH === _oFondoTienda || oH === _oPanelTienda ||
-                (_oButClose && oH === _oButClose.getButton && oH === _oButClose.getButton())) { continue; }
+            if (oH === _oFondoTienda || oH === _oPanelTienda || oH === oBtCerrar) { continue; }
             if (oH.__fijo) { continue; }
             aMover.push(oH);
         }
@@ -418,9 +449,12 @@ function CShopPanel() {
             if (y < _iScrollMin) { y = _iScrollMin; }
             _oScroll.y = y;
         });
-        // una flecha discreta que avisa de que hay mas abajo
+        var oSep = new createjs.Shape();
+        oSep.graphics.beginFill("rgba(255,201,60,0.28)").drawRect(70, iTopeAbajo + 6, CANVAS_WIDTH - 140, 2);
+        oSep.__fijo = true;
+        _oGroup.addChild(oSep);
         var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
-        oPista.x = CANVAS_WIDTH / 2; oPista.y = iTopeAbajo - 4; oPista.textAlign = "center";
+        oPista.x = CANVAS_WIDTH / 2 - 160; oPista.y = iTopeAbajo + 52; oPista.textAlign = "center";
         oPista.__fijo = true;
         _oGroup.addChild(oPista);
     };
@@ -2515,37 +2549,4 @@ gradle.run();
             if (now < combat.freezeUntil) speed = 0;
             else if (now < combat.heavyUntil) speed *= 0.5;
             if (now < combat.surgeUntil && speed !== 0) speed *= 1.35;
-            if (now > combat.freezeUntil && now < combat.slideUntil) wind += Math.sin(t * 2.2) * 0.55;
-            if (combat.impulse) { wind += combat.impulse; combat.impulse *= 0.86; if (Math.abs(combat.impulse) < 0.05) combat.impulse = 0; }
-            if (now < combat.flipUntil && speed !== 0) speed = -speed;
-        }
-        if (REDUCED) { wind = 0; speed = 1; }
-        window.__v6Wind = wind;
-        window.__v6Speed = speed;
-    }
-    function onLevelUp() {
-        if (game.level % 2 === 0) {
-            game.bossActive = true;
-            game.bossTier = game.level / 2;
-            combat.nextAt = 0; combat.idx = 0; combat.projectiles = []; combat.impulse = 0;
-            bossBanner("JEFE " + game.bossTier + " — " + bossDef().name, BOSS_WEATHER_LABEL[bossWeather()] + " · " + bossDef().hint);
-            vibrate([60, 40, 60]);
-        } else if (game.bossActive) {
-            game.bossActive = false;
-            window.__bossHideUntil = 0; combat.projectiles = [];
-            floatText("✔ ¡" + bossDef().name + " superado!", "#a5d6a7", 25);
-        }
-        applyEnvironment(true);
-    }
-    function onPerfect() {
-        game.streak++;
-        perfectFx();
-        if (game.streak === 5) {
-            game.specialArmed = true;
-            toast("⭐ ¡Racha PERFECT x5! Tu próxima plataforma es ESPECIAL: paga el doble de monedas");
-            floatText("⭐ ¡PLATAFORMA ESPECIAL!", "#ffd34d", 27);
-        } else if (game.streak >= 2) {
-            var bonus = Math.min(game.streak - 1, 10);
-            try { if (typeof addCoins === "function") addCoins(bonus); } catch (e) {}
-            floatText("¡COMBO x" + game.streak + "! +" + bonus + " MONEDAS", "#ffd34d", 25);
-            if (game.streak === 3 || 
+            if (now > combat.freezeUntil &

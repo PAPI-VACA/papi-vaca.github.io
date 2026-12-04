@@ -1,4 +1,37 @@
-game.streak === 8) toast("🔥 ¡Combo perfecto x" + game.streak + "! Las monedas vuelan");
+& now < combat.slideUntil) wind += Math.sin(t * 2.2) * 0.55;
+            if (combat.impulse) { wind += combat.impulse; combat.impulse *= 0.86; if (Math.abs(combat.impulse) < 0.05) combat.impulse = 0; }
+            if (now < combat.flipUntil && speed !== 0) speed = -speed;
+        }
+        if (REDUCED) { wind = 0; speed = 1; }
+        window.__v6Wind = wind;
+        window.__v6Speed = speed;
+    }
+    function onLevelUp() {
+        if (game.level % 2 === 0) {
+            game.bossActive = true;
+            game.bossTier = game.level / 2;
+            combat.nextAt = 0; combat.idx = 0; combat.projectiles = []; combat.impulse = 0;
+            bossBanner("JEFE " + game.bossTier + " — " + bossDef().name, BOSS_WEATHER_LABEL[bossWeather()] + " · " + bossDef().hint);
+            vibrate([60, 40, 60]);
+        } else if (game.bossActive) {
+            game.bossActive = false;
+            window.__bossHideUntil = 0; combat.projectiles = [];
+            floatText("✔ ¡" + bossDef().name + " superado!", "#a5d6a7", 25);
+        }
+        applyEnvironment(true);
+    }
+    function onPerfect() {
+        game.streak++;
+        perfectFx();
+        if (game.streak === 5) {
+            game.specialArmed = true;
+            toast("⭐ ¡Racha PERFECT x5! Tu próxima plataforma es ESPECIAL: paga el doble de monedas");
+            floatText("⭐ ¡PLATAFORMA ESPECIAL!", "#ffd34d", 27);
+        } else if (game.streak >= 2) {
+            var bonus = Math.min(game.streak - 1, 10);
+            try { if (typeof addCoins === "function") addCoins(bonus); } catch (e) {}
+            floatText("¡COMBO x" + game.streak + "! +" + bonus + " MONEDAS", "#ffd34d", 25);
+            if (game.streak === 3 || game.streak === 8) toast("🔥 ¡Combo perfecto x" + game.streak + "! Las monedas vuelan");
         } else {
             floatText("¡PERFECTO!", "#ffffff", 23);
         }
