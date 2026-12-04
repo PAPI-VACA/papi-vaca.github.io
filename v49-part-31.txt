@@ -1,0 +1,2631 @@
+skNfQRe96CskPibFllfDl5wggNaB13WPRvoUwExKDUMg0fVSfvn9CUEqBYhAJGgNyKdCuPpZuQkHD8Dr5jePbpJBSIAmCQCUg54I0PymlbAlgBaoF4ikIa8FwCVXoOW4qGl+VQimV9ZXdCtM6g+dx/5YyjzrEn3MDWPxaNJCl67thuUVzSmMIM+2jvbR9j5qq1dgiN7O2pyRsS6XYI9G+ebzYcVrf96hLFkpyBykF1LYr1tZpLzC2qHJsf/cAXRux5Yfhf4bnVbYC8/6QTkHCPwQAAAAASUVORK5CYII="}, "piernaI2": {"w": 27, "h": 30, "b64": "iVBORw0KGgoAAAANSUhEUgAAABsAAAAeCAYAAADdGWXmAAAAfUlEQVR42u3VMQ4AERAF0E+4hEI9pfufYku1wiUUttJsDEGyW+z8SsL3GjEKnTjna4wXAIAooK1naWeJAnJO6rmve6WckyIK2AkHsdgJyEFDbFbcicaLEUwwwQQT7GNsOEKc83XnUm40mVnRWrsElVLkgQgm2F8wc/IjrOYGvJYmGzPaNSIAAAAASUVORK5CYII="}, "piernaD1": {"w": 27, "h": 32, "b64": "iVBORw0KGgoAAAANSUhEUgAAABsAAAAgCAYAAADjaQM7AAAA5klEQVR42tWXsRKDMAiGhfMpHDo7dnTso3d07OjskNfQRe96CskPibFllfDl5wggNaB13WPRvoUwExKDUMg0fVSfvn9CUEqBYhAJGgNyKdCuPpZuQkHD8Dr5jePbpJBSIAmCQCUg54I0PymlbAlgBaoF4ikIa8FwCVXoOW4qGl+VQimV9ZXdCtM6g+dx/5YyjzrEn3MDWPxaNJCl67thuUVzSmMIM+2jvbR9j5qq1dgiN7O2pyRsS6XYI9G+ebzYcVrf96hLFkpyBykF1LYr1tZpLzC2qHJsf/cAXRux5Yfhf4bnVbYC8/6QTkHCPwQAAAAASUVORK5CYII="}, "piernaD2": {"w": 27, "h": 30, "b64": "iVBORw0KGgoAAAANSUhEUgAAABsAAAAeCAYAAADdGWXmAAAAfUlEQVR42u3VMQ4AERAF0E+4hEI9pfufYku1wiUUttJsDEGyW+z8SsL3GjEKnTjna4wXAIAooK1naWeJAnJO6rmve6WckyIK2AkHsdgJyEFDbFbcicaLEUwwwQQT7GNsOEKc83XnUm40mVnRWrsElVLkgQgm2F8wc/IjrOYGvJYmGzPaNSIAAAAASUVORK5CYII="}}};
+
+/* =======================================================================
+   PIEL DE IMAGEN: usa el pixel art que mando el usuario (Nayi, Caja)
+   movido por el MISMO esqueleto de IK. Solo cambia lo que se dibuja:
+   las fisicas, el IK y el paso de trepada son los de siempre.
+   ======================================================================= */
+var PIEZAS2T = window.PIEZAS2T || {};
+var _oImgCache = {};
+
+function _imgDe(oPieza) {
+    if (!oPieza) { return null; }
+    if (oPieza.__img) { return oPieza.__img; }
+    var im = new Image();
+    im.src = "data:image/png;base64," + oPieza.b64;
+    oPieza.__img = im;
+    return im;
+}
+
+// Un tramo hecho con un trozo de la imagen. El bitmap va girado -90 adentro,
+// asi su alto corre a lo largo del hueso y se estira solo por ahi.
+function tramoImg(oPieza, fAncho, bOscuro) {
+    var c = new createjs.Container();
+    var bm = new createjs.Bitmap(_imgDe(oPieza));
+    bm.regX = oPieza.w * 0.5;
+    bm.regY = 0;
+    bm.rotation = -90;
+    bm.scaleX = fAncho / oPieza.w;
+    c.addChild(bm);
+    c.__bm = bm;
+    c.__h = oPieza.h;
+    if (bOscuro) {
+        // el lado lejano va mas apagado: da profundidad sin repintar nada
+        c.alpha = 0.76;
+    }
+    return c;
+}
+
+function ponerTramoImg(oTramo, fAx, fAy, fBx, fBy) {
+    var dx = fBx - fAx, dy = fBy - fAy;
+    var fLargo = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    oTramo.x = fAx;
+    oTramo.y = fAy;
+    oTramo.rotation = Math.atan2(dy, dx) * 180 / Math.PI;
+    oTramo.__bm.scaleY = fLargo / oTramo.__h;
+}
+
+// Arma el escalador con las piezas de imagen del personaje.
+function crearEscaladorImg(szId, oRef) {
+    var P = PIEZAS2T[szId];
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    var c = new createjs.Container();
+    oRef.b = b;
+    oRef.P = P;
+    oRef.esImg = true;
+
+    var fAltoRig = b.cabeza * 2.3 + b.torso + b.pierna1 + b.pierna2;
+    var fK = fAltoRig / (P.H || 132);
+    var fAnBr = P.brazoD1.w * fK;
+    var fAnPi = P.piernaD1.w * fK;
+    oRef.fK = fK;
+
+    // lado lejano primero: queda detras del tronco
+    oRef.brLejano1 = tramoImg(P.brazoI1, fAnBr, true);
+    oRef.brLejano2 = tramoImg(P.brazoI2, fAnBr * 0.92, true);
+    oRef.pieLejano1 = tramoImg(P.piernaI1, fAnPi, true);
+    oRef.pieLejano2 = tramoImg(P.piernaI2, fAnPi * 0.92, true);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+
+    // tronco
+    oRef.torsoBm = new createjs.Bitmap(_imgDe(P.torso));
+    oRef.torsoBm.regX = P.torso.w * 0.5;
+    oRef.torsoBm.regY = 0;
+    oRef.torsoBm.rotation = -90;
+    c.addChild(oRef.torsoBm);
+
+    // lado cercano
+    oRef.pieCerca1 = tramoImg(P.piernaD1, fAnPi, false);
+    oRef.pieCerca2 = tramoImg(P.piernaD2, fAnPi * 0.92, false);
+    oRef.brCerca1 = tramoImg(P.brazoD1, fAnBr, false);
+    oRef.brCerca2 = tramoImg(P.brazoD2, fAnBr * 0.92, false);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2, oRef.brCerca1, oRef.brCerca2);
+
+    // cabeza: el punto de giro va en el cuello, abajo al centro
+    oRef.cabeza = new createjs.Container();
+    var oCb = new createjs.Bitmap(_imgDe(P.cabeza));
+    oCb.regX = P.cabeza.w * 0.5;
+    oCb.regY = P.cabeza.h;
+    var fEsc = fK;
+    oCb.scaleX = oCb.scaleY = fEsc;
+    oRef.cabeza.addChild(oCb);
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+function posarEscaladorImg(oRef, oPelvis, oAg, fGiro) {
+    var b = oRef.b, P = oRef.P;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+    var fIncl = fGiro * 0.08;
+
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramoImg(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramoImg(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    ponerTramoImg(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramoImg(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    ponerTramoImg(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramoImg(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    ponerTramoImg(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramoImg(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+
+    // tronco: del medio de los hombros a la cadera, girado con la espalda
+    var hmX = (hombroI.x + hombroD.x) * 0.5, hmY = (hombroI.y + hombroD.y) * 0.5;
+    var cmX = (caderaI.x + caderaD.x) * 0.5, cmY = (caderaI.y + caderaD.y) * 0.5;
+    var tdx = cmX - hmX, tdy = cmY - hmY;
+    var tLargo = Math.max(1, Math.sqrt(tdx * tdx + tdy * tdy));
+    oRef.torsoBm.x = hmX;
+    oRef.torsoBm.y = hmY;
+    oRef.torsoBm.rotation = Math.atan2(tdy, tdx) * 180 / Math.PI - 90;
+    oRef.torsoBm.scaleY = tLargo / P.torso.h;
+    oRef.torsoBm.scaleX = oRef.fK;
+
+    oRef.cabeza.x = hmX;
+    oRef.cabeza.y = hmY + 1;
+    oRef.cabeza.rotation = fGiro * 3;
+}
+
+function crearEscalador(szId, oRef) {
+    if (PIEZAS2T[szId]) { return crearEscaladorImg(szId, oRef); }
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    var c = new createjs.Container();
+    oRef.b = b;
+
+    // melena larga por detras (va al fondo del todo)
+    if (b.melena) {
+        oRef.melena = new createjs.Shape();
+        c.addChild(oRef.melena);
+    }
+    if (b.cola) {
+        oRef.cola = new createjs.Shape();
+        c.addChild(oRef.cola);
+    }
+
+    // brazos y piernas del lado lejano, mas oscuros
+    oRef.pieLejano1 = tramoMiembro(b.pantalonSombra, b.pantalonSombra, b.grosorPierna);
+    oRef.pieLejano2 = tramoMiembro(b.pantalonSombra, b.pantalonSombra, b.grosorPierna * 0.85);
+    oRef.brLejano1  = tramoMiembro(b.ropaSombra, b.ropaSombra, b.grosorBrazo);
+    oRef.brLejano2  = tramoMiembro(b.pielSombra, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+    oRef.zapLejano = new createjs.Shape();
+    oRef.zapLejano.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapLejano);
+    oRef.manoLejana = new createjs.Shape();
+    oRef.manoLejana.graphics.beginFill(b.pielSombra).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoLejana);
+
+    // tronco
+    oRef.torso = new createjs.Shape();
+    c.addChild(oRef.torso);
+
+    // piernas y brazos del lado cercano
+    oRef.pieCerca1 = tramoMiembro(b.pantalon, b.pantalonSombra, b.grosorPierna);
+    oRef.pieCerca2 = tramoMiembro(b.pantalon, b.pantalonSombra, b.grosorPierna * 0.85);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2);
+    oRef.zapCerca = new createjs.Shape();
+    oRef.zapCerca.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapCerca);
+
+    oRef.brCerca1 = tramoMiembro(b.ropa, b.ropaSombra, b.grosorBrazo);
+    oRef.brCerca2 = tramoMiembro(b.piel, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.brCerca1, oRef.brCerca2);
+    oRef.manoCerca = new createjs.Shape();
+    oRef.manoCerca.graphics.beginFill(b.piel).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoCerca);
+
+    // cabeza de espaldas
+    oRef.cabeza = new createjs.Container();
+    var oCr = new createjs.Shape();
+    oCr.graphics.beginFill("rgba(0,0,0,0.38)").drawCircle(0, 0, b.cabeza + 1.6);
+    oCr.graphics.beginFill(b.pelo).drawCircle(0, 0, b.cabeza);
+    // nuca mas oscura abajo, da volumen
+    oCr.graphics.beginFill("rgba(0,0,0,0.20)").drawEllipse(-b.cabeza, b.cabeza * 0.15, b.cabeza * 2, b.cabeza * 0.85);
+    oRef.cabeza.addChild(oCr);
+    if (b.gorra) {
+        var oG = new createjs.Shape();
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza, -b.cabeza - 2, b.cabeza * 2, b.cabeza, 3);
+        // la visera se asoma por el lado al ir de espaldas
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza - 5, -b.cabeza + 1, 6, 3, 1.5);
+        oRef.cabeza.addChild(oG);
+        var oCierre = new createjs.Shape();
+        oCierre.graphics.beginFill("#FFFFFF").drawRect(-2, -b.cabeza - 1, 4, 3);
+        oRef.cabeza.addChild(oCierre);
+    }
+    if (b.orejas) {
+        var oOr = new createjs.Shape();
+        oOr.graphics.beginFill(b.pelo).moveTo(-b.cabeza*0.9, -b.cabeza*0.4).lineTo(-b.cabeza*0.5, -b.cabeza*1.5).lineTo(-b.cabeza*0.1, -b.cabeza*0.6).closePath()
+            .moveTo(b.cabeza*0.9, -b.cabeza*0.4).lineTo(b.cabeza*0.5, -b.cabeza*1.5).lineTo(b.cabeza*0.1, -b.cabeza*0.6).closePath();
+        oRef.cabeza.addChild(oOr);
+    }
+    if (b.cuernos) {
+        var oCu = new createjs.Shape();
+        oCu.graphics.beginFill("#D9C79A").drawEllipse(-b.cabeza - 5, -b.cabeza * 0.8, 8, 5).drawEllipse(b.cabeza - 3, -b.cabeza * 0.8, 8, 5);
+        oRef.cabeza.addChild(oCu);
+    }
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+// Coloca todas las piezas segun donde esten los agarres y la cadera
+function posarEscalador(oRef, oPelvis, oAg, fGiro) {
+    if (oRef.esImg) { return posarEscaladorImg(oRef, oPelvis, oAg, fGiro); }
+    var b = oRef.b;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+
+    // el tronco gira un poco hacia el brazo que esta alcanzando
+    var fIncl = fGiro * 0.08;
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    // codos hacia afuera, rodillas hacia afuera: asi trepa la gente
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramo(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramo(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    oRef.manoLejana.x = oAg.manoI.x; oRef.manoLejana.y = oAg.manoI.y;
+
+    ponerTramo(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramo(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    oRef.manoCerca.x = oAg.manoD.x; oRef.manoCerca.y = oAg.manoD.y;
+
+    ponerTramo(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramo(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    oRef.zapLejano.x = oAg.pieI.x; oRef.zapLejano.y = oAg.pieI.y;
+    oRef.zapLejano.rotation = Math.atan2(oAg.pieI.y - rodI.y, oAg.pieI.x - rodI.x) * 180 / Math.PI;
+
+    ponerTramo(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramo(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+    oRef.zapCerca.x = oAg.pieD.x; oRef.zapCerca.y = oAg.pieD.y;
+    oRef.zapCerca.rotation = Math.atan2(oAg.pieD.y - rodD.y, oAg.pieD.x - rodD.x) * 180 / Math.PI;
+
+    // tronco: trapecio de hombros a cadera, con cuello
+    var g = oRef.torso.graphics;
+    g.clear();
+    g.beginFill(b.pielSombra);
+    g.drawRoundRect(oPelvis.x - 4 + fIncl * 4, oPelvis.y + ty - b.cabeza * 0.9, 8, b.cabeza * 0.9, 3);
+    g.beginFill(b.ropa);
+    g.moveTo(hombroI.x - 2, hombroI.y - 4);
+    g.lineTo(hombroD.x + 2, hombroD.y - 4);
+    g.lineTo(caderaD.x + 2, caderaD.y + 3);
+    g.lineTo(caderaI.x - 2, caderaI.y + 3);
+    g.closePath();
+    // sombra del lado lejano, para que se note el volumen
+    g.beginFill(b.ropaSombra);
+    g.moveTo(hombroI.x - 2, hombroI.y - 4);
+    g.lineTo(hombroI.x + (hombroD.x - hombroI.x) * 0.34, hombroI.y - 4);
+    g.lineTo(caderaI.x + (caderaD.x - caderaI.x) * 0.34, caderaI.y + 3);
+    g.lineTo(caderaI.x - 2, caderaI.y + 3);
+    g.closePath();
+    if (b.manchas) {
+        g.beginFill("#1A1A1E");
+        g.drawEllipse(oPelvis.x - 9, oPelvis.y - b.torso * 0.75, 11, 10);
+        g.drawEllipse(oPelvis.x + 1, oPelvis.y - b.torso * 0.35, 9, 9);
+    }
+
+    oRef.cabeza.x = oPelvis.x + fIncl * 5;
+    oRef.cabeza.y = oPelvis.y + ty - b.cabeza * 1.15;
+    oRef.cabeza.rotation = fGiro * 3;
+
+    if (oRef.melena) {
+        var m = oRef.melena.graphics;
+        m.clear();
+        m.beginFill(b.pelo);
+        m.moveTo(oRef.cabeza.x - b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.lineTo(oRef.cabeza.x - b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.closePath();
+    }
+    if (oRef.cola) {
+        var t = oRef.cola.graphics;
+        t.clear();
+        t.setStrokeStyle(b.grosorBrazo * 0.7, "round").beginStroke(b.pielSombra);
+        t.moveTo(oPelvis.x, oPelvis.y + 2);
+        t.curveTo(oPelvis.x + 16 + fGiro * 5, oPelvis.y + 10, oPelvis.x + 10 + fGiro * 9, oPelvis.y + 24);
+    }
+}
+
+/* ===================================================================
+   V26: ACCESORIOS
+   Cada uno se ve en la mano del personaje mientras espera abajo, y
+   cada uno hace algo distinto dentro de la partida.
+   =================================================================== */
+var ACCESORIOS = {
+    ninguno: { nombre: "SIN NADA", precio: 0, efecto: "Ninguno" },
+    tabaco: {
+        nombre: "TABACO GIGANTE", precio: 350, humo: true,
+        efecto: "El bloque va 12% mas lento",
+        velocidad: 0.88
+    },
+    vape: {
+        nombre: "VAPE DESCOMUNAL", precio: 500, humo: true, humoGrande: true,
+        efecto: "+2 monedas por cada perfecto",
+        monedasPerfecto: 2
+    },
+    paleta: {
+        nombre: "PALETA GIGANTE", precio: 300,
+        efecto: "Los combos suben de dos en dos",
+        comboDoble: true
+    },
+    helado: {
+        nombre: "HELADO ENORME", precio: 450,
+        efecto: "El primer bloque de cada nivel llega lento",
+        lentoNivel: true
+    },
+    cafe: {
+        nombre: "VASO DE CAFE", precio: 250,
+        efecto: "Si te resbalas, trepas al doble para recuperarte",
+        trepaDoble: true
+    }
+};
+var ORDEN_ACCESORIOS = ["ninguno", "tabaco", "vape", "paleta", "helado", "cafe"];
+
+function getAccesorioActual() {
+    var sz = getItem("box_acc");
+    return (sz && ACCESORIOS[sz]) ? sz : "ninguno";
+}
+function getAccesorioDef() {
+    return ACCESORIOS[getAccesorioActual()];
+}
+
+// Dibuja el accesorio. Va en la mano, apuntando hacia arriba.
+function dibujarAccesorio(szId) {
+    var c = new createjs.Container();
+    var o = new createjs.Shape();
+    if (szId === "tabaco") {
+        o.graphics.beginFill("#6B4423").drawRoundRect(-3, -26, 6, 26, 3);
+        o.graphics.beginFill("#3E2714").drawRoundRect(-3, -8, 6, 8, 3);
+        o.graphics.beginFill("#FF8A3D").drawCircle(0, -26, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(0, -26, 1.6);
+    } else if (szId === "vape") {
+        o.graphics.beginFill("#2B2B33").drawRoundRect(-5, -30, 10, 30, 4);
+        o.graphics.beginFill("#4DD0E1").drawRoundRect(-3, -26, 6, 9, 2);
+        o.graphics.beginFill("#8E8E99").drawRoundRect(-4, -33, 8, 5, 2);
+    } else if (szId === "paleta") {
+        o.graphics.beginFill("#D9C7A3").drawRect(-1.5, -14, 3, 14);
+        o.graphics.beginFill("#FF5FA2").drawCircle(0, -22, 9);
+        o.graphics.beginFill("#FFFFFF").drawCircle(-3, -25, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(3, -19, 2.5);
+    } else if (szId === "helado") {
+        o.graphics.beginFill("#D9A05B").moveTo(-5, -12).lineTo(5, -12).lineTo(0, 0).closePath();
+        o.graphics.beginFill("#FFE3EC").drawCircle(0, -17, 7);
+        o.graphics.beginFill("#A8E6CF").drawCircle(-3, -24, 5.5);
+        o.graphics.beginFill("#FFD54A").drawCircle(2, -29, 4.5);
+        o.graphics.beginFill("#E8413F").drawCircle(3, -34, 2.2);
+    } else if (szId === "cafe") {
+        o.graphics.beginFill("#FFFFFF").drawRoundRect(-6, -20, 12, 20, 2);
+        o.graphics.beginFill("#8D5524").drawRoundRect(-7, -24, 14, 5, 2);
+        o.graphics.beginFill("#C94F3D").drawRect(-6, -14, 12, 4);
+    } else {
+        return c;
+    }
+    c.addChild(o);
+    return c;
+}
+
+function CShopPanel() {
+    var _oGroup;
+    var _oButClose;
+    var _oScroll = null, _iScrollMin = 0, _oFondoTienda = null, _oPanelTienda = null;
+
+    var ITEMS = [
+        { id: "neon", type: "skin", name: "NEÓN", price: 150, swatch: "#FF1744" },
+        { id: "oro", type: "skin", name: "ORO", price: 300, swatch: "#FFD94A" },
+        { id: "dulce", type: "skin", name: "DULCE", price: 200, swatch: "#FFB3D9" },
+        { id: "oceano", type: "skin", name: "OCÉANO", price: 250, swatch: "#00B4D8" },
+        { id: "clasico", type: "skin", name: "CLÁSICO", price: 0, swatch: "#FF8B58" },
+        { id: "aurora", type: "skin", name: "AURORA", price: 280, swatch: "#45B08A" },
+        { id: "lava", type: "skin", name: "LAVA", price: 320, swatch: "#D96120" },
+        { id: "selva", type: "skin", name: "SELVA", price: 240, swatch: "#4FA64F" },
+        { id: "cerezo", type: "skin", name: "CEREZO", price: 300, swatch: "#FF9CC0" },
+        { id: "acero", type: "skin", name: "ACERO", price: 260, swatch: "#C86B3A" },
+        { id: "vapor", type: "skin", name: "VAPOR", price: 340, swatch: "#C026D3" },
+        { id: "auroraviva", type: "skin", name: "AURORA VIVA", price: 700, swatch: "#6FD3A0", viva: true },
+        { id: "arcoirisvivo", type: "skin", name: "ARCOÍRIS VIVO", price: 900, swatch: "#F472B6", viva: true },
+        { id: "magmavivo", type: "skin", name: "MAGMA VIVO", price: 800, swatch: "#FF7043", viva: true },
+        { id: "atardecer", type: "bg", name: "Fondo ATARDECER", price: 250, swatch: "#FF9E6B" },
+        { id: "noche", type: "bg", name: "Fondo CIUDAD NOCHE", price: 400, swatch: "#283593" },
+        { id: "pradera", type: "bg", name: "Fondo ISLAS ÉPICAS", price: 0, swatch: "#7EC850" },
+        { id: "dronrojo", type: "drone", name: "Dron ROJO", price: 200, swatch: "#E53935" },
+        { id: "drondorado", type: "drone", name: "Dron DORADO", price: 450, swatch: "#FFD94A" },
+        { id: "fxestrellas", type: "fx", name: "Corte ESTRELLAS", price: 150, swatch: "#FF9ECF" },
+        { id: "fxfuego", type: "fx", name: "Corte FUEGO", price: 250, swatch: "#FF7043" },
+        { id: "seguir", type: "extra", name: "+1 SEGUIR por partida", price: 120, swatch: "#FFC93C" }
+    ];
+
+    function makeText(szText, iSize, szColor, x, y, szAlign) {
+        var oT = new createjs.Text(szText, iSize + "px " + FONT_GAME, szColor);
+        oT.x = x;
+        oT.y = y;
+        oT.textAlign = szAlign || "left";
+        oT.textBaseline = "middle";
+        _oGroup.addChild(oT);
+        return oT;
+    }
+
+    function makeButton(x, y, szLabel, bEquipped, oItem) {
+        var iW = 218, iH = 58;
+        var oBtn = new createjs.Container();
+        oBtn.x = x;
+        oBtn.y = y;
+        var oBg = new createjs.Shape();
+        oBg.graphics.beginFill(bEquipped ? "#8D6E00" : "#43A047").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBg.graphics.setStrokeStyle(2).beginStroke(bEquipped ? "#FFD94A" : "#2E7D32").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBtn.addChild(oBg);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#FFFFFF").drawRect(-iW / 2, -iH / 2, iW, iH);
+        oBtn.hitArea = oHit;
+        var oT = new createjs.Text(szLabel, "27px " + FONT_GAME, "#FFFFFF");
+        oT.textAlign = "center";
+        oT.textBaseline = "middle";
+        oBtn.addChild(oT);
+        oBtn.cursor = "pointer";
+        oBtn.on("click", function() {
+            s_oShopPanel._onItemTap(oItem);
+        });
+        _oGroup.addChild(oBtn);
+        return oBtn;
+    }
+
+    this._init = function() {
+        _oGroup = new createjs.Container();
+        _oScroll = null; _iScrollMin = 0;
+        s_oStage.addChild(_oGroup);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.6;
+        _oGroup.addChild(oFade);
+
+        var oPanel = new createjs.Shape();
+        _oPanelTienda = oPanel;
+        oPanel.graphics.beginFill("#1F2430").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        oPanel.graphics.setStrokeStyle(3).beginStroke("#FFC93C").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        _oGroup.addChild(oPanel);
+
+        // cabecera fija: no viaja al deslizar
+        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 100, "center").__fijo = true;
+        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 146, "center").__fijo = true;
+        if (typeof s_szShopMsg !== "undefined" && s_szShopMsg) {
+            makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+            s_szShopMsg = "";
+        }
+
+        var oSpriteClose = s_oSpriteLibrary.getSprite("but_exit");
+        _oButClose = new CGfxButton(CANVAS_WIDTH - 108, 100, oSpriteClose, _oGroup);
+        _oButClose.addEventListener(ON_MOUSE_UP, this._onClose, this);
+
+        var aOwned = getOwnedItems();
+        var szSkin = getItem("box_skin") || "clasico";
+        var szBg = getItem("box_bg") || "pradera";
+        var szDrone = getItem("box_drone") || "";
+        var szFx = getItem("box_fx") || "";
+        var iExtra = getExtraContinues();
+
+        // Las secciones se colocan una tras otra calculando la altura, no con
+        // numeros fijos. Antes "FONDOS", "DRON Y EFECTOS" y "PERSONAJES" caian
+        // encima de la ultima fila de la seccion anterior.
+        var ALTO_FILA = 44, HUECO_SECCION = 50;
+        var iCur = 212;
+        var oTiendaSelf = this;
+
+        // ---- BLOQUES: tarjetas con la paleta de verdad a la vista ----
+        makeText("BLOQUES (toca para equipar)", 24, "#4DD0E1", 96, iCur, "left");
+        var aPieles = [], pi;
+        for (pi = 0; pi < ITEMS.length; pi++) {
+            if (ITEMS[pi].type === "skin") { aPieles.push(ITEMS[pi]); }
+        }
+        var iPW = 136, iPG = 8, iPX = 96, iPH = 100, iPorFila = 5;
+        var iPY0 = iCur + 16;
+        for (pi = 0; pi < aPieles.length; pi++) {
+            (function(oIt, iIdx) {
+                var bOwn = (oIt.price === 0) || (aOwned.indexOf(oIt.id) !== -1);
+                var bEq = (szSkin === oIt.id);
+                var oC = new createjs.Container();
+                oC.x = iPX + (iIdx % iPorFila) * (iPW + iPG);
+                oC.y = iPY0 + Math.floor(iIdx / iPorFila) * (iPH + 8);
+
+                var oBgP = new createjs.Shape();
+                oBgP.graphics.beginFill(bOwn ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iPW, iPH, 12);
+                oBgP.graphics.setStrokeStyle(bEq ? 4 : 2).beginStroke(bEq ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iPW, iPH, 12);
+                oC.addChild(oBgP);
+
+                // la paleta real, en barritas: se ve lo que compras
+                var aPal = SKIN_PALETTES[oIt.id];
+                if (!aPal && SKINS_VIVAS[oIt.id]) { aPal = paletaViva(SKINS_VIVAS[oIt.id], 0); }
+                if (!aPal) { aPal = COLOR_GRADIENTS_STACKS; }
+                var oTira = new createjs.Shape(), nb = 7, bw = (iPW - 20) / nb;
+                for (var k = 0; k < nb; k++) {
+                    oTira.graphics.beginFill(aPal[Math.floor(k * aPal.length / nb) % aPal.length])
+                        .drawRect(10 + k * bw, 12, bw + 0.5, 30);
+                }
+                if (!bOwn) { oTira.alpha = 0.45; }
+                oC.addChild(oTira);
+
+                var oNmP = new createjs.Text(oIt.name, "17px " + FONT_GAME, bEq ? "#FFD94A" : "#FFFFFF");
+                oNmP.x = iPW / 2; oNmP.y = 56; oNmP.textAlign = "center"; oNmP.textBaseline = "middle";
+                oC.addChild(oNmP);
+
+                if (oIt.viva) {
+                    var oVv = new createjs.Text("● SE MUEVE", "12px " + FONT_GAME, "#7FE8C8");
+                    oVv.x = iPW / 2; oVv.y = 73; oVv.textAlign = "center"; oVv.textBaseline = "middle";
+                    oC.addChild(oVv);
+                }
+
+                var szEtP = bEq ? "EQUIPADO" : (bOwn ? "EQUIPAR" : oIt.price + " MON.");
+                var oPrP = new createjs.Text(szEtP, "15px " + FONT_GAME,
+                    bEq ? "#FFD94A" : (bOwn ? "#A8E6CF" : "#FFC93C"));
+                oPrP.x = iPW / 2; oPrP.y = oIt.viva ? 89 : 80;
+                oPrP.textAlign = "center"; oPrP.textBaseline = "middle";
+                oC.addChild(oPrP);
+
+                var oHP = new createjs.Shape();
+                oHP.graphics.beginFill("#FFFFFF").drawRect(0, 0, iPW, iPH);
+                oHP.alpha = 0.01;
+                oC.addChild(oHP);
+                oC.on("click", function() { oTiendaSelf._onItemTap(oIt); });
+                _oGroup.addChild(oC);
+            })(aPieles[pi], pi);
+        }
+        iCur = iPY0 + Math.ceil(aPieles.length / iPorFila) * (iPH + 8) + 36;
+
+        // ---- el resto, en filas, filtrando por tipo ----
+        var aSections = [
+            { label: "FONDOS", tipos: ["bg"] },
+            { label: "DRON Y EFECTOS", tipos: ["drone", "fx", "extra"] }
+        ];
+        for (var si = 0; si < aSections.length; si++) {
+            var oSec = aSections[si];
+            makeText(oSec.label, 24, "#4DD0E1", 96, iCur, "left");
+            var iRowY = iCur + 40;
+            for (var ii = 0; ii < ITEMS.length; ii++) {
+                var oItem = ITEMS[ii];
+                if (oSec.tipos.indexOf(oItem.type) === -1) { continue; }
+                var oSw = new createjs.Shape();
+                oSw.graphics.beginFill(oItem.swatch).drawRoundRect(96, iRowY - 14, 28, 28, 6);
+                _oGroup.addChild(oSw);
+                makeText(oItem.name, 25, "#FFFFFF", 146, iRowY, "left");
+
+                var szLabel;
+                var bEquipped = false;
+                var bOwned = aOwned.indexOf(oItem.id) !== -1;
+                if (oItem.type === "extra") {
+                    szLabel = iExtra >= 2 ? "MÁXIMO" : (oItem.price + " MON.");
+                } else if (!bOwned) {
+                    szLabel = oItem.price + " MON.";
+                } else if ((oItem.type === "bg" && szBg === oItem.id) || (oItem.type === "drone" && szDrone === oItem.id) || (oItem.type === "fx" && szFx === oItem.id)) {
+                    szLabel = "EQUIPADO";
+                    bEquipped = true;
+                } else {
+                    szLabel = "EQUIPAR";
+                }
+                makeButton(648, iRowY, szLabel, bEquipped, oItem);
+                iRowY += ALTO_FILA;
+            }
+            iCur = iRowY - ALTO_FILA + HUECO_SECCION;
+        }
+
+        // ---- PERSONAJES: retratos para tocar y cambiar el que trepa ----
+        var oPanelSelf = this;
+        makeText("PERSONAJES (el que trepa tu torre)", 26, "#4DD0E1", 96, iCur, "left");
+        var szChar = getPersonajeActual();
+        var iCellW = 128, iGapC = 8, iCellX = 96, iCellY = iCur + 16, iCellH = 126;
+        for (var ci = 0; ci < ORDEN_PERSONAJES.length; ci++) {
+            (function(szId, iIdx) {
+                var oDef = PERSONAJES[szId];
+                var bOwnC = (oDef.precio === 0) || (aOwned.indexOf("char_" + szId) !== -1);
+                var bEqC = (szChar === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iCellX + iIdx * (iCellW + iGapC);
+                oCell.y = iCellY;
+
+                var oBgC = new createjs.Shape();
+                oBgC.graphics.beginFill(bOwnC ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oBgC.graphics.setStrokeStyle(bEqC ? 4 : 2).beginStroke(bEqC ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oCell.addChild(oBgC);
+
+                var oMini = crearCuerpoPersonaje(szId, null);
+                oMini.x = iCellW / 2;
+                oMini.y = 84;
+                oMini.scaleX = oMini.scaleY = oDef.escala * 0.60;
+                if (!bOwnC) { oMini.alpha = 0.4; }
+                oCell.addChild(oMini);
+
+                var oNm = new createjs.Text(oDef.nombre, "16px " + FONT_GAME, bEqC ? "#FFD94A" : "#FFFFFF");
+                oNm.x = iCellW / 2; oNm.y = 98; oNm.textAlign = "center"; oNm.textBaseline = "middle";
+                oCell.addChild(oNm);
+
+                var szEt = bEqC ? "EQUIPADO" : (bOwnC ? "EQUIPAR" : oDef.precio + " MON.");
+                var oPr = new createjs.Text(szEt, "16px " + FONT_GAME, bEqC ? "#FFD94A" : (bOwnC ? "#A8E6CF" : "#FFC93C"));
+                oPr.x = iCellW / 2; oPr.y = 115; oPr.textAlign = "center"; oPr.textBaseline = "middle";
+                oCell.addChild(oPr);
+
+                var oHitC = new createjs.Shape();
+                oHitC.graphics.beginFill("#FFFFFF").drawRect(0, 0, iCellW, iCellH);
+                oHitC.alpha = 0.01;
+                oCell.addChild(oHitC);
+                oCell.on("click", function() { oPanelSelf._onCharTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_PERSONAJES[ci], ci);
+        }
+
+                // ---- ACCESORIOS: cada uno hace algo distinto ----
+        var szAcc = getAccesorioActual();
+        var iAccLbl = iCellY + iCellH + 26;
+        makeText("ACCESORIOS - " + ACCESORIOS[szAcc].efecto, 25, "#FFC93C", 96, iAccLbl, "left");
+        var iAW = 104, iAG = 7, iAX = 96, iAY = iAccLbl + 16, iAH = 108;
+        for (var ai = 0; ai < ORDEN_ACCESORIOS.length; ai++) {
+            (function(szId, iIdx) {
+                var oA = ACCESORIOS[szId];
+                var bOwnA = (oA.precio === 0) || (aOwned.indexOf("acc_" + szId) !== -1);
+                var bEqA = (szAcc === szId);
+                var oCl = new createjs.Container();
+                oCl.x = iAX + iIdx * (iAW + iAG);
+                oCl.y = iAY;
+                var oBgA = new createjs.Shape();
+                oBgA.graphics.beginFill(bOwnA ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iAW, iAH, 11);
+                oBgA.graphics.setStrokeStyle(bEqA ? 4 : 2).beginStroke(bEqA ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iAW, iAH, 11);
+                oCl.addChild(oBgA);
+                var oIc = dibujarAccesorio(szId);
+                oIc.x = iAW / 2; oIc.y = 62;
+                oIc.scaleX = oIc.scaleY = 1.25;
+                if (!bOwnA) { oIc.alpha = 0.4; }
+                oCl.addChild(oIc);
+                var oNa = new createjs.Text(oA.nombre.split(" ")[0], "15px " + FONT_GAME, bEqA ? "#FFD94A" : "#FFFFFF");
+                oNa.x = iAW / 2; oNa.y = 76; oNa.textAlign = "center"; oNa.textBaseline = "middle";
+                oCl.addChild(oNa);
+                var oPa = new createjs.Text(bEqA ? "EN USO" : (bOwnA ? "USAR" : oA.precio + " M."), "14px " + FONT_GAME,
+                                            bEqA ? "#FFD94A" : (bOwnA ? "#A8E6CF" : "#FFC93C"));
+                oPa.x = iAW / 2; oPa.y = 94; oPa.textAlign = "center"; oPa.textBaseline = "middle";
+                oCl.addChild(oPa);
+                var oHa = new createjs.Shape();
+                oHa.graphics.beginFill("#FFFFFF").drawRect(0, 0, iAW, iAH);
+                oHa.alpha = 0.01;
+                oCl.addChild(oHa);
+                oCl.on("click", function() { oPanelSelf._onAccTap(szId); });
+                _oGroup.addChild(oCl);
+            })(ORDEN_ACCESORIOS[ai], ai);
+        }
+
+        var iObjY = iAY + iAH + 26;
+        makeText("OBJETIVOS (recompensas en monedas)", 24, "#4DD0E1", 96, iObjY, "left");
+        var aDone = getObjDone();
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            var oObj = OBJECTIVES[oi];
+            var bDone = aDone.indexOf(oObj.id) !== -1;
+            makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 22, bDone ? "#A8E6CF" : "#CFD8DC", 96, iObjY + 26 + oi * 21, "left");
+        }
+        var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
+        this._montarDeslizable(iAltoTotal);
+        this._ponerBotonCerrar();
+    };
+
+    // Un boton CERRAR grande y siempre a la vista. La X de la esquina es
+    // facil de no ver en un movil, y mas con la tienda deslizandose.
+    this._ponerBotonCerrar = function() {
+        var oSelfC = this;
+        var oC = new createjs.Container();
+        oC.x = CANVAS_WIDTH / 2 + 120;
+        oC.y = 48 + 1264 - 52;
+        var fAn = 250, fAl = 86, fR = 26;
+        var oSom = new createjs.Shape();
+        oSom.graphics.beginFill("#8C2F2F").drawRoundRect(-fAn / 2, -fAl / 2 + 7, fAn, fAl, fR);
+        var oCara = new createjs.Container();
+        var oF = new createjs.Shape();
+        oF.graphics.beginFill("#E05252").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl, fR);
+        var oLz = new createjs.Shape();
+        oLz.graphics.beginFill("rgba(255,255,255,0.24)")
+            .drawRoundRect(-fAn / 2 + 9, -fAl / 2 + 7, fAn - 18, fAl * 0.34, fR * 0.7);
+        var oTx = new createjs.Text("✕  CERRAR", "34px " + FONT_GAME, "#FFFFFF");
+        oTx.textAlign = "center"; oTx.textBaseline = "middle"; oTx.y = 1;
+        oCara.addChild(oF, oLz, oTx);
+        oC.addChild(oSom, oCara);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#000").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl + 10, fR);
+        oC.hitArea = oHit;
+        oC.cursor = "pointer";
+        oC.on("mousedown", function() { oCara.y = 7; });
+        oC.on("pressup", function() { oCara.y = 0; oSelfC._onClose(); });
+        oC.__fijo = true;
+        _oGroup.addChild(oC);
+    };
+
+    // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
+    // El fondo, el panel y la X se quedan quietos; lo demas viaja.
+    this._montarDeslizable = function(iAltoTotal) {
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 104;
+        var iVisible = iTopeAbajo - iTopeArriba;
+        _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
+        if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
+
+        _oScroll = new createjs.Container();
+        var oBtCerrar = (_oButClose && _oButClose.getButton) ? _oButClose.getButton() : null;
+        var aMover = [], i;
+        for (i = 0; i < _oGroup.numChildren; i++) {
+            var oH = _oGroup.getChildAt(i);
+            if (oH === _oFondoTienda || oH === _oPanelTienda || oH === oBtCerrar) { continue; }
+            if (oH.__fijo) { continue; }
+            aMover.push(oH);
+        }
+        for (i = 0; i < aMover.length; i++) {
+            _oGroup.removeChild(aMover[i]);
+            _oScroll.addChild(aMover[i]);
+        }
+        var oMasc = new createjs.Shape();
+        oMasc.graphics.beginFill("#000").drawRect(48, iTopeArriba, CANVAS_WIDTH - 96, iVisible);
+        _oScroll.mask = oMasc;
+        _oGroup.addChildAt(_oScroll, _oGroup.numChildren);
+
+        // la X siempre encima del contenido
+        if (_oButClose && _oButClose.getButton) {
+            var oBt = _oButClose.getButton();
+            if (oBt && oBt.parent === _oGroup) { _oGroup.setChildIndex(oBt, _oGroup.numChildren - 1); }
+        }
+
+        var fY0 = 0, fS0 = 0, bArr = false;
+        _oScroll.on("mousedown", function(e) { fY0 = e.stageY; fS0 = _oScroll.y; bArr = false; });
+        _oScroll.on("pressmove", function(e) {
+            var d = e.stageY - fY0;
+            if (Math.abs(d) > 6) { bArr = true; }
+            var y = fS0 + d;
+            if (y > 0) { y = 0; }
+            if (y < _iScrollMin) { y = _iScrollMin; }
+            _oScroll.y = y;
+        });
+        var oSep = new createjs.Shape();
+        oSep.graphics.beginFill("rgba(255,201,60,0.28)").drawRect(70, iTopeAbajo + 6, CANVAS_WIDTH - 140, 2);
+        oSep.__fijo = true;
+        _oGroup.addChild(oSep);
+        var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
+        oPista.x = CANVAS_WIDTH / 2 - 160; oPista.y = iTopeAbajo + 52; oPista.textAlign = "center";
+        oPista.__fijo = true;
+        _oGroup.addChild(oPista);
+    };
+
+    this._onItemTap = function(oItem) {
+        var aOwned = getOwnedItems();
+        var bOwned = aOwned.indexOf(oItem.id) !== -1;
+
+        if (oItem.type === "extra") {
+            var iExtra = getExtraContinues();
+            if (iExtra >= 2) {
+                s_szShopMsg = "Ya tienes el máximo de SEGUIR extra";
+            } else if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                saveItem("box_extra_cont", iExtra + 1);
+                s_szShopMsg = "¡Comprado! Ahora tienes " + (iExtra + 1) + " SEGUIR extra";
+            }
+        } else if (!bOwned) {
+            if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                aOwned.push(oItem.id);
+                setOwnedItems(aOwned);
+                this._equip(oItem);
+                s_szShopMsg = "¡Comprado y equipado!";
+            }
+        } else {
+            this._equip(oItem);
+            s_szShopMsg = "¡Equipado!";
+        }
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onAccTap = function(szId) {
+        var oA = ACCESORIOS[szId];
+        var aOw = getOwnedItems();
+        var bOw = (oA.precio === 0) || (aOw.indexOf("acc_" + szId) !== -1);
+        if (!bOw) {
+            if (getCoins() < oA.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oA.nombre;
+                playSound("click", 1, false); this.unload(); s_oShopPanel = new CShopPanel(); return;
+            }
+            setCoins(getCoins() - oA.precio);
+            aOw.push("acc_" + szId);
+            setOwnedItems(aOw);
+            s_szShopMsg = "\u00a1" + oA.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = oA.efecto;
+        }
+        saveItem("box_acc", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onCharTap = function(szId) {
+        var oDef = PERSONAJES[szId];
+        var aOwnedC = getOwnedItems();
+        var bOwnC = (oDef.precio === 0) || (aOwnedC.indexOf("char_" + szId) !== -1);
+        if (!bOwnC) {
+            if (getCoins() < oDef.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oDef.nombre;
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            setCoins(getCoins() - oDef.precio);
+            aOwnedC.push("char_" + szId);
+            setOwnedItems(aOwnedC);
+            s_szShopMsg = "\u00a1" + oDef.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = "\u00a1" + oDef.nombre + " a trepar!";
+        }
+        saveItem("box_char", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._equip = function(oItem) {
+        if (oItem.type === "skin") {
+            saveItem("box_skin", oItem.id);
+            applyEquippedSkin();
+        } else if (oItem.type === "bg") {
+            saveItem("box_bg", oItem.id);
+        } else if (oItem.type === "drone") {
+            saveItem("box_drone", oItem.id);
+        } else if (oItem.type === "fx") {
+            saveItem("box_fx", oItem.id);
+        }
+    };
+
+    this._onClose = function() {
+        playSound("click", 1, false);
+        this.unload();
+    };
+
+    this.unload = function() {
+        if (_oButClose) {
+            _oButClose.unload();
+            _oButClose = null;
+        }
+        if (_oGroup) {
+            s_oStage.removeChild(_oGroup);
+            _oGroup = null;
+        }
+        if (s_oMenu && s_oMenu.refreshMenuCoins) {
+            s_oMenu.refreshMenuCoins();
+        }
+        s_oShopPanel = null;
+    };
+
+    this._init();
+}
+
+var s_oShopPanel;
+var s_szShopMsg = "";
+
+/* ==== classes/CCreditsPanel.js ==== */
+function CCreditsPanel() {
+    var properties;
+    var table;
+    var module;
+    var lightPosition;
+    var cameraPosition;
+    var target;
+    var style;
+    var object;
+    var currentShadingPosition;
+    var doc;
+    var _0x3fc6xc = 0;
+    this._init = function() {
+        doc = new createjs.Container;
+        s_oStage["addChild"](doc);
+        var READY = new createjs.Shape;
+        READY["graphics"]["beginFill"]("black")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        READY["alpha"] = 0.6;
+        doc["addChild"](READY);
+        var props = s_oSpriteLibrary["getSprite"]("msg_box");
+        properties = createBitmap(props);
+        properties["x"] = CANVAS_WIDTH_HALF;
+        properties["y"] = CANVAS_HEIGHT_HALF;
+        properties["regX"] = props["width"] * 0.5;
+        properties["regY"] = props["height"] * 0.5;
+        doc["addChild"](properties);
+        target = new createjs.Shape;
+        target["graphics"]["beginFill"]("#0f0f0f")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        target["alpha"] = 0.01;
+        target["on"]("click", this._onLogoButRelease);
+        target["cursor"] = "pointer";
+        doc["addChild"](target);
+        var globals = new createjs.Shape;
+        globals["graphics"]["beginFill"]("#0f0f0f")["drawRect"](CANVAS_WIDTH - EDGEBOARD_X * 2, CANVAS_HEIGHT - EDGEBOARD_Y * 2, EDGEBOARD_X * 2, EDGEBOARD_Y * 2);
+        globals["alpha"] = 0.01;
+        globals["on"]("click", this["secret"]);
+        globals["cursor"] = "pointer";
+        doc["addChild"](globals);
+        var options = s_oSpriteLibrary["getSprite"]("but_exit");
+        currentShadingPosition = {
+            x: CANVAS_WIDTH * 0.5 + 330,
+            y: 510
+        };
+        module = new CGfxButton(currentShadingPosition["x"], currentShadingPosition["y"], options, doc);
+        module["addEventListener"](ON_MOUSE_UP, this["unload"], this);
+        cameraPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        cameraPosition["textAlign"] = "center";
+        cameraPosition["textBaseline"] = "alphabetic";
+        cameraPosition["x"] = CANVAS_WIDTH / 2;
+        cameraPosition["y"] = 560;
+        cameraPosition["outline"] = 1;
+        doc["addChild"](cameraPosition);
+        lightPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR);
+        lightPosition["textAlign"] = "center";
+        lightPosition["textBaseline"] = "alphabetic";
+        lightPosition["x"] = cameraPosition["x"];
+        lightPosition["y"] = cameraPosition["y"];
+        doc["addChild"](lightPosition);
+        options = s_oSpriteLibrary["getSprite"]("logo_ctl");
+        table = createBitmap(options);
+        table["regX"] = options["width"] / 2;
+        table["regY"] = options["height"] / 2;
+        table["x"] = CANVAS_WIDTH / 2;
+        table["y"] = cameraPosition["y"] + 100;
+        doc["addChild"](table);
+        object = new createjs.Text("www.institutjacon.com", "50px " + FONT_GAME, TEXT_COLOR_STROKE);
+        object["textAlign"] = "center";
+        object["textBaseline"] = "alphabetic";
+        object["x"] = CANVAS_WIDTH / 2;
+        object["y"] = cameraPosition["y"] + 240;
+        object["outline"] = 1;
+        doc["addChild"](object);
+        style = new createjs.Text("www.institutjacob.com", "50px " + FONT_GAME, TEXT_COLOR);
+        style["textAlign"] = "center";
+        style["textBaseline"] = "alphabetic";
+        style["x"] = object["x"];
+        style["y"] = object["y"];
+        doc["addChild"](style);
+    };
+    this["secret"] = function() {
+        if(_0x3fc6xc === 5) {
+            var style = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR);
+            style["textAlign"] = "center";
+            style["textBaseline"] = "alphabetic";
+            style["lineWidth"] = 500;
+            var font = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+            font["textAlign"] = "center";
+            font["textBaseline"] = "alphabetic";
+            font["lineWidth"] = 500;
+            font["outline"] = 1;
+            var table = new createjs.Container;
+            table["addChild"](style);
+            table["addChild"](font);
+            table["x"] = CANVAS_WIDTH_HALF;
+            table["y"] = -style["getBounds"]()["height"];
+            doc["addChild"](table);
+            createjs["Tween"]["get"](table)["to"]({
+                y: CANVAS_HEIGHT_HALF + 300
+            }, 1000, createjs["Ease"]["bounceOut"])["wait"](3000)["to"]({
+                alpha: 0
+            }, 1000, createjs["Ease"]["cubicOut"])["call"](function() {
+                doc["removeChild"](style);
+                _0x3fc6xc = 0;
+            });
+        }
+        _0x3fc6xc++;
+    };
+    this["unload"] = function() {
+        target["off"]("click", this._onLogoButRelease);
+        module["unload"]();
+        module = null;
+        s_oStage["removeChild"](doc);
+    };
+    this["_onLogoButRelease"] = function() {
+        console.log("button_logo");
+    };
+    this._init();
+};
+/* ==== classes/CPause.js ==== */
+function CPause() {
+
+    var _oContainer;
+    var _oFade;
+
+    this._init = function() {
+        var oContainer = new createjs.Container();
+        oContainer.alpha = 0;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        var oHitArea = new createjs.Shape();
+        oHitArea.graphics.beginFill("#0f0f0f").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oFade.hitArea = oHitArea;
+        _oFade.on("click", function() {});
+
+        oContainer.addChild(_oFade);
+
+        var oPauseTextStroke = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, "#000000");
+        oPauseTextStroke.x = CANVAS_WIDTH * 0.5;
+        oPauseTextStroke.y = CANVAS_HEIGHT * 0.5 - 130;
+        oPauseTextStroke.textAlign = "center";
+        oPauseTextStroke.outline = 5;
+        oContainer.addChild(oPauseTextStroke);
+
+        var oPauseText = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, TEXT_COLOR);
+        oPauseText.x = oPauseTextStroke.x;
+        oPauseText.y = oPauseTextStroke.y;
+        oPauseText.textAlign = "center";
+        oContainer.addChild(oPauseText);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+        var oButContinue;
+        oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 70, oSpriteContinue, oContainer);
+        oButContinue.addEventListenerWithParams(ON_MOUSE_UP, this._onLeavePause, this, oContainer);
+
+        s_oStage.addChild(oContainer);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.quartOut);
+
+    };
+
+    this.unload = function() {
+        _oFade.off("click", function() {});
+        s_oStage.removeChild(_oContainer);
+    };
+
+    this._onLeavePause = function(oContainer) {
+        createjs.Tween.get(oContainer).to({
+            alpha: 0
+        }, 300, createjs.quartIn).call(function() {
+            s_oInterface.unloadPause();
+            s_oGame.unpause(true);
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CAreYouSurePanel.js ==== */
+function CAreYouSurePanel(oParentContainer) {
+    var _oMsgStroke;
+    var _oMsg;
+    var _oButYes;
+    var _oButNo;
+    var _oContainer;
+    var _oParentContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oContainer.alpha = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oContainer.addChild(oFade);
+
+        var oSprite = s_oSpriteLibrary.getSprite('msg_box');
+
+        var oBg = createBitmap(oSprite);
+        oBg.x = CANVAS_WIDTH_HALF;
+        oBg.y = CANVAS_HEIGHT_HALF;
+        oBg.regX = oSprite.width * 0.5;
+        oBg.regY = oSprite.height * 0.5;
+        _oContainer.addChild(oBg);
+
+        _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oMsgStroke.x = CANVAS_WIDTH / 2;
+        _oMsgStroke.y = 550;
+        _oMsgStroke.textAlign = "center";
+        _oMsgStroke.textBaseline = "middle";
+        _oMsgStroke.outline = 1;
+        _oContainer.addChild(_oMsgStroke);
+
+        _oMsg = new createjs.Text(_oMsgStroke.text, "80px " + FONT_GAME, TEXT_COLOR);
+        _oMsg.x = _oMsgStroke.x;
+        _oMsg.y = _oMsgStroke.y;
+        _oMsg.textAlign = "center";
+        _oMsg.textBaseline = "middle";
+        _oContainer.addChild(_oMsg);
+
+        _oContainer.on("click", function() {});
+
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
+
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
+        _oButNo.pulseAnimation();
+    };
+
+    this.show = function() {
+        s_oGame.unpause(false);
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, 500, createjs.Ease.cubicOut);
+    };
+
+    this._onButYes = function() {
+        s_oGame.unpause(true);
+        this.unload();
+        s_oGame.onExit();
+    };
+
+    this._onButNo = function() {
+        var oParent = this;
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 0
+        }, 500, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unpause(true);
+            oParent.unload();
+        });
+    };
+
+    this.unload = function() {
+        _oButYes.unload();
+        _oButYes = null;
+
+        _oButNo.unload();
+        _oButNo = null;
+
+        _oContainer.removeAllEventListeners();
+
+        s_oStage.removeChild(_oContainer);
+    };
+
+    _oParentContainer = oParentContainer;
+
+    this._init();
+}
+/* ==== classes/CVector2.js ==== */
+function CVector2(iX, iY) {
+
+    var x;
+    var y;
+
+    this._init = function(iX, iY) {
+        x = iX;
+        y = iY;
+    };
+    this.add = function(vx, vy) {
+        x += vx;
+        y += vy;
+    };
+    this.addV = function(v) {
+        x += v.getX();
+        y += v.getY();
+    };
+    this.scalarDivision = function(n) {
+        x /= n;
+        y /= n;
+    };
+    this.subtract = function(v) {
+        x -= v.getX();
+        y -= v.getY();
+    };
+    this.scalarProduct = function(n) {
+        x *= n;
+        y *= n;
+    };
+    this.invert = function() {
+        x *= -1;
+        y *= -1;
+    };
+    this.dotProduct = function(v) {
+        return (x * v.getX() + y * v.getY());
+    };
+    this.set = function(fx, fy) {
+        x = fx;
+        y = fy;
+    };
+    this.setV = function(v) {
+        x = v.getX();
+        y = v.getY();
+    };
+    this.length = function() {
+        return Math.sqrt(x * x + y * y);
+    };
+    this.length2 = function() {
+        return x * x + y * y;
+    };
+    this.normalize = function() {
+        var len = this.length();
+        if (len > 0) {
+            x /= len;
+            y /= len;
+        }
+    };
+
+    this.angleBetweenVectors = function(v2) {
+        var iAngle = Math.acos(this.dotProduct(v2) / (this.length() * v2.length()));
+        if (isNaN(iAngle) === true) {
+            return 0;
+        } else {
+            return iAngle;
+        }
+    };
+
+    this.getNormalize = function(outV) {
+        var len = this.length();
+        outV.set(x, y);
+        outV.normalize();
+    };
+    this.rot90CCW = function() {
+        var a = x;
+        x = -y;
+        y = a;
+    };
+    this.rot90CW = function() {
+        var a = x;
+        x = y;
+        y = -a;
+    };
+    this.getRotCCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CCW();
+    };
+    this.getRotCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CW();
+    };
+    this.ceil = function() {
+        x = Math.ceil(x);
+        y = Math.ceil(y);
+    };
+    this.round = function() {
+        x = Math.round(x);
+        y = Math.round(y);
+    };
+    this.toString = function() {
+        return "Vector2: " + x + ", " + y;
+    };
+    this.print = function() {
+        trace("Vector2: " + x + ", " + y + "");
+    };
+    this.getX = function() {
+        return x;
+    };
+    this.getY = function() {
+        return y;
+    };
+
+    this.rotate = function(iAngle) {
+        var fNewX = x;
+        var fNewY = y;
+
+        x = fNewX * Math.cos(iAngle) + fNewY * Math.sin(iAngle);
+        y = fNewX * (-Math.sin(iAngle)) + fNewY * Math.cos(iAngle);
+    };
+
+    this._init(iX, iY);
+}
+/* ==== classes/CEdge.js ==== */
+function CEdge(xA, yA, xB, yB, oInfo) {
+    //--------------------
+    // Attributes
+    var m_pA = null;
+    var m_pB = null;
+    var m_pCenter = null;
+    var m_pProj = null;
+    var m_vNormal = null;
+    var _oInfo = null;
+
+    var LENGTH_NORMAL = 5;
+
+    //--------------------
+    // Methods
+    this._init = function(xA, yA, xB, yB, oInfo) {
+        this.set(xA, yA, xB, yB);
+        _oInfo = oInfo;
+    };
+
+    this.destroy = function() {
+        m_pA = null;
+        m_pB = null;
+        m_pCenter = null;
+        m_pProj = null;
+        m_vNormal = null;
+    };
+
+    this.render = function(oLineDraw) {
+        oLineDraw.moveTo(m_pA.x, m_pA.y);
+        oLineDraw.lineTo(m_pB.x, m_pB.y);
+    };
+
+    this.toString = function(sz) {
+        trace(sz + " " + m_pA.x + " " + m_pA.y + " " + m_pB.x + " " + m_pB.y);
+    };
+
+    this.add = function(vAdd) {
+        m_pA.addV(vAdd);
+        m_pB.addV(vAdd);
+    };
+
+    this.set = function(xA, yA, xB, yB) {
+        m_pA = new CVector2();
+        m_pB = new CVector2();
+        m_pA.set(xA, yA);
+        m_pB.set(xB, yB);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.scale = function(iVal) {
+        m_pA.scalarProduct(iVal);
+        m_pB.scalarProduct(iVal);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.calculateNormal = function() {
+        m_vNormal = null;
+        m_vNormal = new CVector2();
+        m_vNormal.setV(m_pB);
+        m_vNormal.subtract(m_pA);
+        m_vNormal.rot90CCW();
+        m_vNormal.normalize();
+    };
+
+    this.calculateCenter = function() {
+        m_pCenter = null;
+        m_pCenter = centerBetweenPointsV2(m_pA, m_pB);
+
+        m_pProj = new CVector2();
+        m_pProj.setV(m_vNormal);
+        m_pProj.scalarProduct(LENGTH_NORMAL);
+        m_pProj.addV(m_pCenter);
+    };
+
+    this.getPointA = function() {
+        return m_pA;
+    };
+
+    this.m_pCenter = function() {
+        return m_pCenter;
+    };
+
+    this.getPointB = function() {
+        return m_pB;
+    };
+
+    this.getNormal = function() {
+        return m_vNormal;
+    };
+
+    this.getInfo = function() {
+        return oInfo;
+    };
+
+    this.toString = function() {
+        return "A: " + m_pA.toString() + " B: " + m_pB.toString() + " oInfo: " + _oInfo;
+    };
+
+    this.renderNormal = function(oLineDraw) {
+        oLineDraw.moveTo(m_pCenter.x, m_pCenter.y);
+        oLineDraw.lineTo(m_pProj.x, m_pProj.y);
+    };
+
+    this._init(xA, yA, xB, yB, oInfo);
+
+    return this;
+}
+/* ==== classes/CScoreBoard.js ==== */
+function CScoreBoard(oParentContainer) {
+
+    var _pContainerPos;
+    var _pBestScorePos;
+    var _oScoreText;
+    var _oScoreTextStroke;
+    var _oBestScore;
+    var _oBestScoreStroke;
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oContainerScore;
+    var _oContainerBest;
+    var _oBestLight;
+
+
+    this._init = function() {
+
+        _oContainerScore = new createjs.Container();
+        _oContainerBest = new createjs.Container();
+        _oContainerBest.x = -360;
+        _oContainerBest.y = 120;
+
+        _pContainerPos = {
+            x: CANVAS_WIDTH * 0.5,
+            y: 61
+        };
+        _oContainer = new createjs.Container();
+        _oContainer.x = _pContainerPos.x;
+        _oContainer.y = _pContainerPos.y;
+        _oParentContainer.addChild(_oContainer);
+
+        _oContainer.addChild(_oContainerBest, _oContainerScore);
+
+        _oScoreTextStroke = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oScoreTextStroke.textAlign = "center";
+        _oScoreTextStroke.textBaseline = "middle";
+        _oScoreTextStroke.x = -7;
+        _oScoreTextStroke.outline = 3;
+        _oContainerScore.addChild(_oScoreTextStroke);
+
+        _oScoreText = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR);
+        _oScoreText.textAlign = "center";
+        _oScoreText.textBaseline = "middle";
+        _oScoreText.x = _oScoreTextStroke.x;
+        _oContainerScore.addChild(_oScoreText);
+
+        var oSpriteScore = s_oSpriteLibrary.getSprite("bg_score");
+        var oScore = createBitmap(oSpriteScore);
+        oScore.regX = oSpriteScore.width * 0.5;
+        oScore.regY = oSpriteScore.height * 0.5;
+        _oContainerScore.addChild(oScore);
+        _oContainerScore.x = -360;
+
+        _oBestScoreStroke = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oBestScoreStroke.textAlign = "center";
+        _oBestScoreStroke.textBaseline = "middle";
+        _oBestScoreStroke.outline = 3;
+        _oBestScoreStroke.x = -5;
+        _oContainerBest.addChild(_oBestScoreStroke);
+
+        _oBestScore = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR);
+        _oBestScore.textAlign = "center";
+        _oBestScore.textBaseline = "middle";
+        _oBestScore.x = _oBestScoreStroke.x;
+        _oContainerBest.addChild(_oBestScore);
+        _pBestScorePos = {
+            x: _oContainerBest.x,
+            y: 0
+        };
+
+        var oBest = this.createStar();
+        _oContainerBest.addChild(oBest);
+
+        _oBestLight = this.createStar();
+        _oBestLight.visible = false;
+        _oBestLight.alpha = 0;
+        _oContainerBest.addChild(_oBestLight);
+    };
+
+    this.createStar = function() {
+        var oSpriteBest = s_oSpriteLibrary.getSprite("bg_bestscore");
+
+        var oData = {
+            images: [oSpriteBest],
+            // width, height & registration point of each sprite
+            frames: {
+                width: oSpriteBest.width / 2,
+                height: oSpriteBest.height,
+                regX: (oSpriteBest.width / 2) / 2,
+                regY: oSpriteBest.height / 2
+            },
+            animations: {
+                normal: [0],
+                active: [1]
+            }
+        };
+        var oSpriteSheet = new createjs.SpriteSheet(oData);
+
+        var oBest = createSprite(oSpriteSheet, "normal", (oSpriteSheet.width / 2) / 2, oSpriteSheet.height / 2, oSpriteSheet.width / 2, oSpriteSheet.height);
+        oBest.y = -5;
+        oBest.x = 5;
+
+        return oBest;
+    };
+
+    this.getStartPosScore = function() {
+        return _pContainerPos;
+    };
+
+    this.getStartPosBestScore = function() {
+        return _pBestScorePos;
+    };
+
+    this.setBestScorePos = function(iX, iY) {
+        _oContainerBest.x = iX;
+        _oContainerBest.y = iY;
+    };
+
+    this.setPosScore = function(iX, iY) {
+        _oContainer.x = iX;
+        _oContainer.y = iY;
+    };
+
+    this.refreshTextBestScore = function(iScore, bAnim) {
+        _oBestScore.text = iScore;
+        _oBestScoreStroke.text = iScore;
+        if (bAnim) {
+            //            _oBestScore.color = TEXT_COLOR_BEST_SORE;
+            _oBestLight.visible = true;
+            createjs.Tween.get(_oBestLight, {
+                override: true
+            }).to({
+                    alpha: 1
+                },
+                250, createjs.Ease.cubicOut).to({
+                alpha: 0
+            }, 250, createjs.Ease.cubicIn).set({
+                visible: false
+            });
+        }
+    };
+
+    this.refreshTextScore = function(iScore) {
+        _oScoreText.text = iScore;
+        _oScoreTextStroke.text = iScore;
+    };
+
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CStack.js ==== */
+function CStack(oInfo, oColor, aEdge, oParentContainer) {
+
+    var _aEdges;
+    var _aEdgesLDRU;
+    var _aEdgesLURD;
+    var _aEdgesDepth;
+    var _aLimitPosition;
+    var _vDir;
+    var _iControlDir = 0;
+    var _iID;
+    var _aLocalEdge;
+
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oLines;
+    var _oDepth;
+    var _oColor;
+
+    var _bCached = false;
+    var _oWindows;
+    var _fFrenteX = 0;
+    var _fFrenteY = 0;
+    var _fIzqX = 0;
+    var _fIzqY = 0;
+    var _aWindowSeed;
+    var _bPerfectFloor = false;
+    var _aVecinoPerfectLocal = [];
+    var _aEdgesWindows = null;
+    var _aVentanasLocal = [];
+    var _iLitCount = 0;
+    var _bGritando = false;
+    var _iVentanaGrito = -1;
+    var _iGritoInicio = 0;
+    var _oGritoLis = null;
+    var _bCelebrando = false;
+    var _iCelebraInicio = 0;
+    var _oCelebraLis = null;
+    var _oThisStack = this;
+
+    this._init = function(oInfo, oColor, aEdge) {
+        _oContainer = new createjs.Container();
+        _oParentContainer.addChild(_oContainer);
+        _oLines = new createjs.Shape();
+        _oDepth = new createjs.Shape();
+        _oWindows = new createjs.Shape();
+        _aWindowSeed = [];
+        for (var iW = 0; iW < 32; iW++) {
+            _aWindowSeed.push(Math.random());
+        }
+        _oColor = oColor;
+        _iControlDir = oInfo.dir;
+        _vDir = new CVector2(DIRECTION_STACKS[oInfo.dir].x, DIRECTION_STACKS[oInfo.dir].y);
+        _aLimitPosition = new Array();
+
+        this.setPosition(oInfo.x, oInfo.y);
+
+        this.setEdges(aEdge, {
+            x: _oContainer.x,
+            y: _oContainer.y
+        });
+
+        this.updateSize();
+        _oContainer.addChild(_oLines);
+        _oContainer.addChild(_oDepth);
+        _oContainer.addChild(_oWindows);
+    };
+
+    this.setLimitPosition = function(aLimit) {
+        for (var i = 0; i < aLimit.length; i++) {
+            _aLimitPosition.push(aLimit[i]);
+        }
+    };
+
+    this.getLimitPosition = function(i) {
+        return _aLimitPosition[i];
+    };
+
+    this.getAllLimitPosition = function() {
+        return _aLimitPosition;
+    };
+
+    this.getLeftDownAndRightUpEdges = function() {
+        return _aEdgesLDRU;
+    };
+
+    this.getLeftUpAndRightDownEdges = function() {
+        return _aEdgesLURD;
+    };
+
+    this.setDir = function(vDir) {
+        _vDir.set(vDir.x, vDir.y);
+    };
+
+    this.getDir = function() {
+        return _vDir;
+    };
+
+    this.isVisible = function() {
+        return _oContainer.visible;
+    };
+
+    this.setVisible = function(bVal) {
+        _oContainer.visible = bVal;
+    };
+
+    this.getPosLocal = function() {
+        return _oParentContainer.localToGlobal(_oContainer.x, _oContainer.y);
+    };
+
+    this.getDirID = function() {
+        return _iControlDir;
+    };
+
+    this.getID = function() {
+        return _iID;
+    };
+
+    this.setID = function(iVal) {
+        _iID = iVal;
+    };
+
+    this.cacheStack = function() {
+        //        var oResult = BoundingBoxEdge(_aEdges);
+        //
+        //        _oContainer.cache(-oResult.xMin, -oResult.yMin, oResult.xMax*2, oResult.yMax*2);
+        //
+        //        _bCached = true;
+    };
+
+    this.updateCache = function() {
+        if (!_bCached) {
+            return;
+        }
+        _oLines.updateCache();
+        _oDepth.updateCache();
+    };
+
+    this.updateSize = function() {
+        this.createGraph(_aEdges, _oColor);
+        this.createDepthEdge();
+        this.updateDepthEffect(_aEdgesDepth, _oColor, true);
+    };
+
+    this.createDepthEdge = function() {
+        _aEdgesDepth = new Array();
+
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointA().getX(),
+            y: _aEdges[1].getPointA().getY()
+        }); //RIGHTDOWN
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointB().getX(),
+            y: _aEdges[1].getPointB().getY()
+        }); //CENTER
+        _aEdgesDepth.push({
+            x: _aEdges[2].getPointB().getX(),
+            y: _aEdges[2].getPointB().getY()
+        }); //LEFTDOWN
+        _aEdgesDepth.push({
+            x: _aEdges[2].getPointB().getX(),
+            y: _aEdges[2].getPointB().getY() + STACK_DEPTH_SIZE
+        }); //LEFTDOWN ISOMETRIC
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointB().getX(),
+            y: _aEdges[1].getPointB().getY() + STACK_DEPTH_SIZE
+        }); //CENTER ISOMETRIC
+        _aEdgesDepth.push({
+            x: _aEdges[1].getPointA().getX(),
+            y: _aEdges[1].getPointA().getY() + STACK_DEPTH_SIZE
+        }); //RIGHTDOWN ISOMETRIC
+    };
+
+    this.updateDepthEffect = function(aEdge, oColor, bLuminance) {
+
+        if (bLuminance) {
+            _oColor.depth = colorLuminance(_oColor.plane, DEPTH_LUMINANCE);
+        }
+        _oDepth.graphics.clear();
+        if (SHOW_EDGES) {
+            _oDepth.graphics.beginStroke(oColor.depth);
+        }
+        if (SHOW_FILL) {
+            _oDepth.graphics.beginFill(oColor.depth);
+        }
+        _oDepth.graphics.setStrokeStyle(_oColor.width);
+        for (var i = 0; i < aEdge.length; i++) {
+            _oDepth.graphics.lineTo(aEdge[i].x, aEdge[i].y);
+        }
+
+        _oDepth.graphics.closePath();
+        _oDepth.x = -_oContainer.x;
+        _oDepth.y = -_oContainer.y;
+
+        _oThisStack.updateWindows(aEdge);
+    };
+
+    // Pinta las ventanas sobre las dos caras visibles del bloque.
+    // aEdge trae 6 puntos: [0]=derecha arriba, [1]=esquina del frente, [2]=izquierda arriba
+    this.updateWindows = function(aEdge) {
+        if (!_oWindows) {
+            return;
+        }
+        _oWindows.graphics.clear();
+        _oWindows.x = -_oContainer.x;
+        _oWindows.y = -_oContainer.y;
+        _aVecinoPerfectLocal = [];
+        _aVentanasLocal = [];
+        _iLitCount = 0;
+        if (!aEdge || aEdge.length < 3) {
+            return;
+        }
+        _aEdgesWindows = aEdge;
+        // aEdge[1] es la esquina del frente: la pared que da hacia el jugador
+        _fFrenteX = aEdge[1].x;
+        _fFrenteY = aEdge[1].y;
+        _fIzqX = aEdge[2].x;
+        _fIzqY = aEdge[2].y;
+        if (!SHOW_WINDOWS) {
+            return;
+        }
+        _oThisStack.drawFaceWindows(aEdge[0], aEdge[1], 0);
+        _oThisStack.drawFaceWindows(aEdge[1], aEdge[2], 16);
+    };
+
+    this.drawFaceWindows = function(oA, oB, iSeedOffset) {
+        var fDx = oB.x - oA.x;
+        var fDy = oB.y - oA.y;
+        var fLen = Math.sqrt(fDx * fDx + fDy * fDy);
+        var iCount = Math.floor(fLen / WINDOW_SPACING);
+        if (iCount < 1) {
+            return;
+        }
+        if (iCount > WINDOW_MAX_PER_FACE) {
+            iCount = WINDOW_MAX_PER_FACE;
+        }
+        for (var i = 0; i < iCount; i++) {
+            var fT0 = (i + 0.26) / iCount;
+            var fT1 = (i + 0.74) / iCount;
+            var fX0 = oA.x + fDx * fT0;
+            var fY0 = oA.y + fDy * fT0;
+            var fX1 = oA.x + fDx * fT1;
+            var fY1 = oA.y + fDy * fT1;
+            var fSeed = _aWindowSeed[(i + iSeedOffset) % _aWindowSeed.length];
+            var bLit = _bPerfectFloor || (fSeed < WINDOW_LIT_CHANCE);
+
+            _oWindows.graphics.beginFill(bLit ? WINDOW_COLOR_ON : WINDOW_COLOR_OFF)
+                .moveTo(fX0, fY0 + WINDOW_TOP_INSET)
+                .lineTo(fX1, fY1 + WINDOW_TOP_INSET)
+                .lineTo(fX1, fY1 + WINDOW_TOP_INSET + WINDOW_HEIGHT)
+                .lineTo(fX0, fY0 + WINDOW_TOP_INSET + WINDOW_HEIGHT)
+                .closePath().endFill();
+
+            // Alguien asomado a la ventana. En un piso perfecto se asoma
+            // media planta; en los demas, solo algunas ventanas encendidas.
+            var bVecino = bLit && (_bPerfectFloor ? (i % 2 === 0) : (fSeed < 0.13));
+            var fVx = (fX0 + fX1) * 0.5;
+            var fVy = (fY0 + fY1) * 0.5 + WINDOW_TOP_INSET + WINDOW_HEIGHT * 0.55;
+            if (bLit) {
+                _aVentanasLocal.push({ x: fVx, y: fVy });
+                // El vecino que grita se asoma a esta ventana aunque no hubiera nadie
+                if (_bGritando && _iLitCount === _iVentanaGrito) {
+                    var fGp = (Date.now() - _iGritoInicio) / MS_GRITO_BASURA;
+                    if (fGp >= 0 && fGp < 1) {
+                        var fAsoma = Math.min(fGp * 5, 1) * (fGp > 0.85 ? (1 - fGp) / 0.15 : 1);
+                        dibujarInquilino(_oWindows.graphics, fVx, fVy - GRITO_SALIDA * fAsoma,
+                                         vecinoDe(fSeed), 4, fGp);
+                        _iLitCount++;
+                        continue;
+                    }
+                }
+                _iLitCount++;
+            }
+            if (bVecino) {
+                var fCx = fVx;
+                var fCy = fVy;
+                var iPose = Math.floor(fSeed * 613) % 3;
+                if (_bCelebrando) {
+                    // Mientras festejan: se asoman mas (salen por la ventana) y brincan.
+                    // Cada vecino entra con un retraso chiquito, asi no saltan como robots.
+                    var fProg = (Date.now() - _iCelebraInicio) / MS_CELEBRA_PERFECTO;
+                    var fMio = fProg - (i + iSeedOffset) * 0.04;
+                    if (fMio > 0 && fMio < 1) {
+                        var fSalida = Math.min(fMio * 4, 1);              // asomarse
+                        var fBrinco = Math.abs(Math.sin(fMio * Math.PI * 3)) * 3.4;
+                        var fDesvanece = fMio > 0.82 ? (1 - fMio) / 0.18 : 1;
+                        var fSube = (CELEBRA_SALIDA * fSalida + fBrinco) * fDesvanece;
+                        dibujarInquilino(_oWindows.graphics, fCx, fCy - fSube,
+                                         vecinoDe(fSeed), 3, fMio);
+                    } else {
+                        dibujarInquilino(_oWindows.graphics, fCx, fCy, vecinoDe(fSeed), iPose);
+                    }
+                } else {
+                    dibujarInquilino(_oWindows.graphics, fCx, fCy, vecinoDe(fSeed), iPose);
+                }
+                if (_bPerfectFloor) {
+                    // _oWindows.x/.y cancelan el desplazamiento de _oContainer, asi que
+                    // (fCx, fCy) ya cae directo en el sistema de _oParentContainer
+                    _aVecinoPerfectLocal.push({ x: fCx, y: fCy });
+                }
+            }
+        }
+    };
+
+    // Llamado cuando el jugador clava un bloque perfecto: el piso se enciende entero
+    this.setPerfectFloor = function() {
+        _bPerfectFloor = true;
+        _oThisStack.updateSize();
+    };
+
+    // Los vecinos de este piso festejan: se asoman por la ventana, levantan los
+    // brazos y brincan. Repintamos las ventanas en cada cuadro mientras dura.
+    this.celebrarPerfecto = function() {
+        if (!_oWindows || !SHOW_WINDOWS) {
+            return;
+        }
+        _bCelebrando = true;
+        _iCelebraInicio = Date.now();
+        if (_oCelebraLis) {
+            return;                                  // ya esta festejando: solo reinicia
+        }
+        _oCelebraLis = createjs.Ticker.on("tick", function() {
+            if (!_bCelebrando) {
+                return;
+            }
+            // margen extra para que al ultimo vecino le de tiempo de bajar
+            if (Date.now() - _iCelebraInicio > MS_CELEBRA_PERFECTO * 1.5) {
+                _oThisStack.pararCelebracion();
+                return;
+            }
+            if (_aEdgesWindows) {
+                _oThisStack.updateWindows(_aEdgesWindows);
+            }
+        });
+    };
+
+    // Un vecino se asoma a una ventana cualquiera de este piso y grita.
+    // Devuelve donde quedo su ventana en pantalla, para poner ahi el texto.
+    this.gritarBasura = function() {
+        if (!_oWindows || !SHOW_WINDOWS || !_aVentanasLocal.length) {
+            return null;
+        }
+        _iVentanaGrito = Math.floor(Math.random() * _aVentanasLocal.length);
+        var oVentana = _aVentanasLocal[_iVentanaGrito];
+        _bGritando = true;
+        _iGritoInicio = Date.now();
+        if (!_oGritoLis) {
+            _oGritoLis = createjs.Ticker.on("tick", function() {
+                if (!_bGritando) {
+                    return;
+                }
+                if (Date.now() - _iGritoInicio > MS_GRITO_BASURA * 1.3) {
+                    _oThisStack.pararGrito();
+                    return;
+                }
+                if (_aEdgesWindows) {
+                    _oThisStack.updateWindows(_aEdgesWindows);
+                }
+            });
+        }
+        return _oParentContainer.localToGlobal(oVentana.x, oVentana.y);
+    };
+
+    this.pararGrito = function() {
+        _bGritando = false;
+        _iVentanaGrito = -1;
+        if (_oGritoLis) {
+            createjs.Ticker.off("tick", _oGritoLis);
+            _oGritoLis = null;
+        }
+        if (_aEdgesWindows) {
+            _oThisStack.updateWindows(_aEdgesWindows);
+        }
+    };
+
+    this.pararCelebracion = function() {
+        _bCelebrando = false;
+        if (_oCelebraLis) {
+            createjs.Ticker.off("tick", _oCelebraLis);
+            _oCelebraLis = null;
+        }
+        if (_aEdgesWindows) {
+            _oThisStack.updateWindows(_aEdgesWindows);   // deja la pose normal
+        }
+    };
+
+    // Posiciones (en coordenadas globales del escenario) de los vecinos que
+    // quedaron asomados en un piso perfecto, para animar su celebracion.
+    this.getPerfectCelebrationPositions = function() {
+        if (!_bPerfectFloor || !_aVecinoPerfectLocal.length) {
+            return [];
+        }
+        var aOut = [];
+        for (var i = 0; i < _aVecinoPerfectLocal.length; i++) {
+            var p = _aVecinoPerfectLocal[i];
+            aOut.push(_oParentContainer.localToGlobal(p.x, p.y));
+        }
+        return aOut;
+    };
+
+    this.perfectPosition = function() {
+        var oStartColorRGB = hexToRgb(_oColor.plane);
+        var oEndColorRGB = hexToRgb(colorLuminance(_oColor.plane, 0.5));
+
+        var oParent = this;
+        new colorLerpShape(_oLines, {
+            r: oStartColorRGB.r,
+            g: oStartColorRGB.g,
+            b: oStartColorRGB.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGB.r,
+            g: oEndColorRGB.g,
+            b: oEndColorRGB.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", function() {
+
+            new colorLerpShape(_oLines, {
+                r: oEndColorRGB.r,
+                g: oEndColorRGB.g,
+                b: oEndColorRGB.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGB.r,
+                g: oStartColorRGB.g,
+                b: oStartColorRGB.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", null);
+        });
+
+        var oStartColorRGBDepth = hexToRgb(_oColor.depth);
+        var oEndColorRGBDepth = hexToRgb(colorLuminance(_oColor.depth, 0.5));
+        new colorLerpShape(_oDepth, {
+            r: oStartColorRGBDepth.r,
+            g: oStartColorRGBDepth.g,
+            b: oStartColorRGBDepth.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGBDepth.r,
+            g: oEndColorRGBDepth.g,
+            b: oEndColorRGBDepth.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", function() {
+            new colorLerpShape(_oDepth, {
+                r: oEndColorRGBDepth.r,
+                g: oEndColorRGBDepth.g,
+                b: oEndColorRGBDepth.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGBDepth.r,
+                g: oStartColorRGBDepth.g,
+                b: oStartColorRGBDepth.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", null);
+        });
+    };
+
+    this.updateEdgesPosition = function() {
+        for (var i = 0; i < _aEdges.length; i++) {
+            _aEdges[i].set(_oContainer.x + _aLocalEdge[i].getPointA().getX(), _oContainer.y + _aLocalEdge[i].getPointA().getY(),
+                _oContainer.x + _aLocalEdge[i].getPointB().getX(), _oContainer.y + _aLocalEdge[i].getPointB().getY());
+        }
+    };
+
+    this.createGraph = function(oPoint, oColor) {
+        _oLines.graphics.clear();
+        if (SHOW_EDGES) {
+            _oLines.graphics.beginStroke(oColor.plane);
+        }
+        if (SHOW_FILL) {
+            _oLines.graphics.beginFill(oColor.plane);
+        }
+        _oLines.graphics.setStrokeStyle(_oColor.width);
+        for (var i = 0; i < oPoint.length; i++) {
+            _oLines.graphics.lineTo(oPoint[i].getPointA().getX(), oPoint[i].getPointA().getY());
+        }
+
+        _oLines.graphics.closePath();
+        _oLines.x = -_oContainer.x;
+        _oLines.y = -_oContainer.y;
+
+    };
+
+    this.setChildIndex = function(iVal) {
+        _oParentContainer.setChildIndex(_oContainer, iVal);
+    };
+
+    this.getChildIndex = function() {
+        return _oParentContainer.getChildIndex(_oContainer);
+    };
+
+    this.fallEffect = function() {
+        // V5: el pedazo sale volando girando (fisica arcade)
+        var fDirV5 = Math.random() < 0.5 ? -1 : 1;
+        createjs.Tween.get(_oContainer).to({
+            y: CANVAS_HEIGHT + 60,
+            x: _oContainer.x + fDirV5 * (60 + Math.random() * 130),
+            rotation: fDirV5 * (140 + Math.random() * 170),
+            alpha: 0
+        }, 1150, createjs.Ease.cubicIn).call(function() {
+            _oParentContainer.removeChild(_oContainer);
+        });
+    };
+
+    this.getColor = function() {
+        return _oColor;
+    };
+
+    this.setPosition = function(iXPos, iYPos) {
+        _oContainer.x = iXPos;
+        _oContainer.y = iYPos;
+    };
+
+    this.getPos = function() {
+        return {
+            x: _oContainer.x,
+            y: _oContainer.y
+        };
+    };
+
+    this.getEdges = function() {
+        return _aEdges;
+    };
+
+    this.getLocalEdges = function() {
+        return _aLocalEdge;
+    };
+
+    // Centro de la cara de arriba del bloque, para parar al trepador encima
+    // Esquina del frente del bloque, por donde trepa el muneco
+    this.getFrontCorner = function() {
+        return { x: _fFrenteX, y: _fFrenteY };
+    };
+
+    // Esquina izquierda de la cara de arriba: ahi se para a esperar
+    this.getLeftCorner = function() {
+        return { x: _fIzqX, y: _fIzqY };
+    };
+
+    this.getTopCenter = function() {
+        var sx = 0, sy = 0;
+        for (var i = 0; i < _aLocalEdge.length; i++) {
+            sx += _aLocalEdge[i].getPointA().getX();
+            sy += _aLocalEdge[i].getPointA().getY();
+        }
+        return {
+            x: _oContainer.x + sx / _aLocalEdge.length,
+            y: _oContainer.y + sy / _aLocalEdge.length
+        };
+    };
+
+    this.setEdges = function(aEdges, oOffset) {
+        _aLocalEdge = new Array();
+        _aEdges = new Array();
+        _aEdgesLDRU = new Array();
+        _aEdgesLURD = new Array();
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
+                START_EDGES_POSITION[i].type);
+            var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
+                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, START_EDGES_POSITION[i].type);
+
+            if (START_EDGES_POSITION[i].type === EDGE_RIGHT_UP || START_EDGES_POSITION[i].type === EDGE_LEFT_DOWN) {
+                _aEdgesLDRU.push(oEdge);
+            } else {
+                _aEdgesLURD.push(oEdge);
+            }
+            _aEdges.push(oEdge);
+        }
+    };
+
+    this.edgesToString = function(szText) {
+        console.log("------------" + szText + "-------------");
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            console.log(_aEdges[i].toString());
+        }
+
+    };
+
+    this.limitLeftDown = function() {
+        if (_oContainer.x <= _aLimitPosition[_iControlDir].x || _oContainer.y >= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(RIGHT_UP);
+        }
+    };
+
+    this.limitRightDown = function() {
+        if (_oContainer.x >= _aLimitPosition[_iControlDir].x || _oContainer.y >= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(LEFT_UP);
+        }
+    };
+
+    this.limitLeftUp = function() {
+        if (_oContainer.x <= _aLimitPosition[_iControlDir].x || _oContainer.y <= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(RIGHT_DOWN);
+        }
+    };
+
+    this.limitRightUp = function() {
+        if (_oContainer.x >= _aLimitPosition[_iControlDir].x || _oContainer.y <= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(LEFT_DOWN);
+        }
+    };
+
+    this.unload = function() {
+        _oParentContainer.removeChild(_oContainer);
+    };
+
+    this.resetStack = function(iNewDir) {
+        _iControlDir = iNewDir;
+        _vDir.set(DIRECTION_STACKS[_iControlDir].x, DIRECTION_STACKS[_iControlDir].y);
+    };
+
+    this.update = function(iSpeed) {
+        var fWind10 = window.__v6Wind || 0;
+        _oContainer.x += _vDir.getX() * (iSpeed + fWind10);
+        _oContainer.y += _vDir.getY() * (iSpeed + fWind10);
+
+        switch (_iControlDir) {
+            case LEFT_DOWN:
+                this.limitLeftDown();
+                break;
+            case RIGHT_DOWN:
+                this.limitRightDown();
+                break;
+            case LEFT_UP:
+                this.limitLeftUp();
+                break;
+            case RIGHT_UP:
+                this.limitRightUp();
+                break;
+        }
+    };
+
+    this._init(oInfo, oColor, aEdge);
+
+    return this;
+}
+/* ==== classes/CTextPerfect.js ==== */
+function CTextPerfect(oParentContainer) {
+
+    var _oParentContainer = oParentContainer;
+
+    var _oStartPoint;
+    var _oEndPoint;
+    var _oText;
+    var _oTextStroke;
+    var _oContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oParentContainer.addChild(_oContainer);
+        _oText = new createjs.Text(TEXT_PERFECT, "52px " + FONT_GAME, TEXT_COLOR);
+        _oText.textAlign = "center";
+
+        _oTextStroke = new createjs.Text(TEXT_PERFECT, "52px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oTextStroke.textAlign = "center";
+        _oTextStroke.outline = 3;
+
+        _oStartPoint = {
+            x: PERFECT_TEXT_START_POINT.x,
+            y: PERFECT_TEXT_START_POINT.y - s_iOffsetY
+        };
+        _oEndPoint = {
+            x: PERFECT_TEXT_END_POINT.x,
+            y: PERFECT_TEXT_END_POINT.y - s_iOffsetY
+        };
+        _oContainer.addChild(_oTextStroke, _oText);
+        _oContainer.visible = false;
+
+    };
+
+    this.updatePoints = function(iNewX, iNewY) {
+        _oStartPoint.y = PERFECT_TEXT_START_POINT.y - iNewY;
+        _oEndPoint.y = PERFECT_TEXT_END_POINT.y - iNewY;
+    };
+
+    this.animText = function(szText) {
+        if (szText) {
+            _oText.text = szText;
+            _oTextStroke.text = szText;
+        } else {
+            _oText.text = TEXT_PERFECT;
+            _oTextStroke.text = TEXT_PERFECT;
+        }
+        _oContainer.x = _oStartPoint.x;
+        _oContainer.y = _oStartPoint.y;
+        _oContainer.visible = true;
+        _oContainer.alpha = 1;
+        createjs.Tween.get(_oContainer, {
+            override: true
+        }).to({
+            x: _oEndPoint.x,
+            y: _oEndPoint.y,
+            alpha: 0
+        }, MS_PERFECT_TEXT, createjs.Ease.cubicOut).set({
+            visible: false
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== hooks.js ==== */
+var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof val === 'object') ? JSON.stringify(val) : val );},
+/**
+	GRADLE - KNOWLEDGE IS POWER
+	***** JACOB SERVICES LLC ***
+    ***** PROPRIETARY CODE *****
+    @author : gradle (jacob.services@outlook.com)
+	@date: 01/26/2021 14:43:00
+	@version: 7.0.0
+	copyright @2021
+*/
+	isTesting: true,
+
+	intervalAds    : 3,     //Ads each interval for example each 3 times
+    
+	enableLeaderboard  : false,
+	
+	//Game settings :
+	//===============
+		stack_velocity : 15, //SUBTRACT THIS SCORE EVERY FAILED LAUNCH
+	
+	
+	
+	//Events manager :
+	//================
+    event: function(ev, msg){
+		if(gradle.process(ev,msg))
+        switch(ev){
+
+		case 'first_start':   //First start
+			//gradle.showInter();
+			break;
+
+		case 'btn_play':   //Button Play
+            gradle.showInter();
+			break;
+			
+		case 'btn_retry':  //button Retry
+			gradle.checkInterval() && gradle.showInter();
+			break;
+		
+		case 'grame_over': //btn home on the dialog game over
+			//gradle.showInter();
+			break;
+			
+		case 'test':
+			//gradle.checkInterval() && gradle.showInter();
+			break;
+		
+        }
+    },
+
+
+
+
+
+    //Ready : /!\ DO NOT CHANGE, ONLY IF YOU ARE AN EXPERT.
+    //=========================
+	start: function(){
+		function onTouchPreventDefault(event) {
+			//event.preventDefault();
+		}
+		document.addEventListener("touchmove", onTouchPreventDefault, false);
+		document.addEventListener("touchstart", onTouchPreventDefault, false);
+	
+		
+		//gradle.hideSplash();
+		
+		function handleVisibilityChange() {
+			window.gradle_ad || (document[hidden] ? (isPageVisible = !1, gradle.pause()) : (isPageVisible = !0))
+		}
+
+
+		void 0 !== document.hidden ? (hidden = "hidden", visibilityChange = "visibilitychange") : void 0 !== document.msHidden ? (hidden = "msHidden", visibilityChange = "msvisibilitychange") : void 0 !== document.webkitHidden && (hidden = "webkitHidden", visibilityChange = "webkitvisibilitychange"), void 0 === document.addEventListener || void 0 === document[hidden] ? gradle.event("Browser doesn't support the Page Visibility API.") : document.addEventListener(visibilityChange, handleVisibilityChange, !1);
+
+		$(document).ready(function() {
+            oMain = new CMain({
+                stack_velocity: gradle.stack_velocity, //SUBTRACT THIS SCORE EVERY FAILED LAUNCH
+                fullscreen: false, //SET THIS TO FALSE IF YOU DON'T WANT TO SHOW FULLSCREEN BUTTON
+                check_orientation: true, //SET TO FALSE IF YOU DON'T WANT TO SHOW ORIENTATION ALERT ON MOBILE DEVICES
+                num_levels_for_ads: gradle.intervalAds //NUMBER OF TURNS PLAYED BEFORE AD SHOWING //
+            });
+            
+			setTimeout(function() {
+				sizeHandler();
+			}, 500);
+            setTimeout(function(){sizeHandler();}, 600);
+        });
+        //setTimeout(function(){sizeHandler();gradle.event_ext('hide_splash');}, 600);
+    },
+	pause: function(){
+		console.log('gradle pause ...');
+		Howler.mute(true);
+    },
+	resume: function(){
+		console.log('gradle resume ...');
+		!gradle.mute && Howler.mute(false);
+    },
+
+    run: function() {
+        gradle.event('first_start');
+		gradle.isMobile = ( /(ipad|iphone|ipod|android|windows phone)/i.test(navigator.userAgent) );
+        document.addEventListener("visibilitychange", gradle.onVisibilityChanged, false);
+		gradle.start();
+    },
+
+	mute: false,
+    event_ext: function(val){
+		if(this.isMobile && typeof jacob!='undefined'){
+			jacob.do_event(val);
+		}
+	},
+
+	old_ev: null,
+    process: function(ev, msg){
+		if(gradle.old_ev ==ev){
+			if(ev=='button_share' || ev=='button_play'){
+				console.log('repeat');
+				//return false;
+			}
+		}
+        if(ev=='state_game_create'){
+			null != game && (game.sound.mute = !1, game.paused = !1);
+			//this.triggerEvent(document.getElementById('game'), 'click');
+		}
+		switch(ev){
+            case 'btn_more':
+                gradle.event_ext('show_more');
+                break;
+            case 'btn_privacy':
+                gradle.event_ext('show_privacy');
+                break;
+            case 'btn_share':
+                gradle.event_ext('show_share');
+                break;
+            case 'btn_profile':
+                gradle.event_ext('show_profile');
+                break;
+            case 'btn_exit_game':
+                gradle.event_ext('exit_game');
+                break;
+        }
+		gradle.old_ev = ev;
+		gradle.log(ev,msg);
+		return true;
+    },
+
+    showInter: function(){
+        if(!gradle.isMobile) return;
+        gradle.log('jacob|show_inter');
+    },
+
+    showReward: function(){
+        if(!gradle.isMobile) return;
+        gradle.log('jacob|show_reward');
+    },
+
+    rewardCallback: null,
+    requestReward: function(cb){
+        gradle.rewardCallback = cb;
+        if(gradle.isMobile && typeof jacob != 'undefined'){
+            gradle.showReward();
+        } else {
+            // En navegador (pruebas) el anuncio se simula tras una breve espera
+            setTimeout(function(){ gradle.reward('yes'); }, 900);
+        }
+    },
+    reward: function(state){
+        var cb = gradle.rewardCallback;
+        gradle.rewardCallback = null;
+        if(cb) cb(state);
+    },
+	
+	score : 0,
+    save_score(score, level){
+        gradle.event_ext('save_score|'+score+'|'+level);
+    },
+
+	onVisibilityChanged : function(){
+	    if (document.hidden || document.mozHidden || document.webkitHidden || document.msHidden){
+			gradle.pause();
+		}else{
+			gradle.resume();
+		}
+	},
+
+	currentInterval : 0,
+	checkInterval: function(){
+		return (++gradle.currentInterval==gradle.intervalAds) ? !(gradle.currentInterval=0) : !1;
+	}
+};
+var oMain;
+gradle.run();
+</script>
+<script>
+/* ============================================================
+   Sky Stack — capa de mejoras (módulo independiente)
+   Todo lo de v5 (bono diario, partículas, combo con monedas,
+   zoom de cámara, cielo vivo, accesibilidad) y la visión v6:
+   - Racha PERFECT: 5 perfectos seguidos arman la PLATAFORMA
+     ESPECIAL: la siguiente colocación paga el doble de monedas
+   - Ambientes por nivel que rotan y SÍ cambian el juego:
+     VIENTO empuja la plataforma (parche en CStack.update),
+     TORMENTA acelera y frena con ráfagas + rayos, GLACIAL
+     frena y desliza, VOLCÁNICO acelera (parche de velocidad
+     en _updatePlay vía window.__v6Speed / __v6Wind)
+   - JEFE cada 2 niveles (2, 4, 6...): un dron enemigo rojo
+     que altera velocidad y viento del nivel, y cada jefe es
+     más difícil que el anterior (escala con su número)
+   - Efectos de corte comprables en la tienda (box_fx)
+   El motor no se reescribe: la capa envuelve los puntos
+   públicos y dibuja en su propio lienzo fijo a pantalla
+   completa. Rendimiento: DPR <= 2 y conteos acotados.
+   ============================================================ */
+(function () {
+    "use strict";
+    var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---------- utilidades ---------- */
+    function todayDO() {
+        try {
+            return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santo_Domingo" }).format(new Date());
+        } catch (e) {
+            var d = new Date();
+            return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+        }
+    }
+    function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    /* ---------- avisos ----------
+       Van ABAJO, en una sola linea y estrechos, para no tapar ni el marcador
+       de arriba ni la torre, que es donde el jugador tiene puesta la vista.
+       Antes salian arriba del todo, anchos y en varias lineas. */
+    function _cajaAvisos() {
+        var c = document.getElementById("sk-avisos");
+        if (c) { return c; }
+        c = document.createElement("div");
+        c.id = "sk-avisos";
+        c.style.cssText = "position:fixed;left:50%;bottom:12%;transform:translateX(-50%);" +
+            "z-index:9999;display:flex;flex-direction:column;align-items:center;gap:7px;" +
+            "pointer-events:none;width:max-content;max-width:86vw;";
+        document.body.appendChild(c);
+        return c;
+    }
+
+    function toast(msg) {
+        var c = _cajaAvisos();
+        var el = document.createElement("div");
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-live", "polite");
+        el.textContent = msg;
+        el.style.cssText = "background:rgba(14,44,64,.88);color:#fff;" +
+            "font:700 13px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;" +
+            "padding:8px 15px;border-radius:999px;border:1px solid rgba(255,226,122,.55);" +
+            "box-shadow:0 4px 16px rgba(0,0,0,.38);backdrop-filter:blur(7px);" +
+            "-webkit-backdrop-filter:blur(7px);white-space:nowrap;overflow:hidden;" +
+            "text-overflow:ellipsis;max-width:86vw;opacity:0;transform:translateY(14px);" +
+            "transition:opacity .28s ease,transform .28s ease;";
+        c.appendChild(el);
+        while (c.children.length > 3) { c.removeChild(c.firstChild); }
+        requestAnimationFrame(function () {
+            el.style.opacity = "1"; el.style.transform = "translateY(0)";
+        });
+        setTimeout(function () {
+            el.style.opacity = "0"; el.style.transform = "translateY(-8px)";
+            setTimeout(function () { if (el.parentNode) { el.remove(); } }, 320);
+        }, 2600);
+    }
+
+    /* El jefe trae texto largo, asi que lleva su propio cartel: una cinta fina
+       con el nombre grande y la pista pequena debajo. Entra barriendo desde la
+       izquierda y se va sola, sin tapar la torre. */
+    function bossBanner(szTitulo, szPista) {
+        var vieja = document.getElementById("sk-jefe");
+        if (vieja) { vieja.remove(); }
+        var el = document.createElement("div");
+        el.id = "sk-jefe";
+        el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;left:0;right:0;top:26%;z-index:9998;" +
+            "pointer-events:none;padding:9px 16px;text-align:center;" +
+            "background:linear-gradient(90deg,rgba(14,44,64,0) 0%,rgba(14,44,64,.93) 12%," +
+            "rgba(14,44,64,.93) 88%,rgba(14,44,64,0) 100%);" +
+            "border-top:1px solid rgba(255,226,122,.5);border-bottom:1px solid rgba(255,226,122,.5);" +
+            "opacity:0;transform:translateX(-26px);transition:opacity .34s ease,transform .34s ease;";
+        var t = document.createElement("div");
+        t.textContent = szTitulo;
+        t.style.cssText = "color:#FFE27A;font:800 17px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;" +
+            "letter-spacing:.6px;text-shadow:0 2px 6px rgba(0,0,0,.6);";
+        var p = document.createElement("div");
+        p.textContent = szPista;
+        p.style.cssText = "color:rgba(255,255,255,.88);margin-top:3px;" +
+            "font:600 11.5px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;";
+        el.appendChild(t); el.appendChild(p);
+        document.body.appendChild(el);
+        requestAnimationFrame(function () {
+            el.style.opacity = "1"; el.style.transform = "translateX(0)";
+        });
+        setTimeout(function () {
+            el.style.opacity = "0"; el.style.transform = "translateX(26px)";
+            setTimeout(function () { if (el.parentNode) { el.remove(); } }, 360);
+        }, 3400);
+    }
+
+    /* ---------- bono diario: +50 monedas una vez al día ---------- */
+    function dailyBonus() {
+        try {
+            if (typeof addCoins !== "function" || typeof getItem !== "function" || typeof saveItem !== "function") return;
+            var today = todayDO();
+            if (getItem("box_daily_bonus") === today) return;
+            saveItem("box_daily_bonus", today);
+            addCoins(50);
+        } catch (e) {}
+    }
+
+    /* ---------- lienzo FX + tinte ---------- */
+    var fx = { cv: null, ctx: null, parts: [], texts: [], raf: 0, W: 0, H: 0, tint: null, tinta: [] };
+    function fxInit() {
+        var game = document.getElementById("canvas");
+        if (!game) return false;
+        var tint = document.createElement("div");
+        tint.id = "v5tint";
+        tint.setAttribute("aria-hidden", "true");
+        tint.style.cssText = "position:fixed;inset:0;z-index:3;pointer-events:none;background:transparent;transition:background 2.5s ease;";
+        document.body.appendChild(tint);
+        fx.tint = tint;
+        var cv = document.createElement("canvas");
+        cv.id = "v4fx";
+        cv.setAttribute("aria-hidden", "true");
+        cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;";
+        document.body.appendChild(cv);
+        fx.cv = cv; fx.ctx = cv.getContext("2d");
+        fxResize();
+        window.addEventListener("resize", fxResize);
+        skyInit();
+        fxRun();
+        return true;
+    }
+    function fxResize() {
+        if (!fx.cv) return;
+        var r = fx.cv.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fx.W = Math.max(1, Math.round(r.width)); fx.H = Math.max(1, Math.round(r.height));
+        fx.cv.width = fx.W * dpr; fx.cv.height = fx.H * dpr;
+        fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    /* ---------- partículas y textos flotantes ---------- */
+    function spawn(n, colors, cx, cy, spread, power, rise) {
+        if (REDUCED || !fx.ctx) return;
+        for (var i = 0; i < n && fx.parts.length < 150; i++) {
+            var a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.7) * power;
+            fx.parts.push({
+                x: cx + (Math.random() - 0.5) * spread, y: cy + (Math.random() - 0.5) * spread * 0.4,
+                vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * 0.55,
+                life: 1, decay: 0.012 + Math.random() * 0.02,
+                size: 2 + Math.random() * 3.5,
+                color: colors[(Math.random() * colors.length) | 0],
+                grav: rise ? -0.02 : 0.045
+            });
+        }
+    }
+    function floatText(txt, color, size) {
+        // Si ya hay carteles en pantalla, el nuevo se coloca debajo del ultimo.
+        // Antes salian todos en la misma altura y se montaban unos sobre otros.
+        var iSize = size || 25;
+        var fY = fx.H * 0.42 + fx.texts.length * (iSize + 72);
+        fx.texts.push({ txt: txt, color: color || "#ffd34d", size: iSize, x: fx.W / 2, y: fY, life: 1 });
+        if (fx.texts.length > 4) fx.texts.shift();
+    }
+    // Una salpicadura: un cuerpo central, lobulos alrededor para que no sea un
+    // circulo perfecto, y unas gotas sueltas. Se desvanece sola.
+    function manchaTinta(fX, fY, fR) {
+        if (!fx.ctx) { return; }
+        if (!fx.tinta) { fx.tinta = []; }
+        var aLob = [], i;
+        for (i = 0; i < 7; i++) {
+            var a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+            aLob.push({ a: a, d: fR * (0.52 + Math.random() * 0.46), r: fR * (0.30 + Math.random() * 0.26) });
+        }
+        var aGot = [];
+        for (i = 0; i <
