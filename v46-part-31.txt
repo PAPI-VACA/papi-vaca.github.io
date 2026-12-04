@@ -1,4 +1,282 @@
-  t.curveTo(oPelvis.x + 16 + fGiro * 5, oPelvis.y + 10, oPelvis.x + 10 + fGiro * 9, oPelvis.y + 24);
+eso y se estira solo por ahi.
+function tramoImg(oPieza, fAncho, bOscuro) {
+    var c = new createjs.Container();
+    var bm = new createjs.Bitmap(_imgDe(oPieza));
+    bm.regX = oPieza.w * 0.5;
+    bm.regY = 0;
+    bm.rotation = -90;
+    bm.scaleX = fAncho / oPieza.w;
+    c.addChild(bm);
+    c.__bm = bm;
+    c.__h = oPieza.h;
+    if (bOscuro) {
+        // el lado lejano va mas apagado: da profundidad sin repintar nada
+        c.alpha = 0.76;
+    }
+    return c;
+}
+
+function ponerTramoImg(oTramo, fAx, fAy, fBx, fBy) {
+    var dx = fBx - fAx, dy = fBy - fAy;
+    var fLargo = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    oTramo.x = fAx;
+    oTramo.y = fAy;
+    oTramo.rotation = Math.atan2(dy, dx) * 180 / Math.PI;
+    oTramo.__bm.scaleY = fLargo / oTramo.__h;
+}
+
+// Arma el escalador con las piezas de imagen del personaje.
+function crearEscaladorImg(szId, oRef) {
+    var P = PIEZAS2T[szId];
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    var c = new createjs.Container();
+    oRef.b = b;
+    oRef.P = P;
+    oRef.esImg = true;
+
+    var fAltoRig = b.cabeza * 2.3 + b.torso + b.pierna1 + b.pierna2;
+    var fK = fAltoRig / (P.H || 132);
+    var fAnBr = P.brazoD1.w * fK;
+    var fAnPi = P.piernaD1.w * fK;
+    oRef.fK = fK;
+
+    // lado lejano primero: queda detras del tronco
+    oRef.brLejano1 = tramoImg(P.brazoI1, fAnBr, true);
+    oRef.brLejano2 = tramoImg(P.brazoI2, fAnBr * 0.92, true);
+    oRef.pieLejano1 = tramoImg(P.piernaI1, fAnPi, true);
+    oRef.pieLejano2 = tramoImg(P.piernaI2, fAnPi * 0.92, true);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+
+    // tronco
+    oRef.torsoBm = new createjs.Bitmap(_imgDe(P.torso));
+    oRef.torsoBm.regX = P.torso.w * 0.5;
+    oRef.torsoBm.regY = 0;
+    oRef.torsoBm.rotation = -90;
+    c.addChild(oRef.torsoBm);
+
+    // lado cercano
+    oRef.pieCerca1 = tramoImg(P.piernaD1, fAnPi, false);
+    oRef.pieCerca2 = tramoImg(P.piernaD2, fAnPi * 0.92, false);
+    oRef.brCerca1 = tramoImg(P.brazoD1, fAnBr, false);
+    oRef.brCerca2 = tramoImg(P.brazoD2, fAnBr * 0.92, false);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2, oRef.brCerca1, oRef.brCerca2);
+
+    // cabeza: el punto de giro va en el cuello, abajo al centro
+    oRef.cabeza = new createjs.Container();
+    var oCb = new createjs.Bitmap(_imgDe(P.cabeza));
+    oCb.regX = P.cabeza.w * 0.5;
+    oCb.regY = P.cabeza.h;
+    var fEsc = fK;
+    oCb.scaleX = oCb.scaleY = fEsc;
+    oRef.cabeza.addChild(oCb);
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+function posarEscaladorImg(oRef, oPelvis, oAg, fGiro) {
+    var b = oRef.b, P = oRef.P;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+    var fIncl = fGiro * 0.08;
+
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramoImg(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramoImg(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    ponerTramoImg(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramoImg(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    ponerTramoImg(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramoImg(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    ponerTramoImg(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramoImg(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+
+    // tronco: del medio de los hombros a la cadera, girado con la espalda
+    var hmX = (hombroI.x + hombroD.x) * 0.5, hmY = (hombroI.y + hombroD.y) * 0.5;
+    var cmX = (caderaI.x + caderaD.x) * 0.5, cmY = (caderaI.y + caderaD.y) * 0.5;
+    var tdx = cmX - hmX, tdy = cmY - hmY;
+    var tLargo = Math.max(1, Math.sqrt(tdx * tdx + tdy * tdy));
+    oRef.torsoBm.x = hmX;
+    oRef.torsoBm.y = hmY;
+    oRef.torsoBm.rotation = Math.atan2(tdy, tdx) * 180 / Math.PI - 90;
+    oRef.torsoBm.scaleY = tLargo / P.torso.h;
+    oRef.torsoBm.scaleX = oRef.fK;
+
+    oRef.cabeza.x = hmX;
+    oRef.cabeza.y = hmY + 1;
+    oRef.cabeza.rotation = fGiro * 3;
+}
+
+function crearEscalador(szId, oRef) {
+    if (PIEZAS2T[szId]) { return crearEscaladorImg(szId, oRef); }
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    var c = new createjs.Container();
+    oRef.b = b;
+
+    // melena larga por detras (va al fondo del todo)
+    if (b.melena) {
+        oRef.melena = new createjs.Shape();
+        c.addChild(oRef.melena);
+    }
+    if (b.cola) {
+        oRef.cola = new createjs.Shape();
+        c.addChild(oRef.cola);
+    }
+
+    // brazos y piernas del lado lejano, mas oscuros
+    oRef.pieLejano1 = tramoMiembro(b.pantalonSombra, b.pantalonSombra, b.grosorPierna);
+    oRef.pieLejano2 = tramoMiembro(b.pantalonSombra, b.pantalonSombra, b.grosorPierna * 0.85);
+    oRef.brLejano1  = tramoMiembro(b.ropaSombra, b.ropaSombra, b.grosorBrazo);
+    oRef.brLejano2  = tramoMiembro(b.pielSombra, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+    oRef.zapLejano = new createjs.Shape();
+    oRef.zapLejano.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapLejano);
+    oRef.manoLejana = new createjs.Shape();
+    oRef.manoLejana.graphics.beginFill(b.pielSombra).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoLejana);
+
+    // tronco
+    oRef.torso = new createjs.Shape();
+    c.addChild(oRef.torso);
+
+    // piernas y brazos del lado cercano
+    oRef.pieCerca1 = tramoMiembro(b.pantalon, b.pantalonSombra, b.grosorPierna);
+    oRef.pieCerca2 = tramoMiembro(b.pantalon, b.pantalonSombra, b.grosorPierna * 0.85);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2);
+    oRef.zapCerca = new createjs.Shape();
+    oRef.zapCerca.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapCerca);
+
+    oRef.brCerca1 = tramoMiembro(b.ropa, b.ropaSombra, b.grosorBrazo);
+    oRef.brCerca2 = tramoMiembro(b.piel, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.brCerca1, oRef.brCerca2);
+    oRef.manoCerca = new createjs.Shape();
+    oRef.manoCerca.graphics.beginFill(b.piel).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoCerca);
+
+    // cabeza de espaldas
+    oRef.cabeza = new createjs.Container();
+    var oCr = new createjs.Shape();
+    oCr.graphics.beginFill("rgba(0,0,0,0.38)").drawCircle(0, 0, b.cabeza + 1.6);
+    oCr.graphics.beginFill(b.pelo).drawCircle(0, 0, b.cabeza);
+    // nuca mas oscura abajo, da volumen
+    oCr.graphics.beginFill("rgba(0,0,0,0.20)").drawEllipse(-b.cabeza, b.cabeza * 0.15, b.cabeza * 2, b.cabeza * 0.85);
+    oRef.cabeza.addChild(oCr);
+    if (b.gorra) {
+        var oG = new createjs.Shape();
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza, -b.cabeza - 2, b.cabeza * 2, b.cabeza, 3);
+        // la visera se asoma por el lado al ir de espaldas
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza - 5, -b.cabeza + 1, 6, 3, 1.5);
+        oRef.cabeza.addChild(oG);
+        var oCierre = new createjs.Shape();
+        oCierre.graphics.beginFill("#FFFFFF").drawRect(-2, -b.cabeza - 1, 4, 3);
+        oRef.cabeza.addChild(oCierre);
+    }
+    if (b.orejas) {
+        var oOr = new createjs.Shape();
+        oOr.graphics.beginFill(b.pelo).moveTo(-b.cabeza*0.9, -b.cabeza*0.4).lineTo(-b.cabeza*0.5, -b.cabeza*1.5).lineTo(-b.cabeza*0.1, -b.cabeza*0.6).closePath()
+            .moveTo(b.cabeza*0.9, -b.cabeza*0.4).lineTo(b.cabeza*0.5, -b.cabeza*1.5).lineTo(b.cabeza*0.1, -b.cabeza*0.6).closePath();
+        oRef.cabeza.addChild(oOr);
+    }
+    if (b.cuernos) {
+        var oCu = new createjs.Shape();
+        oCu.graphics.beginFill("#D9C79A").drawEllipse(-b.cabeza - 5, -b.cabeza * 0.8, 8, 5).drawEllipse(b.cabeza - 3, -b.cabeza * 0.8, 8, 5);
+        oRef.cabeza.addChild(oCu);
+    }
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+// Coloca todas las piezas segun donde esten los agarres y la cadera
+function posarEscalador(oRef, oPelvis, oAg, fGiro) {
+    if (oRef.esImg) { return posarEscaladorImg(oRef, oPelvis, oAg, fGiro); }
+    var b = oRef.b;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+
+    // el tronco gira un poco hacia el brazo que esta alcanzando
+    var fIncl = fGiro * 0.08;
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    // codos hacia afuera, rodillas hacia afuera: asi trepa la gente
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramo(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramo(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    oRef.manoLejana.x = oAg.manoI.x; oRef.manoLejana.y = oAg.manoI.y;
+
+    ponerTramo(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramo(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    oRef.manoCerca.x = oAg.manoD.x; oRef.manoCerca.y = oAg.manoD.y;
+
+    ponerTramo(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramo(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    oRef.zapLejano.x = oAg.pieI.x; oRef.zapLejano.y = oAg.pieI.y;
+    oRef.zapLejano.rotation = Math.atan2(oAg.pieI.y - rodI.y, oAg.pieI.x - rodI.x) * 180 / Math.PI;
+
+    ponerTramo(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramo(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+    oRef.zapCerca.x = oAg.pieD.x; oRef.zapCerca.y = oAg.pieD.y;
+    oRef.zapCerca.rotation = Math.atan2(oAg.pieD.y - rodD.y, oAg.pieD.x - rodD.x) * 180 / Math.PI;
+
+    // tronco: trapecio de hombros a cadera, con cuello
+    var g = oRef.torso.graphics;
+    g.clear();
+    g.beginFill(b.pielSombra);
+    g.drawRoundRect(oPelvis.x - 4 + fIncl * 4, oPelvis.y + ty - b.cabeza * 0.9, 8, b.cabeza * 0.9, 3);
+    g.beginFill(b.ropa);
+    g.moveTo(hombroI.x - 2, hombroI.y - 4);
+    g.lineTo(hombroD.x + 2, hombroD.y - 4);
+    g.lineTo(caderaD.x + 2, caderaD.y + 3);
+    g.lineTo(caderaI.x - 2, caderaI.y + 3);
+    g.closePath();
+    // sombra del lado lejano, para que se note el volumen
+    g.beginFill(b.ropaSombra);
+    g.moveTo(hombroI.x - 2, hombroI.y - 4);
+    g.lineTo(hombroI.x + (hombroD.x - hombroI.x) * 0.34, hombroI.y - 4);
+    g.lineTo(caderaI.x + (caderaD.x - caderaI.x) * 0.34, caderaI.y + 3);
+    g.lineTo(caderaI.x - 2, caderaI.y + 3);
+    g.closePath();
+    if (b.manchas) {
+        g.beginFill("#1A1A1E");
+        g.drawEllipse(oPelvis.x - 9, oPelvis.y - b.torso * 0.75, 11, 10);
+        g.drawEllipse(oPelvis.x + 1, oPelvis.y - b.torso * 0.35, 9, 9);
+    }
+
+    oRef.cabeza.x = oPelvis.x + fIncl * 5;
+    oRef.cabeza.y = oPelvis.y + ty - b.cabeza * 1.15;
+    oRef.cabeza.rotation = fGiro * 3;
+
+    if (oRef.melena) {
+        var m = oRef.melena.graphics;
+        m.clear();
+        m.beginFill(b.pelo);
+        m.moveTo(oRef.cabeza.x - b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.lineTo(oRef.cabeza.x - b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.closePath();
+    }
+    if (oRef.cola) {
+        var t = oRef.cola.graphics;
+        t.clear();
+        t.setStrokeStyle(b.grosorBrazo * 0.7, "round").beginStroke(b.pielSombra);
+        t.moveTo(oPelvis.x, oPelvis.y + 2);
+        t.curveTo(oPelvis.x + 16 + fGiro * 5, oPelvis.y + 10, oPelvis.x + 10 + fGiro * 9, oPelvis.y + 24);
     }
 }
 
@@ -2338,215 +2616,4 @@ gradle.run();
     function skyDraw(c, now, inMenu) {
         if (REDUCED) return;
         var W = fx.W, H = fx.H;
-        var w = sky.weather;
-        if (inMenu && (w === "lluvia" || w === "nieve" || w === "ceniza")) w = "nublado";
-        /* islas flotantes */
-        for (var i = 0; i < sky.islands.length; i++) {
-            var is = sky.islands[i], ix = is.x * W, iy = is.y * H + Math.sin(now / 2400 + is.ph) * 6, s = is.s;
-            c.fillStyle = inMenu ? "rgba(30,50,90,0.10)" : "rgba(30,50,90,0.16)";
-            c.beginPath(); c.ellipse(ix, iy, 54 * s, 15 * s, 0, 0, Math.PI * 2); c.fill();
-            c.beginPath(); c.moveTo(ix - 34 * s, iy + 8 * s); c.lineTo(ix, iy + 34 * s); c.lineTo(ix + 34 * s, iy + 8 * s); c.closePath(); c.fill();
-            c.fillStyle = inMenu ? "rgba(52,120,70,0.13)" : "rgba(52,120,70,0.22)";
-            c.beginPath(); c.arc(ix + 12 * s, iy - 16 * s, 10 * s, 0, Math.PI * 2); c.fill();
-            c.beginPath(); c.arc(ix - 14 * s, iy - 13 * s, 7 * s, 0, Math.PI * 2); c.fill();
-        }
-        /* avión */
-        if (!inMenu) {
-            if (!sky.plane && now > sky.nextPlane) sky.plane = { x: -0.15, y: 0.10 + Math.random() * 0.08, v: 0.00045 };
-            if (sky.plane) {
-                var p = sky.plane; p.x += p.v * 16;
-                var px = p.x * W, py = p.y * H;
-                c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 2;
-                c.beginPath(); c.moveTo(px - 66, py + 5); c.lineTo(px - 14, py + 3); c.stroke();
-                c.fillStyle = "rgba(40,55,85,0.6)";
-                c.beginPath(); c.ellipse(px, py, 17, 4.6, 0, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.moveTo(px - 4, py); c.lineTo(px - 15, py - 10); c.lineTo(px - 7, py); c.closePath(); c.fill();
-                c.beginPath(); c.moveTo(px - 15, py); c.lineTo(px - 20, py - 8); c.lineTo(px - 11, py + 1); c.closePath(); c.fill();
-                if (p.x > 1.15) { sky.plane = null; sky.nextPlane = now + 26000 + Math.random() * 22000; }
-            }
-        }
-        /* nubes */
-        var cloudCol = w === "atardecer" ? "255,214,170" : (w === "lluvia" || w === "ceniza" ? "198,210,226" : "255,255,255");
-        var cloudA = w === "claro" ? 0.30 : (w === "nublado" ? 0.5 : (w === "lluvia" || w === "ceniza" ? 0.55 : 0.36));
-        if (inMenu) cloudA *= 0.5;
-        var speedMul = game.env === "viento" ? 2.6 : (w === "nublado" || w === "lluvia" ? 1.7 : 1);
-        for (var ci = 0; ci < sky.clouds.length; ci++) {
-            var cl = sky.clouds[ci];
-            cl.x += cl.v * speedMul;
-            if (cl.x > 1.25) { cl.x = -0.25; cl.y = 0.04 + Math.random() * 0.4; }
-            var cx = cl.x * W, cy = cl.y * H;
-            c.fillStyle = "rgba(" + cloudCol + "," + cloudA + ")";
-            for (var pf = 0; pf < cl.puffs; pf++) {
-                c.beginPath();
-                c.ellipse(cx + (pf - cl.puffs / 2) * 26 * cl.s, cy + (pf % 2) * 6 * cl.s, (30 - pf * 3) * cl.s, 13 * cl.s, 0, 0, Math.PI * 2);
-                c.fill();
-            }
-        }
-        if (inMenu) return;
-        /* lluvia + rayos */
-        if (w === "lluvia") {
-            c.strokeStyle = "rgba(190,215,255,0.5)"; c.lineWidth = 2;
-            c.beginPath();
-            for (var di = 0; di < sky.drops.length; di++) {
-                var dr = sky.drops[di];
-                dr.y += dr.v; dr.x -= 0.0012;
-                if (dr.y > 1) { dr.y = -0.02; dr.x = Math.random(); }
-                var dx = dr.x * W, dy = dr.y * H;
-                c.moveTo(dx, dy); c.lineTo(dx - 4, dy + 17);
-            }
-            c.stroke();
-            if (game.env === "tormenta" && Math.random() < 0.004) sky.flashUntil = now + 130;
-        }
-        /* nieve glacial */
-        if (w === "nieve") {
-            c.fillStyle = "rgba(255,255,255,0.85)";
-            for (var fi = 0; fi < sky.flakes.length; fi++) {
-                var fl = sky.flakes[fi];
-                fl.y += fl.v; fl.x += Math.sin(now / 900 + fl.ph) * 0.0006;
-                if (fl.y > 1) { fl.y = -0.02; fl.x = Math.random(); }
-                c.beginPath(); c.arc(fl.x * W, fl.y * H, 2.2, 0, Math.PI * 2); c.fill();
-            }
-        }
-        /* brasas volcánicas */
-        if (w === "ceniza") {
-            for (var ei = 0; ei < sky.embers.length; ei++) {
-                var em = sky.embers[ei];
-                em.y -= em.v; em.x += Math.sin(now / 500 + ei) * 0.0008;
-                if (em.y < -0.02) { em.y = 1.02; em.x = Math.random(); }
-                c.fillStyle = ei % 3 ? "rgba(255,140,40,0.8)" : "rgba(255,200,60,0.9)";
-                c.beginPath(); c.arc(em.x * W, em.y * H, 2.4, 0, Math.PI * 2); c.fill();
-            }
-        }
-        /* dron enemigo del jefe */
-        if (game.bossActive) drawDroneEnemy(c, now);
-        if (game.bossActive) drawBossFx(c, now);
-        /* relámpago */
-        if (now < sky.flashUntil) { c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(0, 0, W, H); }
-        /* aura de la plataforma especial */
-        if (game.specialArmed && !REDUCED) {
-            var pulse = 0.55 + Math.sin(now / 180) * 0.25;
-            c.strokeStyle = "rgba(255,211,77," + pulse + ")";
-            c.lineWidth = 4;
-            c.beginPath(); c.ellipse(W / 2, H * 0.30, W * 0.30, 26, 0, 0, Math.PI * 2); c.stroke();
-        }
-    }
-
-    /* ---------- estado del juego: niveles, ambientes, jefe, racha ---------- */
-    var ENVS = ["normal", "viento", "tormenta", "glacial", "volcanico"];
-    var ENV_TINT = { normal: "rgba(0,0,0,0)", viento: "rgba(120,160,90,0.10)", tormenta: "rgba(38,58,110,0.22)", glacial: "rgba(150,210,255,0.16)", volcanico: "rgba(255,90,20,0.16)", jefe: "rgba(150,20,30,0.18)" };
-    var ENV_WEATHER = { normal: "claro", viento: "nublado", tormenta: "lluvia", glacial: "nieve", volcanico: "ceniza", jefe: "lluvia" };
-    var ENV_LABEL = { normal: "🌤️ ISLAS", viento: "💨 VIENTO", tormenta: "⛈️ TORMENTA", glacial: "❄️ GLACIAL", volcanico: "🌋 VOLCÁNICO", jefe: "⚠️ ¡DRON ENEMIGO!" };
-    /* El clima del jefe cambia en cada jefe para dar variedad */
-    var BOSS_WEATHERS = ["lluvia", "nieve", "nublado", "ceniza"];
-    var BOSS_WEATHER_LABEL = { lluvia: "bajo la tormenta ⛈️", nieve: "bajo la nevada ❄️", nublado: "con vendaval 💨", ceniza: "bajo ceniza volcánica 🌋" };
-    function bossWeather() { return BOSS_WEATHERS[(Math.max(1, game.bossTier || 1) - 1) % BOSS_WEATHERS.length]; }
-    /* Plantilla de jefes (v9): nombre, colores y ataques reconocibles */
-    var BOSSES = [
-        { name: "SEÑOR DE LAS SOMBRAS", color: "#ce93d8", body: "#2a1052", hint: "alterna invisibilidad, ondas de energía y una plataforma falsa", attacks: ["invisible", "onda", "falsa"] },
-        { name: "CABALLERO ACORAZADO", color: "#ffb74d", body: "#4a2c14", hint: "deja caer un ancla que vuelve pesada tu plataforma", attacks: ["ancla"] },
-        { name: "JINETE GLACIAL", color: "#81d4fa", body: "#10384a", hint: "congela tu plataforma y después resbala", attacks: ["congelar"] },
-        { name: "CAPITÁN DESTRUCTOR", color: "#ff5252", body: "#5e1414", hint: "lanza proyectiles que impactan tu plataforma", attacks: ["proyectil"] },
-        { name: "BESTIA DE TINTA", color: "#b39ddb", body: "#1a1024", hint: "te escupe tinta negra y te tapa la vista a manchas", attacks: ["tinta"] }
-    ];
-    function bossDef() { return BOSSES[(Math.max(1, game.bossTier || 1) - 1) % BOSSES.length]; }
-    var combat = { nextAt: 0, idx: 0, impulse: 0, freezeUntil: 0, heavyUntil: 0, flipUntil: 0, surgeUntil: 0, slideUntil: 0, projectiles: [], decoyUntil: 0, decoyDx: 0, teleUntil: 0, teleKind: "" };
-    function bossPos(now) {
-        var tier = Math.max(1, game.bossTier || 1);
-        // V14: se mueven mas ancho, mas rapido y con un vaiven vertical mas marcado
-        var fAncho = 0.30 + tier * 0.040;
-        var iPeriodo = Math.max(1500 - tier * 140, 620);
-        return { x: fx.W * (0.5 + fAncho * Math.sin(now / iPeriodo)), y: fx.H * 0.15 + Math.sin(now / 520) * 16 };
-    }
-    function fireAttack(kind, now) {
-        var bp = bossPos(now), def = bossDef();
-        if (kind === "invisible") {
-            window.__bossHideUntil = now + 2000;
-            floatText("👻 ¡PLATAFORMA INVISIBLE!", def.color, 25);
-        } else if (kind === "onda") {
-            combat.impulse += (Math.random() < 0.5 ? -1 : 1) * (2.4 + (game.bossTier || 1) * 0.2);
-            spawn(16, [def.color, "#ffffff"], bp.x, bp.y, 70, 3.8);
-            floatText("🌊 ¡ONDA DE ENERGÍA!", def.color, 25);
-        } else if (kind === "falsa") {
-            combat.decoyUntil = now + 2600;
-            combat.decoyDx = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 70);
-            floatText("🎭 ¡PLATAFORMA FALSA!", def.color, 25);
-        } else if (kind === "ancla") {
-            combat.heavyUntil = now + 2500;
-            floatText("⚓ ¡ANCLA! Plataforma pesada", def.color, 25);
-        } else if (kind === "congelar") {
-            combat.freezeUntil = now + 900;
-            combat.slideUntil = now + 2400;
-            floatText("❄️ ¡CONGELADO!", def.color, 25);
-        } else if (kind === "proyectil") {
-            combat.projectiles.push({ x: bp.x, y: bp.y + 14 });
-            floatText("💥 ¡PROYECTIL!", def.color, 24);
-        } else if (kind === "tinta") {
-            // Salpicaduras de tinta repartidas por la pantalla: tapan a manchas,
-            // asi que se sigue viendo por los huecos, no a ciegas.
-            var iN = 3 + Math.min(3, Math.floor((game.bossTier || 1) / 2));
-            for (var ti = 0; ti < iN; ti++) {
-                manchaTinta(
-                    fx.W * (0.14 + Math.random() * 0.72),
-                    fx.H * (0.22 + Math.random() * 0.52),
-                    fx.W * (0.11 + Math.random() * 0.09)
-                );
-            }
-            spawn(14, ["#120a1c", "#2b1a3d", "#1a1024"], bp.x, bp.y, 80, 3.4);
-            floatText("🖤 ¡TINTAZO!", def.color, 25);
-        }
-        vibrate(45);
-    }
-    function bossTick(now) {
-        if (!game.bossActive || !window.s_oGame) return;
-        if (!combat.nextAt) { combat.nextAt = now + 2600; return; }
-        if (now < combat.nextAt) {
-            if (combat.nextAt - now < 700 && !combat.teleKind) {
-                var def0 = bossDef();
-                combat.teleKind = def0.attacks[combat.idx % def0.attacks.length];
-                combat.teleUntil = combat.nextAt;
-            }
-            return;
-        }
-        var def = bossDef();
-        var kind = def.attacks[combat.idx % def.attacks.length];
-        combat.idx++;
-        combat.teleKind = ""; combat.teleUntil = 0;
-        fireAttack(kind, now);
-        // V14: atacan mas seguido, sobre todo los jefes altos
-        combat.nextAt = now + Math.max(2200, 4600 - (game.bossTier || 1) * 320) + Math.random() * 700;
-    }
-    var game = {
-        placements: 0, level: 1, pending: 0, streak: 0,
-        specialArmed: false, env: "normal",
-        bossActive: false, bossTier: 0
-    };
-    function applyEnvironment(announce) {
-        var env = game.bossActive ? "jefe" : ENVS[(game.level - 1) % ENVS.length];
-        game.env = env;
-        sky.weather = ENV_WEATHER[env];
-        if (env === "jefe") sky.weather = bossWeather();
-        if (fx.tint) fx.tint.style.background = ENV_TINT[env];
-        if (announce) floatText("Nivel " + game.level + " · " + ENV_LABEL[env], env === "jefe" ? "#ff8a80" : "#ffffff", 24);
-    }
-    function envDynamics(now) {
-        var inGame = !!window.s_oGame;
-        if (!inGame) { window.__v6Wind = 0; window.__v6Speed = 1; return; }
-        var t = now / 1000, wind = 0, speed = 1;
-        switch (game.env) {
-            case "viento": wind = Math.sin(t * 0.9) * 0.85 + Math.sin(t * 2.3) * 0.35; break;
-            case "tormenta": wind = Math.sin(t * 1.7) * 0.45; speed = 1 + Math.sin(t * 1.1) * 0.12; break;
-            case "glacial": wind = Math.sin(t * 0.6) * 0.4; speed = 0.95; break;
-            case "volcanico": speed = 1.12; break;
-            case "jefe": {
-                var tier = Math.max(1, game.bossTier || 1);
-                var wAmp = Math.min(0.55 + tier * 0.16, 1.5);
-                wind = Math.sin(t * (1.6 + tier * 0.2)) * wAmp + Math.sin(t * 3.9) * wAmp * 0.35;
-                speed = 1 + Math.min(0.02 * tier, 0.08) + Math.sin(t * (2.0 + tier * 0.35)) * Math.min(0.10 + tier * 0.045, 0.34);
-                break;
-            }
-        }
-        if (game.env === "jefe") {
-            if (now < combat.freezeUntil) speed = 0;
-            else if (now < combat.heavyUntil) speed *= 0.5;
-            if (now < combat.surgeUntil && speed !== 0) speed *= 1.35;
-            if (now > combat.freezeUntil &
+        v
