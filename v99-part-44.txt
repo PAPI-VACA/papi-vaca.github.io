@@ -1,4 +1,137 @@
-;
+ontainer.alpha = 0;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        var oHitArea = new createjs.Shape();
+        oHitArea.graphics.beginFill("#0f0f0f").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oFade.hitArea = oHitArea;
+        _oFade.on("click", function() {});
+
+        oContainer.addChild(_oFade);
+
+        var oPauseTextStroke = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, "#000000");
+        oPauseTextStroke.x = CANVAS_WIDTH * 0.5;
+        oPauseTextStroke.y = CANVAS_HEIGHT * 0.5 - 130;
+        oPauseTextStroke.textAlign = "center";
+        oPauseTextStroke.outline = 5;
+        oContainer.addChild(oPauseTextStroke);
+
+        var oPauseText = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, TEXT_COLOR);
+        oPauseText.x = oPauseTextStroke.x;
+        oPauseText.y = oPauseTextStroke.y;
+        oPauseText.textAlign = "center";
+        oContainer.addChild(oPauseText);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+        var oButContinue;
+        oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 70, oSpriteContinue, oContainer);
+        oButContinue.addEventListenerWithParams(ON_MOUSE_UP, this._onLeavePause, this, oContainer);
+
+        s_oStage.addChild(oContainer);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.quartOut);
+
+    };
+
+    this.unload = function() {
+        _oFade.off("click", function() {});
+        s_oStage.removeChild(_oContainer);
+    };
+
+    this._onLeavePause = function(oContainer) {
+        createjs.Tween.get(oContainer).to({
+            alpha: 0
+        }, 300, createjs.quartIn).call(function() {
+            s_oInterface.unloadPause();
+            s_oGame.unpause(true);
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CAreYouSurePanel.js ==== */
+function CAreYouSurePanel(oParentContainer) {
+    var _oMsgStroke;
+    var _oMsg;
+    var _oButYes;
+    var _oButNo;
+    var _oContainer;
+    var _oParentContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oContainer.alpha = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oContainer.addChild(oFade);
+
+        var oSprite = s_oSpriteLibrary.getSprite('msg_box');
+
+        var oBg = createBitmap(oSprite);
+        oBg.x = CANVAS_WIDTH_HALF;
+        oBg.y = CANVAS_HEIGHT_HALF;
+        oBg.regX = oSprite.width * 0.5;
+        oBg.regY = oSprite.height * 0.5;
+        _oContainer.addChild(oBg);
+
+        _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oMsgStroke.x = CANVAS_WIDTH / 2;
+        _oMsgStroke.y = 550;
+        _oMsgStroke.textAlign = "center";
+        _oMsgStroke.textBaseline = "middle";
+        _oMsgStroke.outline = 1;
+        _oContainer.addChild(_oMsgStroke);
+
+        _oMsg = new createjs.Text(_oMsgStroke.text, "80px " + FONT_GAME, TEXT_COLOR);
+        _oMsg.x = _oMsgStroke.x;
+        _oMsg.y = _oMsgStroke.y;
+        _oMsg.textAlign = "center";
+        _oMsg.textBaseline = "middle";
+        _oContainer.addChild(_oMsg);
+
+        _oContainer.on("click", function() {});
+
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
+
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
+        _oButNo.pulseAnimation();
+    };
+
+    this.show = function() {
+        s_oGame.unpause(false);
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, 500, createjs.Ease.cubicOut);
+    };
+
+    this._onButYes = function() {
+        s_oGame.unpause(true);
+        this.unload();
+        s_oGame.onExit();
+    };
+
+    this._onButNo = function() {
+        var oParent = this;
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 0
+        }, 500, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unpause(true);
             oParent.unload();
         });
     };
@@ -2443,92 +2576,4 @@ gradle.run();
         el.setAttribute("role", "status");
         el.setAttribute("aria-live", "polite");
         el.textContent = msg;
-        el.style.cssText = "background:rgba(14,44,64,.88);color:#fff;" +
-            "font:700 13px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;" +
-            "padding:8px 15px;border-radius:999px;border:1px solid rgba(255,226,122,.55);" +
-            "box-shadow:0 4px 16px rgba(0,0,0,.38);backdrop-filter:blur(7px);" +
-            "-webkit-backdrop-filter:blur(7px);white-space:nowrap;overflow:hidden;" +
-            "text-overflow:ellipsis;max-width:86vw;opacity:0;transform:translateY(14px);" +
-            "transition:opacity .28s ease,transform .28s ease;";
-        c.appendChild(el);
-        while (c.children.length > 3) { c.removeChild(c.firstChild); }
-        requestAnimationFrame(function () {
-            el.style.opacity = "1"; el.style.transform = "translateY(0)";
-        });
-        setTimeout(function () {
-            el.style.opacity = "0"; el.style.transform = "translateY(-8px)";
-            setTimeout(function () { if (el.parentNode) { el.remove(); } }, 320);
-        }, 2600);
-    }
-
-    /* El jefe trae texto largo, asi que lleva su propio cartel: una cinta fina
-       con el nombre grande y la pista pequena debajo. Entra barriendo desde la
-       izquierda y se va sola, sin tapar la torre. */
-    function bossBanner(szTitulo, szPista) {
-        var vieja = document.getElementById("sk-jefe");
-        if (vieja) { vieja.remove(); }
-        var el = document.createElement("div");
-        el.id = "sk-jefe";
-        el.setAttribute("role", "status");
-        el.style.cssText = "position:fixed;left:0;right:0;top:26%;z-index:9998;" +
-            "pointer-events:none;padding:9px 16px;text-align:center;" +
-            "background:linear-gradient(90deg,rgba(14,44,64,0) 0%,rgba(14,44,64,.93) 12%," +
-            "rgba(14,44,64,.93) 88%,rgba(14,44,64,0) 100%);" +
-            "border-top:1px solid rgba(255,226,122,.5);border-bottom:1px solid rgba(255,226,122,.5);" +
-            "opacity:0;transform:translateX(-26px);transition:opacity .34s ease,transform .34s ease;";
-        var t = document.createElement("div");
-        t.textContent = szTitulo;
-        t.style.cssText = "color:#FFE27A;font:800 17px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;" +
-            "letter-spacing:.6px;text-shadow:0 2px 6px rgba(0,0,0,.6);";
-        var p = document.createElement("div");
-        p.textContent = szPista;
-        p.style.cssText = "color:rgba(255,255,255,.88);margin-top:3px;" +
-            "font:600 11.5px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;";
-        el.appendChild(t); el.appendChild(p);
-        document.body.appendChild(el);
-        requestAnimationFrame(function () {
-            el.style.opacity = "1"; el.style.transform = "translateX(0)";
-        });
-        setTimeout(function () {
-            el.style.opacity = "0"; el.style.transform = "translateX(26px)";
-            setTimeout(function () { if (el.parentNode) { el.remove(); } }, 360);
-        }, 3400);
-    }
-
-    /* ---------- bono diario: +50 monedas una vez al día ---------- */
-    function dailyBonus() {
-        try {
-            if (typeof addCoins !== "function" || typeof getItem !== "function" || typeof saveItem !== "function") return;
-            var today = todayDO();
-            if (getItem("box_daily_bonus") === today) return;
-            saveItem("box_daily_bonus", today);
-            addCoins(50);
-        } catch (e) {}
-    }
-
-    /* ---------- lienzo FX + tinte ---------- */
-    var fx = { cv: null, ctx: null, parts: [], texts: [], raf: 0, W: 0, H: 0, tint: null, tinta: [] };
-    function fxInit() {
-        var game = document.getElementById("canvas");
-        if (!game) return false;
-        var tint = document.createElement("div");
-        tint.id = "v5tint";
-        tint.setAttribute("aria-hidden", "true");
-        tint.style.cssText = "position:fixed;inset:0;z-index:3;pointer-events:none;background:transparent;transition:background 2.5s ease;";
-        document.body.appendChild(tint);
-        fx.tint = tint;
-        var cv = document.createElement("canvas");
-        cv.id = "v4fx";
-        cv.setAttribute("aria-hidden", "true");
-        cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;";
-        document.body.appendChild(cv);
-        fx.cv = cv; fx.ctx = cv.getContext("2d");
-        fxResize();
-        window.addEventListener("resize", fxResize);
-        skyInit();
-        fxRun();
-        return true;
-    }
-    function fxResize() {
-        if (!fx.cv) return;
-        var r = fx.cv.getBoundingClie
+        el.style.cssText = "background:rgba(14,44,64,.88);col
