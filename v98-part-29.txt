@@ -1102,11 +1102,17 @@ function CGame(oData) {
         _oBg.cache(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         s_oStage.addChild(_oBg);
 
-        var szBgId = getItem("box_bg");
-        var oSpriteFBg = s_oSpriteLibrary.getSprite(szBgId === "atardecer" ? "bg_game_sunset" : (szBgId === "noche" ? "bg_game_night" : (szBgId === "ciudad" ? "bg_game_city" : "bg_game")));
+        var szBgId = getItem("box_bg") || "pradera";
+        var oDefBg = fondoDef(szBgId);
+        var oSpriteFBg = s_oSpriteLibrary.getSprite(oDefBg.sprite);
         _oFBg = createBitmap(oSpriteFBg);
         s_oStage.addChild(_oFBg);
         _oFBg.cache(0, 0, oSpriteFBg.width, oSpriteFBg.height);
+        if (oDefBg.tinte) {                        // la misma foto con otra luz
+            var oTinteBg = new createjs.Shape();
+            oTinteBg.graphics.beginFill(oDefBg.tinte).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).endFill();
+            s_oStage.addChild(oTinteBg);
+        }
 
         _oContainerStack = new createjs.Container();
         _oContainerStack.tickChildren = false;
@@ -1264,12 +1270,4 @@ function CGame(oData) {
         if (_oAzoteaActual && _oAzoteaActual !== oStack && _oAzoteaActual.mostrarAzotea) {
             var oRectTerraza = huellaEnAzotea(_oAzoteaActual, oStack);
             if (oRectTerraza && _oAzoteaActual.ponerTerraza) {
-                _oAzoteaActual.ponerTerraza(oRectTerraza);
-            }
-            _oAzoteaActual.mostrarAzotea(false);
-        }
-        oStack.mostrarAzotea(true);
-        _oAzoteaActual = oStack;
-    };
-
-    this.arrancarVidaVecinos = fu
+                _oAzot

@@ -1,4 +1,90 @@
-go") spawn(22, ["#ff7043", "#ffca28", "#ff5252", "#ffb703"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.3, 3.4, true);
+ntRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fx.W = Math.max(1, Math.round(r.width)); fx.H = Math.max(1, Math.round(r.height));
+        fx.cv.width = fx.W * dpr; fx.cv.height = fx.H * dpr;
+        fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    /* ---------- partículas y textos flotantes ---------- */
+    function spawn(n, colors, cx, cy, spread, power, rise) {
+        if (REDUCED || !fx.ctx) return;
+        for (var i = 0; i < n && fx.parts.length < 150; i++) {
+            var a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.7) * power;
+            fx.parts.push({
+                x: cx + (Math.random() - 0.5) * spread, y: cy + (Math.random() - 0.5) * spread * 0.4,
+                vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * 0.55,
+                life: 1, decay: 0.012 + Math.random() * 0.02,
+                size: 2 + Math.random() * 3.5,
+                color: colors[(Math.random() * colors.length) | 0],
+                grav: rise ? -0.02 : 0.045
+            });
+        }
+    }
+    function floatText(txt, color, size) {
+        // Si ya hay carteles en pantalla, el nuevo se coloca debajo del ultimo.
+        // Antes salian todos en la misma altura y se montaban unos sobre otros.
+        var iSize = size || 25;
+        var fY = fx.H * 0.42 + fx.texts.length * (iSize + 72);
+        fx.texts.push({ txt: txt, color: color || "#ffd34d", size: iSize, x: fx.W / 2, y: fY, life: 1 });
+        if (fx.texts.length > 4) fx.texts.shift();
+    }
+    // Una salpicadura: un cuerpo central, lobulos alrededor para que no sea un
+    // circulo perfecto, y unas gotas sueltas. Se desvanece sola.
+    function manchaTinta(fX, fY, fR) {
+        if (!fx.ctx) { return; }
+        if (!fx.tinta) { fx.tinta = []; }
+        var aLob = [], i;
+        for (i = 0; i < 7; i++) {
+            var a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+            aLob.push({ a: a, d: fR * (0.52 + Math.random() * 0.46), r: fR * (0.30 + Math.random() * 0.26) });
+        }
+        var aGot = [];
+        for (i = 0; i < 5; i++) {
+            aGot.push({
+                a: Math.random() * Math.PI * 2,
+                d: fR * (1.05 + Math.random() * 0.75),
+                r: fR * (0.07 + Math.random() * 0.12),
+                cae: Math.random() * 0.5
+            });
+        }
+        fx.tinta.push({ x: fX, y: fY, r: fR, lob: aLob, got: aGot, vida: 1, t: 0 });
+        if (fx.tinta.length > 10) { fx.tinta.shift(); }
+    }
+
+    function puff() { spawn(7, ["#ffffff", "#cfe8ff", "#9fd0ff"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.3, 2.2); }
+    function perfectFx() {
+        spawn(34, ["#ffd34d", "#ffecb3", "#ffffff", "#ffb703"], fx.W * 0.5, fx.H * 0.3, fx.W * 0.36, 4.2);
+        vibrate(25);
+        cameraPunch();
+    }
+
+    /* ---------- confeti sobre las ventanas del piso perfecto ----------
+       Los vecinos que festejan los dibuja el propio juego (ver CStack).
+       Aqui solo tiramos un poco de confeti justo encima de cada ventana. */
+    window.onPerfectWindowCelebration = function (oStack) {
+        try {
+            if (REDUCED || !oStack || !oStack.getPerfectCelebrationPositions) return;
+            var canvasEl = document.getElementById("canvas");
+            if (!canvasEl) return;
+            var aPos = oStack.getPerfectCelebrationPositions();
+            if (!aPos.length) return;
+            var rect = canvasEl.getBoundingClientRect();
+            var fEscX = rect.width / CANVAS_WIDTH;
+            var fEscY = rect.height / CANVAS_HEIGHT;
+            for (var i = 0; i < aPos.length && i < 10; i++) {
+                var fSx = rect.left + aPos[i].x * fEscX;
+                var fSy = rect.top + aPos[i].y * fEscY;
+                (function (fX, fY, iRetraso) {
+                    setTimeout(function () {
+                        spawn(5, ["#ffd34d", "#ffffff", "#ff9ecf", "#a5f3fc"], fX, fY - 10, 16, 1.9, true);
+                    }, iRetraso);
+                })(fSx, fSy, i * 55);
+            }
+        } catch (e) {}
+    };
+    function cutFx() {
+        var kind = lsGet("box_fx");
+        if (kind === "fxfuego") spawn(22, ["#ff7043", "#ffca28", "#ff5252", "#ffb703"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.3, 3.4, true);
         else if (kind === "fxestrellas") spawn(24, ["#ffd34d", "#ffffff", "#ff9ecf", "#a5f3fc"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.34, 3.6);
         else spawn(9, ["#e0e0e0", "#b0bec5", "#ffffff"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.26, 2.6);
     }

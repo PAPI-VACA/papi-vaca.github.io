@@ -1,4 +1,194 @@
-     this.calculateNormal();
+;
+            oParent.unload();
+        });
+    };
+
+    this.unload = function() {
+        _oButYes.unload();
+        _oButYes = null;
+
+        _oButNo.unload();
+        _oButNo = null;
+
+        _oContainer.removeAllEventListeners();
+
+        s_oStage.removeChild(_oContainer);
+    };
+
+    _oParentContainer = oParentContainer;
+
+    this._init();
+}
+/* ==== classes/CVector2.js ==== */
+function CVector2(iX, iY) {
+
+    var x;
+    var y;
+
+    this._init = function(iX, iY) {
+        x = iX;
+        y = iY;
+    };
+    this.add = function(vx, vy) {
+        x += vx;
+        y += vy;
+    };
+    this.addV = function(v) {
+        x += v.getX();
+        y += v.getY();
+    };
+    this.scalarDivision = function(n) {
+        x /= n;
+        y /= n;
+    };
+    this.subtract = function(v) {
+        x -= v.getX();
+        y -= v.getY();
+    };
+    this.scalarProduct = function(n) {
+        x *= n;
+        y *= n;
+    };
+    this.invert = function() {
+        x *= -1;
+        y *= -1;
+    };
+    this.dotProduct = function(v) {
+        return (x * v.getX() + y * v.getY());
+    };
+    this.set = function(fx, fy) {
+        x = fx;
+        y = fy;
+    };
+    this.setV = function(v) {
+        x = v.getX();
+        y = v.getY();
+    };
+    this.length = function() {
+        return Math.sqrt(x * x + y * y);
+    };
+    this.length2 = function() {
+        return x * x + y * y;
+    };
+    this.normalize = function() {
+        var len = this.length();
+        if (len > 0) {
+            x /= len;
+            y /= len;
+        }
+    };
+
+    this.angleBetweenVectors = function(v2) {
+        var iAngle = Math.acos(this.dotProduct(v2) / (this.length() * v2.length()));
+        if (isNaN(iAngle) === true) {
+            return 0;
+        } else {
+            return iAngle;
+        }
+    };
+
+    this.getNormalize = function(outV) {
+        var len = this.length();
+        outV.set(x, y);
+        outV.normalize();
+    };
+    this.rot90CCW = function() {
+        var a = x;
+        x = -y;
+        y = a;
+    };
+    this.rot90CW = function() {
+        var a = x;
+        x = y;
+        y = -a;
+    };
+    this.getRotCCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CCW();
+    };
+    this.getRotCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CW();
+    };
+    this.ceil = function() {
+        x = Math.ceil(x);
+        y = Math.ceil(y);
+    };
+    this.round = function() {
+        x = Math.round(x);
+        y = Math.round(y);
+    };
+    this.toString = function() {
+        return "Vector2: " + x + ", " + y;
+    };
+    this.print = function() {
+        trace("Vector2: " + x + ", " + y + "");
+    };
+    this.getX = function() {
+        return x;
+    };
+    this.getY = function() {
+        return y;
+    };
+
+    this.rotate = function(iAngle) {
+        var fNewX = x;
+        var fNewY = y;
+
+        x = fNewX * Math.cos(iAngle) + fNewY * Math.sin(iAngle);
+        y = fNewX * (-Math.sin(iAngle)) + fNewY * Math.cos(iAngle);
+    };
+
+    this._init(iX, iY);
+}
+/* ==== classes/CEdge.js ==== */
+function CEdge(xA, yA, xB, yB, oInfo) {
+    //--------------------
+    // Attributes
+    var m_pA = null;
+    var m_pB = null;
+    var m_pCenter = null;
+    var m_pProj = null;
+    var m_vNormal = null;
+    var _oInfo = null;
+
+    var LENGTH_NORMAL = 5;
+
+    //--------------------
+    // Methods
+    this._init = function(xA, yA, xB, yB, oInfo) {
+        this.set(xA, yA, xB, yB);
+        _oInfo = oInfo;
+    };
+
+    this.destroy = function() {
+        m_pA = null;
+        m_pB = null;
+        m_pCenter = null;
+        m_pProj = null;
+        m_vNormal = null;
+    };
+
+    this.render = function(oLineDraw) {
+        oLineDraw.moveTo(m_pA.x, m_pA.y);
+        oLineDraw.lineTo(m_pB.x, m_pB.y);
+    };
+
+    this.toString = function(sz) {
+        trace(sz + " " + m_pA.x + " " + m_pA.y + " " + m_pB.x + " " + m_pB.y);
+    };
+
+    this.add = function(vAdd) {
+        m_pA.addV(vAdd);
+        m_pB.addV(vAdd);
+    };
+
+    this.set = function(xA, yA, xB, yB) {
+        m_pA = new CVector2();
+        m_pB = new CVector2();
+        m_pA.set(xA, yA);
+        m_pB.set(xB, yB);
+        this.calculateNormal();
         this.calculateCenter();
     };
 
@@ -2341,90 +2531,4 @@ gradle.run();
     }
     function fxResize() {
         if (!fx.cv) return;
-        var r = fx.cv.getBoundingClientRect();
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        fx.W = Math.max(1, Math.round(r.width)); fx.H = Math.max(1, Math.round(r.height));
-        fx.cv.width = fx.W * dpr; fx.cv.height = fx.H * dpr;
-        fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    /* ---------- partículas y textos flotantes ---------- */
-    function spawn(n, colors, cx, cy, spread, power, rise) {
-        if (REDUCED || !fx.ctx) return;
-        for (var i = 0; i < n && fx.parts.length < 150; i++) {
-            var a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.7) * power;
-            fx.parts.push({
-                x: cx + (Math.random() - 0.5) * spread, y: cy + (Math.random() - 0.5) * spread * 0.4,
-                vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * 0.55,
-                life: 1, decay: 0.012 + Math.random() * 0.02,
-                size: 2 + Math.random() * 3.5,
-                color: colors[(Math.random() * colors.length) | 0],
-                grav: rise ? -0.02 : 0.045
-            });
-        }
-    }
-    function floatText(txt, color, size) {
-        // Si ya hay carteles en pantalla, el nuevo se coloca debajo del ultimo.
-        // Antes salian todos en la misma altura y se montaban unos sobre otros.
-        var iSize = size || 25;
-        var fY = fx.H * 0.42 + fx.texts.length * (iSize + 72);
-        fx.texts.push({ txt: txt, color: color || "#ffd34d", size: iSize, x: fx.W / 2, y: fY, life: 1 });
-        if (fx.texts.length > 4) fx.texts.shift();
-    }
-    // Una salpicadura: un cuerpo central, lobulos alrededor para que no sea un
-    // circulo perfecto, y unas gotas sueltas. Se desvanece sola.
-    function manchaTinta(fX, fY, fR) {
-        if (!fx.ctx) { return; }
-        if (!fx.tinta) { fx.tinta = []; }
-        var aLob = [], i;
-        for (i = 0; i < 7; i++) {
-            var a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
-            aLob.push({ a: a, d: fR * (0.52 + Math.random() * 0.46), r: fR * (0.30 + Math.random() * 0.26) });
-        }
-        var aGot = [];
-        for (i = 0; i < 5; i++) {
-            aGot.push({
-                a: Math.random() * Math.PI * 2,
-                d: fR * (1.05 + Math.random() * 0.75),
-                r: fR * (0.07 + Math.random() * 0.12),
-                cae: Math.random() * 0.5
-            });
-        }
-        fx.tinta.push({ x: fX, y: fY, r: fR, lob: aLob, got: aGot, vida: 1, t: 0 });
-        if (fx.tinta.length > 10) { fx.tinta.shift(); }
-    }
-
-    function puff() { spawn(7, ["#ffffff", "#cfe8ff", "#9fd0ff"], fx.W * 0.5, fx.H * 0.34, fx.W * 0.3, 2.2); }
-    function perfectFx() {
-        spawn(34, ["#ffd34d", "#ffecb3", "#ffffff", "#ffb703"], fx.W * 0.5, fx.H * 0.3, fx.W * 0.36, 4.2);
-        vibrate(25);
-        cameraPunch();
-    }
-
-    /* ---------- confeti sobre las ventanas del piso perfecto ----------
-       Los vecinos que festejan los dibuja el propio juego (ver CStack).
-       Aqui solo tiramos un poco de confeti justo encima de cada ventana. */
-    window.onPerfectWindowCelebration = function (oStack) {
-        try {
-            if (REDUCED || !oStack || !oStack.getPerfectCelebrationPositions) return;
-            var canvasEl = document.getElementById("canvas");
-            if (!canvasEl) return;
-            var aPos = oStack.getPerfectCelebrationPositions();
-            if (!aPos.length) return;
-            var rect = canvasEl.getBoundingClientRect();
-            var fEscX = rect.width / CANVAS_WIDTH;
-            var fEscY = rect.height / CANVAS_HEIGHT;
-            for (var i = 0; i < aPos.length && i < 10; i++) {
-                var fSx = rect.left + aPos[i].x * fEscX;
-                var fSy = rect.top + aPos[i].y * fEscY;
-                (function (fX, fY, iRetraso) {
-                    setTimeout(function () {
-                        spawn(5, ["#ffd34d", "#ffffff", "#ff9ecf", "#a5f3fc"], fX, fY - 10, 16, 1.9, true);
-                    }, iRetraso);
-                })(fSx, fSy, i * 55);
-            }
-        } catch (e) {}
-    };
-    function cutFx() {
-        var kind = lsGet("box_fx");
-        if (kind === "fxfue
+        var r = fx.cv.getBoundingClie

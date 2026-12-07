@@ -1,4 +1,12 @@
-nction() {
+eaActual.ponerTerraza(oRectTerraza);
+            }
+            _oAzoteaActual.mostrarAzotea(false);
+        }
+        oStack.mostrarAzotea(true);
+        _oAzoteaActual = oStack;
+    };
+
+    this.arrancarVidaVecinos = function() {
         if (_oVidaLis) {
             return;
         }
@@ -2207,7 +2215,4 @@ nction() {
         window.__v9Geom = oBlk;
         var fTX = oBlk ? oBlk.cx : oPos.x;
         var fTopY = oBlk ? oBlk.topY : oPos.y;
-        // Balanceo por gravedad: el punto de arriba sigue al bloque con retraso (pendulo)
-        var oSw = window.__v10Sway;
-        if (!oSw) { oSw = window.__v10Sway = { ax: fTX, vx: 0 }; }
-        oSw.vx = (oSw.vx + (f
+   
