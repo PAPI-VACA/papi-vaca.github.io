@@ -1,4 +1,150 @@
-iMH, false);
+        oBtn.hitArea = oHit;
+        var oT = new createjs.Text(szLabel, "27px " + FONT_GAME, "#FFFFFF");
+        oT.textAlign = "center";
+        oT.textBaseline = "middle";
+        oBtn.addChild(oT);
+        oBtn.cursor = "pointer";
+        oBtn.on("click", function() {
+            s_oShopPanel._onItemTap(oItem);
+        });
+        _oGroup.addChild(oBtn);
+        return oBtn;
+    }
+
+    this._init = function() {
+        _oGroup = new createjs.Container();
+        _oScroll = null; _iScrollMin = 0;
+        s_oStage.addChild(_oGroup);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.6;
+        _oFondoTienda = oFade;
+        _oGroup.addChild(oFade);
+        // la tienda se traga los toques: los botones del menu que quedan detras
+        // (JUGAR, TIENDA, COMPARTIR) no deben responder mientras esta abierta
+        oFade.on("mousedown", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+        oFade.on("pressup", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+        oFade.on("click", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+
+        var oPanel = new createjs.Shape();
+        _oPanelTienda = oPanel;
+        oPanel.graphics.beginFill("#1F2430").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        oPanel.graphics.setStrokeStyle(3).beginStroke("#FFC93C").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        _oGroup.addChild(oPanel);
+
+        // cabecera fija: no viaja al deslizar
+        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 100, "center").__fijo = true;
+        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 146, "center").__fijo = true;
+        if (typeof s_szShopMsg !== "undefined" && s_szShopMsg) {
+            makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+            s_szShopMsg = "";
+        } else {
+            var oNvCab = getNivelTrep();
+            makeText("TREPADOR NV " + oNvCab.n + " \u00b7 " + oNvCab.titulo.toUpperCase() + " \u00b7 " + oNvCab.total + " PISOS DE CARRERA", 24, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+        }
+
+        var oSpriteClose = s_oSpriteLibrary.getSprite("but_exit");
+        _oButClose = new CGfxButton(CANVAS_WIDTH - 108, 100, oSpriteClose, _oGroup);
+        _oButClose.addEventListener(ON_MOUSE_UP, this._onClose, this);
+
+        var aOwned = getOwnedItems();
+        var szSkin = getItem("box_skin") || "clasico";
+        var szBg = getItem("box_bg") || "pradera";
+        var szDrone = getItem("box_drone") || "";
+        var szFx = getItem("box_fx") || "";
+        var iExtra = getExtraContinues();
+
+        // Las secciones se colocan una tras otra calculando la altura, no con
+        // numeros fijos. Antes "FONDOS", "DRON Y EFECTOS" y "PERSONAJES" caian
+        // encima de la ultima fila de la seccion anterior.
+        var ALTO_FILA = 44, HUECO_SECCION = 50;
+        var iCur = 212;
+        var oTiendaSelf = this;
+
+        // ---- BLOQUES: tarjetas con la paleta de verdad a la vista ----
+        makeText("BLOQUES (toca para equipar)", 24, "#4DD0E1", 96, iCur, "left");
+        var aPieles = [], pi;
+        for (pi = 0; pi < ITEMS.length; pi++) {
+            if (ITEMS[pi].type === "skin") { aPieles.push(ITEMS[pi]); }
+        }
+        var iPW = 136, iPG = 8, iPX = 96, iPH = 124, iPorFila = 5;
+        var iPY0 = iCur + 16;
+        for (pi = 0; pi < aPieles.length; pi++) {
+            (function(oIt, iIdx) {
+                var bOwn = (oIt.price === 0) || (aOwned.indexOf(oIt.id) !== -1);
+                var bEq = (szSkin === oIt.id);
+                var oC = new createjs.Container();
+                oC.x = iPX + (iIdx % iPorFila) * (iPW + iPG);
+                oC.y = iPY0 + Math.floor(iIdx / iPorFila) * (iPH + 8);
+
+                var oBgP = new createjs.Shape();
+                oBgP.graphics.beginFill(bOwn ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iPW, iPH, 12);
+                oBgP.graphics.setStrokeStyle(bEq ? 4 : 2).beginStroke(bEq ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iPW, iPH, 12);
+                oC.addChild(oBgP);
+
+                // la paleta real, en barritas: se ve lo que compras
+                var aPal = SKIN_PALETTES[oIt.id];
+                if (!aPal && SKINS_VIVAS[oIt.id]) { aPal = paletaViva(SKINS_VIVAS[oIt.id], 0); }
+                if (!aPal) { aPal = COLOR_GRADIENTS_STACKS; }
+                var oTira = new createjs.Shape();
+                oTira.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iPW - 20, 64, 8).endFill();
+                dibujarTorreMini(oTira.graphics, aPal, iPW / 2, 20, 1.15, oIt.id === "edificio");
+                if (!bOwn) { oTira.alpha = 0.45; }
+                oC.addChild(oTira);
+
+                var oNmP = new createjs.Text(oIt.name, "17px " + FONT_GAME, bEq ? "#FFD94A" : "#FFFFFF");
+                oNmP.x = iPW / 2; oNmP.y = 84; oNmP.textAlign = "center"; oNmP.textBaseline = "middle";
+                oC.addChild(oNmP);
+
+                if (oIt.viva) {
+                    var oVv = new createjs.Text("● SE MUEVE", "12px " + FONT_GAME, "#7FE8C8");
+                    oVv.x = iPW / 2; oVv.y = 100; oVv.textAlign = "center"; oVv.textBaseline = "middle";
+                    oC.addChild(oVv);
+                }
+
+                var szEtP = bEq ? "EQUIPADO" : (bOwn ? "EQUIPAR" : oIt.price + " MON.");
+                var oPrP = new createjs.Text(szEtP, "15px " + FONT_GAME,
+                    bEq ? "#FFD94A" : (bOwn ? "#A8E6CF" : "#FFC93C"));
+                oPrP.x = iPW / 2; oPrP.y = oIt.viva ? 114 : 105;
+                oPrP.textAlign = "center"; oPrP.textBaseline = "middle";
+                oC.addChild(oPrP);
+
+                var oHP = new createjs.Shape();
+                oHP.graphics.beginFill("#FFFFFF").drawRect(0, 0, iPW, iPH);
+                oHP.alpha = 0.01;
+                oC.addChild(oHP);
+                oC.on("click", function() { oTiendaSelf._onItemTap(oIt); });
+                _oGroup.addChild(oC);
+            })(aPieles[pi], pi);
+        }
+        iCur = iPY0 + Math.ceil(aPieles.length / iPorFila) * (iPH + 8) + 36;
+
+        // ---- el resto, en filas, filtrando por tipo ----
+        var aSections = [
+            { label: "FONDOS (asi se ve tu partida)", tipos: ["bg"] },
+            { label: "DRON Y EFECTOS", tipos: ["drone", "fx", "extra"] }
+        ];
+        for (var si = 0; si < aSections.length; si++) {
+            var oSec = aSections[si];
+            makeText(oSec.label, 24, "#4DD0E1", 96, iCur, "left");
+            var bFondos = (oSec.tipos[0] === "bg");
+            var iAltoF = bFondos ? 74 : ALTO_FILA;
+            var iRowY = iCur + (bFondos ? 56 : 40);
+            for (var ii = 0; ii < ITEMS.length; ii++) {
+                var oItem = ITEMS[ii];
+                if (oSec.tipos.indexOf(oItem.type) === -1) { continue; }
+                if (bFondos) {
+                    // Miniatura de la foto de verdad, con su tinte: asi se ve
+                    // a que sitio vas antes de pagar.
+                    (function(oIt, iY) {
+                        var oDf = fondoDef(oIt.id);
+                        var oSpr = oDf.escena ? null : s_oSpriteLibrary.getSprite(oDf.sprite);
+                        var iMW = 104, iMH = 60;
+                        var oMini = new createjs.Container();
+                        oMini.x = 96; oMini.y = iY - iMH / 2;
+                        if (oDf.escena) {
+                            escenaFondo(oDf.escena, oMini, iMW, iMH, false);
                             var oMsE = new createjs.Shape();
                             oMsE.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
                             oMini.mask = oMsE;
@@ -89,7 +235,7 @@ iMH, false);
                 // Cada dibujo viene con su tamano propio: el clasico es
                 // vectorial y diminuto, las personas de piezas son medianas y
                 // los animales enormes. Aqui se igualan a ojo.
-                var oEscPrev = { muneco: 1.40, nayi: 0.60, caja: 0.60 };
+                var oEscPrev = { muneco: 1.40, nayi: 0.60, caja: 0.60, platano: 1.40, tiguere: 1.40, pollito: 1.40 };
                 oMini.scaleX = oMini.scaleY = oEscPrev[szId] || 0.34;
                 if (!bOwnC) { oMini.alpha = 0.4; }
                 var oMascC = new createjs.Shape();      // por si alguno se pasa
@@ -2229,163 +2375,4 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
         var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
         var fY = WINDOW_TOP_INSET + WINDOW_HEIGHT + 3.2;
         var fAlto = 11.5;
-        var ax = oA.x + fDx * fT0, ay = oA.y + fDy * fT0;
-        var bx = oA.x + fDx * fT1, by = oA.y + fDy * fT1;
-        // losa de hormigon, con su canto en sombra
-        g.beginFill("#C2BCAF")
-            .moveTo(ax, ay + fY).lineTo(bx, by + fY)
-            .lineTo(bx, by + fY + 2.4).lineTo(ax, ay + fY + 2.4)
-            .closePath().endFill();
-        g.beginFill("rgba(0,0,0,0.30)")
-            .moveTo(ax, ay + fY + 2.4).lineTo(bx, by + fY + 2.4)
-            .lineTo(bx, by + fY + 3.8).lineTo(ax, ay + fY + 3.8)
-            .closePath().endFill();
-        // barrotes
-        var fLargo = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
-        var iBar = Math.max(4, Math.round(fLargo / 7));
-        g.setStrokeStyle(1.5).beginStroke("#15130F");
-        for (var k = 0; k <= iBar; k++) {
-            var f = k / iBar;
-            var px = ax + (bx - ax) * f, py = ay + (by - ay) * f;
-            g.moveTo(px, py + fY).lineTo(px, py + fY - fAlto);
-        }
-        g.endStroke();
-        g.setStrokeStyle(2.3).beginStroke("#15130F");      // pasamanos
-        g.moveTo(ax, ay + fY - fAlto).lineTo(bx, by + fY - fAlto);
-        g.endStroke();
-        g.setStrokeStyle(1.2).beginStroke("#15130F");      // travesano bajo
-        g.moveTo(ax, ay + fY - fAlto * 0.42).lineTo(bx, by + fY - fAlto * 0.42);
-        g.endStroke();
-        // matas en la terraza
-        var iMatas = 2 + (Math.floor(fSeed * 71) % 2);
-        for (var m = 0; m < iMatas; m++) {
-            var fM = 0.18 + m * (0.64 / Math.max(1, iMatas - 1 || 1));
-            var mx = ax + (bx - ax) * fM, my = ay + (by - ay) * fM;
-            g.beginFill("#6B4328").drawRect(mx - 2.4, my + fY - 4.2, 4.8, 4.2).endFill();
-            g.beginFill("#2F6B38").drawCircle(mx, my + fY - 7.2, 3.8).endFill();
-            g.beginFill("#3F8A47").drawCircle(mx - 2.8, my + fY - 5.8, 2.6).endFill();
-            g.beginFill("#4FA657").drawCircle(mx + 2.6, my + fY - 6.2, 2.3).endFill();
-        }
-    };
-
-    // Hiladas de ladrillo sobre una cara, con las juntas trabadas una fila
-    // si y otra no, mas cornisa arriba y zocalo abajo.
-    this.texturaMuro = function(g, oA, oB, szBase) {
-        var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
-        var fLargo = Math.sqrt(fDx * fDx + fDy * fDy);
-        if (fLargo < 8) {
-            return;
-        }
-        // junta en sombra neutra: queda bien tanto en ladrillo como en hormigon
-        var szJunta = "rgba(0,0,0,0.24)";
-        var szLuz = "#B9B3A6";                       // hormigon: nunca tono del muro
-        var iHiladas = 7;
-        var fAlto = STACK_DEPTH_SIZE / iHiladas;
-        var h, t;
-        // juntas horizontales
-        g.setStrokeStyle(1.1).beginStroke(szJunta);
-        for (h = 1; h < iHiladas; h++) {
-            var fY = h * fAlto;
-            g.moveTo(oA.x, oA.y + fY).lineTo(oB.x, oB.y + fY);
-        }
-        g.endStroke();
-        // Ladrillos sueltos mas oscuros o mas claros: en la foto el muro no es
-        // de un solo color, se ven ladrillos distintos salpicados.
-        var iPorHilada = 9;
-        var fAnchoL = 1 / iPorHilada;
-        for (h = 0; h < iHiladas; h++) {
-            var fDesf0 = (h % 2) * 0.5;
-            for (t = 0; t < iPorHilada; t++) {
-                // pseudoazar estable: el mismo muro sale siempre igual
-                var fR = Math.abs(Math.sin((h * 12.9898 + t * 78.233) * 43758.5453) % 1);
-                if (fR > 0.30) { continue; }
-                var fT0 = (t + fDesf0) * fAnchoL, fT1 = fT0 + fAnchoL;
-                if (fT0 < 0 || fT1 > 1) { continue; }
-                g.beginFill(fR < 0.15 ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.10)")
-                    .moveTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + h * fAlto)
-                    .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + h * fAlto)
-                    .lineTo(oA.x + fDx * fT1, oA.y + fDy * fT1 + (h + 1) * fAlto)
-                    .lineTo(oA.x + fDx * fT0, oA.y + fDy * fT0 + (h + 1) * fAlto)
-                    .closePath().endFill();
-            }
-        }
-        // juntas verticales, trabadas
-        g.setStrokeStyle(0.95).beginStroke(szJunta);
-        for (h = 0; h < iHiladas; h++) {
-            var fDesf = (h % 2) * 0.5;
-            for (t = 0; t < iPorHilada; t++) {
-                var fT = (t + fDesf) / iPorHilada;
-                if (fT <= 0.01 || fT >= 0.99) { continue; }
-                var fPx = oA.x + fDx * fT, fPy = oA.y + fDy * fT;
-                g.moveTo(fPx, fPy + h * fAlto).lineTo(fPx, fPy + (h + 1) * fAlto);
-            }
-        }
-        g.endStroke();
-        // cornisa arriba y zocalo abajo: dan el canto de hormigon
-        g.beginFill(szLuz)
-            .moveTo(oA.x, oA.y).lineTo(oB.x, oB.y)
-            .lineTo(oB.x, oB.y + 2.6).lineTo(oA.x, oA.y + 2.6)
-            .closePath().endFill();
-        g.beginFill("#6E6A62")
-            .moveTo(oA.x, oA.y + STACK_DEPTH_SIZE - 3.4).lineTo(oB.x, oB.y + STACK_DEPTH_SIZE - 3.4)
-            .lineTo(oB.x, oB.y + STACK_DEPTH_SIZE).lineTo(oA.x, oA.y + STACK_DEPTH_SIZE)
-            .closePath().endFill();
-    };
-
-
-    this.drawFaceWindows = function(oA, oB, iSeedOffset) {
-        var bEdif = esEdificio();
-        var aVentanas = [];
-        var fDx = oB.x - oA.x;
-        var fDy = oB.y - oA.y;
-        var fLen = Math.sqrt(fDx * fDx + fDy * fDy);
-        var iCount = Math.floor(fLen / WINDOW_SPACING);
-        if (iCount < 1) {
-            return;
-        }
-        if (iCount > WINDOW_MAX_PER_FACE) {
-            iCount = WINDOW_MAX_PER_FACE;
-        }
-        for (var i = 0; i < iCount; i++) {
-            var fA0 = 0.26, fA1 = 0.74, fAltoVent = WINDOW_HEIGHT;
-            if (bEdif) {
-                // En la foto no todas las ventanas son iguales: unas estrechas,
-                // otras anchas, y alguna mas baja.
-                var fVar = _aWindowSeed[(i + iSeedOffset + 11) % _aWindowSeed.length];
-                if (fVar < 0.20) { fA0 = 0.345; fA1 = 0.655; }
-                else if (fVar > 0.82) { fA0 = 0.155; fA1 = 0.845; }
-                if (fVar > 0.46 && fVar < 0.56) { fAltoVent = WINDOW_HEIGHT * 0.70; }
-            }
-            var fT0 = (i + fA0) / iCount;
-            var fT1 = (i + fA1) / iCount;
-            var fX0 = oA.x + fDx * fT0;
-            var fY0 = oA.y + fDy * fT0;
-            var fX1 = oA.x + fDx * fT1;
-            var fY1 = oA.y + fDy * fT1;
-            var fSeed = _aWindowSeed[(i + iSeedOffset) % _aWindowSeed.length];
-            var bLit = _bPerfectFloor || (fSeed < WINDOW_LIT_CHANCE);
-
-            if (bEdif) {
-                var fLv = Math.sqrt((fX1 - fX0) * (fX1 - fX0) + (fY1 - fY0) * (fY1 - fY0));
-                if (fLv > 2) {
-                    aVentanas.push({
-                        x0: fX0, y0: fY0, x1: fX1, y1: fY1,
-                        dx: fX1 - fX0, dy: fY1 - fY0,
-                        ux: (fX1 - fX0) / fLv, uy: (fY1 - fY0) / fLv,
-                        h: fAltoVent, lit: bLit, s: fSeed,
-                        flores: (fSeed < 0.42),
-                        aire: (fSeed > 0.70 && fSeed < 0.80),
-                        persiana: (bLit && fSeed > 0.62)
-                    });
-                }
-            } else {
-                _oWindows.graphics.beginFill(bLit ? WINDOW_COLOR_ON : WINDOW_COLOR_OFF)
-                    .moveTo(fX0, fY0 + WINDOW_TOP_INSET)
-                    .lineTo(fX1, fY1 + WINDOW_TOP_INSET)
-                    .lineTo(fX1, fY1 + WINDOW_TOP_INSET + WINDOW_HEIGHT)
-                    .lineTo(fX0, fY0 + WINDOW_TOP_INSET + WINDOW_HEIGHT)
-                    .closePath().endFill();
-            }
-
-            // Alguien asomado a la ventana. En un piso perfecto se asoma
-            /
+        var ax = oA.x + fDx 

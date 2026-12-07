@@ -52,9 +52,27 @@ var PERSONAJES = {
         nombre: "CERDITO", precio: 550, dibujo: "piezas",
         fuerza: 0.060, roce: 0.86, gravedad: 0.52, escala: 0.73, impulso: 2.6, trepa: 2.0,
         cuerpo: "#F2A7B8", patas: "#DE8CA0"
+    },
+    platano: {
+        nombre: "EL PLATANO", precio: 500, dibujo: "vector",
+        fuerza: 0.105, roce: 0.77, gravedad: 0.23, escala: 0.73, impulso: 4.6, trepa: 3.7,
+        cuerpo: "#E8C34A", patas: "#C39A24"
+    },
+    tiguere: {
+        nombre: "EL TIGUERE", precio: 600, dibujo: "vector",
+        fuerza: 0.132, roce: 0.75, gravedad: 0.19, escala: 0.73, impulso: 5.3, trepa: 4.3,
+        piel: "#B5793F", ropa: "#E8413F", pantalon: "#1B1B22", tocado: "gorra", gorra: "#1B1B22"
+    },
+    pollito: {
+        nombre: "EL POLLITO", precio: 450, dibujo: "vector",
+        fuerza: 0.096, roce: 0.80, gravedad: 0.13, escala: 0.73, impulso: 5.9, trepa: 4.7,
+        cuerpo: "#FFD93D", patas: "#F08A24"
     }
 };
-var ORDEN_PERSONAJES = ["muneco", "nayi", "caja", "gato", "vaca", "perro", "conejo", "cerdito"];
+// El platano y el pollito ya estan dibujados pero todavia no salen en la
+// tienda: trepando se ven como munecos pelados y hay que ponerles sus
+// detalles (hoja y puntas al platano; pico, alitas y copete al pollito).
+var ORDEN_PERSONAJES = ["muneco", "nayi", "caja", "gato", "vaca", "perro", "conejo", "cerdito", "tiguere"];
 
 function getPersonajeActual() {
     var sz = getItem("box_char");
@@ -195,6 +213,127 @@ function crearCuerpoPersonaje(szId, oPartes) {
         return c;
     }
 
+    if (szId === "platano") {
+        var oPpI = miembro(oDef.patas, 5, 13); oPpI.x = -5; oPpI.y = -11;
+        var oPpD = miembro(oDef.patas, 5, 13); oPpD.x = 5;  oPpD.y = -11;
+        c.addChild(oPpI, oPpD);
+        if (oPartes) { oPartes.piernaI = oPpI; oPartes.piernaD = oPpD; }
+
+        var oBpI = miembro(oDef.patas, 4, 11); oBpI.x = -9; oBpI.y = -30;
+        var oBpD = miembro(oDef.patas, 4, 11); oBpD.x = 7;  oBpD.y = -30;
+        c.addChild(oBpI, oBpD);
+        if (oPartes) { oPartes.brazoI = oBpI; oPartes.brazoD = oBpD; }
+
+        // el platano: una luna gorda, con las dos puntas marrones
+        var oCuP = new createjs.Shape();
+        oCuP.graphics.beginFill(oDef.cuerpo)
+            .moveTo(-4, -10)
+            .curveTo(-10, -26, -7, -40)
+            .curveTo(-4, -47, 2, -46)
+            .curveTo(5, -40, 6, -29)
+            .curveTo(7, -20, 5, -10)
+            .closePath();
+        // el filo de la derecha, un poco mas oscuro: le da bulto
+        oCuP.graphics.beginFill("#D4AE32")
+            .moveTo(6, -29).curveTo(7, -20, 5, -10)
+            .curveTo(3, -11, 2, -12).curveTo(4, -20, 3, -29)
+            .curveTo(2, -40, 0, -46).curveTo(1, -46, 2, -46)
+            .curveTo(5, -40, 6, -29).closePath();
+        c.addChild(oCuP);
+        var oPtaP = new createjs.Shape();
+        oPtaP.graphics.beginFill("#6B4A14").drawEllipse(-4, -13, 9, 5);
+        oPtaP.graphics.beginFill("#4E7A2A").drawEllipse(-3, -50, 7, 5);
+        c.addChild(oPtaP);
+        // cara dormida: ojos cerrados bien gordos para que se vean chiquito
+        var oCaP = new createjs.Shape();
+        oCaP.graphics.beginFill("#4A3410")
+            .drawEllipse(-6.6, -33.2, 4.4, 2.3)
+            .drawEllipse(-0.4, -33.2, 4.4, 2.3);
+        oCaP.graphics.setStrokeStyle(2.0, "round").beginStroke("#4A3410")
+            .moveTo(-5, -26.5).curveTo(-2, -23.4, 1, -26.5).endStroke();
+        c.addChild(oCaP);
+        return c;
+    }
+
+    if (szId === "pollito") {
+        var oPoI = miembro(oDef.patas, 4, 11); oPoI.x = -4; oPoI.y = -10;
+        var oPoD = miembro(oDef.patas, 4, 11); oPoD.x = 4;  oPoD.y = -10;
+        c.addChild(oPoI, oPoD);
+        if (oPartes) { oPartes.piernaI = oPoI; oPartes.piernaD = oPoD; }
+
+        var oCuPo = new createjs.Shape();
+        oCuPo.graphics.beginFill(oDef.cuerpo).drawEllipse(-11, -31, 22, 21);
+        c.addChild(oCuPo);
+
+        var oAlI = miembro(oDef.cuerpo, 6, 12); oAlI.x = -10; oAlI.y = -27;
+        var oAlD = miembro(oDef.cuerpo, 6, 12); oAlD.x = 10;  oAlD.y = -27;
+        c.addChild(oAlI, oAlD);
+        if (oPartes) { oPartes.brazoI = oAlI; oPartes.brazoD = oAlD; }
+
+        var oCabPo = new createjs.Shape();
+        oCabPo.graphics.beginFill(oDef.cuerpo).drawCircle(0, -38, 9);
+        c.addChild(oCabPo);
+        var oMechon = new createjs.Shape();
+        oMechon.graphics.setStrokeStyle(2.4, "round").beginStroke(oDef.patas)
+            .moveTo(0, -46).curveTo(2, -51, 6, -50).endStroke();
+        c.addChild(oMechon);
+        var oPico = new createjs.Shape();
+        oPico.graphics.beginFill(oDef.patas).moveTo(-4, -37).lineTo(4, -37).lineTo(0, -32).closePath();
+        c.addChild(oPico);
+        var oOjPo = new createjs.Shape();
+        oOjPo.graphics.beginFill("#FFFFFF").drawCircle(-3.4, -41, 3).drawCircle(3.4, -41, 3);
+        oOjPo.graphics.beginFill("#241B10").drawCircle(-3, -41, 1.7);
+        oOjPo.graphics.beginFill("#241B10").drawCircle(3.8, -41, 1.7);
+        c.addChild(oOjPo);
+        return c;
+    }
+
+    if (szId === "tiguere") {
+        var oPtI = miembro(oDef.pantalon, 5, 14); oPtI.x = -5; oPtI.y = -13;
+        var oPtD = miembro(oDef.pantalon, 5, 14); oPtD.x = 5;  oPtD.y = -13;
+        c.addChild(oPtI, oPtD);
+        if (oPartes) { oPartes.piernaI = oPtI; oPartes.piernaD = oPtD; }
+
+        var oTrT = new createjs.Shape();
+        oTrT.graphics.beginFill(oDef.ropa).drawRoundRect(-9, -29, 18, 17, 4);
+        c.addChild(oTrT);
+
+        var oBtI = miembro(oDef.ropa, 5, 13); oBtI.x = -11; oBtI.y = -27;
+        var oBtD = miembro(oDef.ropa, 5, 13); oBtD.x = 11;  oBtD.y = -27;
+        c.addChild(oBtI, oBtD);
+        if (oPartes) { oPartes.brazoI = oBtI; oPartes.brazoD = oBtD; }
+
+        // la cadena de oro
+        var oCad = new createjs.Shape();
+        oCad.graphics.setStrokeStyle(1.8, "round").beginStroke("#FFD94A")
+            .moveTo(-6, -28).curveTo(0, -21, 6, -28).endStroke();
+        oCad.graphics.beginFill("#FFD94A").drawCircle(0, -21.5, 2.2);
+        c.addChild(oCad);
+
+        var oCaT = new createjs.Shape();
+        oCaT.graphics.beginFill(oDef.piel).drawCircle(0, -35, 7);
+        c.addChild(oCaT);
+        // lentes oscuros, chiquitos: la cara se sigue viendo
+        var oLen = new createjs.Shape();
+        oLen.graphics.beginFill("#15151B").drawRoundRect(-5.6, -37.4, 11.2, 3.6, 1.6);
+        c.addChild(oLen);
+        // sonrisa de confianzudo
+        var oSon = new createjs.Shape();
+        oSon.graphics.setStrokeStyle(1.3, "round").beginStroke("#6B4524")
+            .moveTo(-2.4, -32.4).curveTo(0, -30.6, 2.6, -32.2).endStroke();
+        c.addChild(oSon);
+        // gorra ladeada, puesta encima de la cabeza
+        var oGoT = new createjs.Container();
+        var oGoS = new createjs.Shape();
+        oGoS.graphics.beginFill(oDef.gorra).drawRoundRect(-8, -7.5, 16, 7.5, 3);
+        oGoS.graphics.beginFill("#E8413F").drawRect(-8, -2.6, 16, 2.1);
+        oGoS.graphics.beginFill(oDef.gorra).drawRoundRect(5, -1.4, 9, 2.6, 1.2);
+        oGoT.addChild(oGoS);
+        oGoT.x = 0; oGoT.y = -41; oGoT.rotation = -15;
+        c.addChild(oGoT);
+        return c;
+    }
+
     // ---- personas: mismo esqueleto para todas, solo cambia la pinta ----
     var oPiernaI = miembro(oDef.pantalon, 5, 14); oPiernaI.x = -5; oPiernaI.y = -13;
     var oPiernaD = miembro(oDef.pantalon, 5, 14); oPiernaD.x = 5;  oPiernaD.y = -13;
@@ -290,6 +429,24 @@ function ponerTramo(oTramo, fAx, fAy, fBx, fBy) {
 
 /* ---- medidas y pinta de cada personaje, de espaldas ---- */
 var CUERPOS = {
+    platano: {
+        torso: 30, hombro: 11, cadera: 8, brazo1: 14, brazo2: 13, pierna1: 17, pierna2: 16,
+        grosorBrazo: 6, grosorPierna: 8, cabeza: 10,
+        piel: "#E8C34A", pielSombra: "#C39A24", ropa: "#E8C34A", ropaSombra: "#C39A24",
+        pantalon: "#E8C34A", pantalonSombra: "#C39A24", zapato: "#6B4A14", pelo: "#4E7A2A"
+    },
+    tiguere: {
+        torso: 30, hombro: 13, cadera: 8, brazo1: 15, brazo2: 14, pierna1: 17, pierna2: 16,
+        grosorBrazo: 7, grosorPierna: 9, cabeza: 10,
+        piel: "#B5793F", pielSombra: "#8E5B2A", ropa: "#E8413F", ropaSombra: "#B32C2B",
+        pantalon: "#1B1B22", pantalonSombra: "#0E0E14", zapato: "#F2F2F2", pelo: "#15151B", gorra: true
+    },
+    pollito: {
+        torso: 28, hombro: 12, cadera: 8, brazo1: 13, brazo2: 12, pierna1: 16, pierna2: 15,
+        grosorBrazo: 6, grosorPierna: 7, cabeza: 11,
+        piel: "#FFD93D", pielSombra: "#E0B522", ropa: "#FFD93D", ropaSombra: "#E0B522",
+        pantalon: "#FFD93D", pantalonSombra: "#E0B522", zapato: "#F08A24", pelo: "#FFD93D"
+    },
     muneco: {
         torso: 30, hombro: 13, cadera: 8, brazo1: 15, brazo2: 14, pierna1: 17, pierna2: 16,
         grosorBrazo: 7, grosorPierna: 9, cabeza: 10,
@@ -423,172 +580,4 @@ function dibujarManiquiTraje(g, oT, fCx, fCy, fEsc) {
         rect(oT.ropa, -8.4, -2, 16.8, 9, 3);           // top corto
         rect(oT.ropaSombra, -8.4, -2, 5.6, 9, 3);
     } else if (szTorso === "elegante") {
-        rect(oT.ropa, -8.4, -2, 16.8, 18, 3);          // chaqueta
-        rect("#FFFFFF", -2.6, -2, 5.2, 13, 1.4);       // camisa
-        g.beginFill(oT.ropa);
-        g.moveTo(fCx - 2.6 * e, fCy - 2 * e); g.lineTo(fCx + 0 * e, fCy + 6 * e);
-        g.lineTo(fCx + 2.6 * e, fCy - 2 * e); g.closePath(); g.endFill();
-        rect("#C62828", -1.1, 1, 2.2, 8, 0.8);         // corbata
-    } else if (szTorso === "vestido") {
-        rect(oT.ropa, -8.4, -2, 16.8, 12, 3);
-        g.beginFill(oT.ropa);
-        g.moveTo(fCx - 8.4 * e, fCy + 8 * e); g.lineTo(fCx + 8.4 * e, fCy + 8 * e);
-        g.lineTo(fCx + 12 * e, fCy + 24 * e); g.lineTo(fCx - 12 * e, fCy + 24 * e);
-        g.closePath(); g.endFill();
-    } else {
-        rect(oT.ropa, -8.4, -2, 16.8, 18, 3);          // camiseta entera
-        rect(oT.ropaSombra, -8.4, -2, 5.6, 18, 3);
-    }
-    // ---- cabeza ----
-    circ(szPiel, 0, -10, 6.6);
-    rect(szPielS, -2.2, -4.6, 4.4, 3.2, 1);            // cuello
-    if (oT.pelo) {
-        g.beginFill(oT.pelo);
-        g.drawRoundRect(fCx - 6.8 * e, fCy - 17.2 * e, 13.6 * e, 7.4 * e, 3.4 * e);
-        g.endFill();
-    } else {
-        g.beginFill("#2B2135");                        // melena oscura
-        g.drawRoundRect(fCx - 7.2 * e, fCy - 17.4 * e, 14.4 * e, 12 * e, 5 * e);
-        g.endFill();
-        circ(szPiel, 0, -9.6, 6.0);
-    }
-}
-
-// Una torrecita isometrica con la piel puesta, para la tienda: asi se ve
-// como queda tu torre de verdad, no una tira de colores sueltos.
-function dibujarTorreMini(g, aPal, fCx, fCy, fEsc, bEdificio) {
-    var e = fEsc || 1;
-    var w = 15 * e, d = 7.6 * e, h = 12 * e;
-    function cara(szColor, aPts) {
-        g.beginFill(szColor);
-        g.moveTo(aPts[0][0], aPts[0][1]);
-        for (var q = 1; q < aPts.length; q++) { g.lineTo(aPts[q][0], aPts[q][1]); }
-        g.closePath().endFill();
-    }
-    for (var i = 2; i >= 0; i--) {                 // de abajo arriba
-        var cy = fCy + i * h;
-        var szBase = aPal[(i * 4 + 1) % aPal.length] || "#888888";
-        var szTapa = bEdificio ? "#8E897F" : szBase;
-        var szIzq = bEdificio ? colorLuminance(szBase, -0.18) : colorLuminance(szBase, -0.16);
-        var szDer = bEdificio ? colorLuminance(szBase, -0.40) : colorLuminance(szBase, -0.34);
-        cara(szIzq, [[fCx - w, cy], [fCx, cy + d], [fCx, cy + d + h], [fCx - w, cy + h]]);
-        cara(szDer, [[fCx, cy + d], [fCx + w, cy], [fCx + w, cy + h], [fCx, cy + d + h]]);
-        cara(szTapa, [[fCx, cy - d], [fCx + w, cy], [fCx, cy + d], [fCx - w, cy]]);
-        // ventanitas encendidas: dan la idea de edificio de un vistazo
-        var szVent = bEdificio ? "#FFDB94" : "rgba(255,235,170,0.80)";
-        for (var v = 0; v < 3; v++) {
-            var f0 = 0.18 + v * 0.26, f1 = f0 + 0.15;
-            var ax = fCx - w + w * f0, ay = cy + d * f0;
-            var bx = fCx - w + w * f1, by = cy + d * f1;
-            cara(szVent, [[ax, ay + h * 0.28], [bx, by + h * 0.28],
-                          [bx, by + h * 0.66], [ax, ay + h * 0.66]]);
-            var cx2 = fCx + w * f0, cy2 = cy + d - d * f0;
-            var dx2 = fCx + w * f1, dy2 = cy + d - d * f1;
-            cara(szVent, [[cx2, cy2 + h * 0.28], [dx2, dy2 + h * 0.28],
-                          [dx2, dy2 + h * 0.66], [cx2, cy2 + h * 0.66]]);
-        }
-    }
-}
-
-// Cada fondo es una imagen del juego, sola o teñida. Teñir sale gratis en
-// peso y da variedad de verdad: la misma foto con otra luz es otro sitio.
-var FONDOS_DEF = {
-    pradera:   { sprite: "bg_game" },
-    atardecer: { sprite: "bg_game_sunset" },
-    noche:     { sprite: "bg_game_night" },
-    ciudad:    { sprite: "bg_game_city" },
-    amanecer:  { escena: "amanecer" },
-    tormenta:  { escena: "tormenta" },
-    nevado:    { escena: "nevado" },
-    neblina:   { escena: "neblina" },
-    ocaso:     { escena: "ocaso" },
-    eclipse:   { escena: "eclipse" }
-};
-function fondoDef(szId) {
-    return FONDOS_DEF[szId] || FONDOS_DEF.pradera;
-}
-
-/* ===== Fondos dibujados: paisajes de verdad, no la misma foto con color ===== */
-var s_aFondoLis = [];
-function pararNieveFondo() {
-    for (var iL = 0; iL < s_aFondoLis.length; iL++) { createjs.Ticker.off("tick", s_aFondoLis[iL]); }
-    s_aFondoLis = [];
-}
-// numero "al azar" pero siempre el mismo: asi el paisaje no cambia cada partida
-function azarFijo(i) { var x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); }
-
-// la pantalla estira el juego a lo alto segun el movil: esto achata los soles
-// para que se vean redondos y no como un huevo
-function achateY() {
-    try {
-        var c = document.getElementById("canvas");
-        if (!c || !c.width || !c.height) { return 1; }
-        var b = c.getBoundingClientRect();
-        if (!b.width || !b.height) { return 1; }
-        var f = (b.width / c.width) / (b.height / c.height);
-        if (!isFinite(f) || f <= 0) { return 1; }
-        return Math.max(0.55, Math.min(1.6, f));
-    } catch (e) { return 1; }
-}
-// dibuja un disco que se ve redondo en pantalla
-function discoRedondo(g, fCx, fCy, fR) {
-    var fA = achateY();
-    g.drawEllipse(fCx - fR, fCy - fR * fA, fR * 2, fR * fA * 2);
-}
-
-function escenaFondo(szEsc, oCont, fW, fH, bVivo) {
-    if (szEsc === "nevado") { escenaNevado(oCont, fW, fH, bVivo); }
-    else if (szEsc === "tormenta") { escenaTormenta(oCont, fW, fH, bVivo); }
-    else if (szEsc === "amanecer") { escenaAmanecer(oCont, fW, fH, bVivo); }
-    else if (szEsc === "eclipse") { escenaEclipse(oCont, fW, fH, bVivo); }
-    else if (szEsc === "neblina") { escenaNeblina(oCont, fW, fH, bVivo); }
-    else if (szEsc === "ocaso") { escenaOcaso(oCont, fW, fH, bVivo); }
-}
-
-/* dibuja una fila de edificios recortados contra el cielo */
-function siluetaCiudad(g, fW, fH, fBaseY, fAltoMax, szCol, iSemilla, iN, szLuz) {
-    var fAncho = fW / iN;
-    for (var k = 0; k < iN; k++) {
-        var fEd = fAltoMax * (0.30 + azarFijo(k * 3 + iSemilla) * 0.70);
-        var fEx = k * fAncho, fEy = fBaseY - fEd;
-        var fEw = fAncho * (0.72 + azarFijo(k * 3 + iSemilla + 1) * 0.26);
-        g.beginFill(szCol);
-        g.drawRect(fEx, fEy, fEw, fEd);
-        // remate de la azotea
-        if (azarFijo(k * 3 + iSemilla + 2) > 0.62) {
-            g.drawRect(fEx + fEw * 0.36, fEy - fAltoMax * 0.10, fEw * 0.14, fAltoMax * 0.10);
-        }
-        g.endFill();
-        if (szLuz) {                       // ventanitas encendidas
-            g.beginFill(szLuz);
-            for (var vy = 0; vy < 7; vy++) {
-                for (var vx = 0; vx < 3; vx++) {
-                    if (azarFijo(k * 40 + vy * 5 + vx + iSemilla) < 0.52) { continue; }
-                    g.drawRect(fEx + fEw * (0.16 + vx * 0.28), fEy + fEd * (0.10 + vy * 0.115),
-                        fEw * 0.13, fEd * 0.052);
-                }
-            }
-            g.endFill();
-        }
-    }
-}
-
-function escenaTormenta(oCont, fW, fH, bVivo) {
-    var oQuieto = new createjs.Container();
-    oCont.addChild(oQuieto);
-    var oSh, g, i, pf;
-
-    // --- cielo de tormenta ---
-    oSh = new createjs.Shape(); g = oSh.graphics;
-    g.beginLinearGradientFill(["#070D18", "#122037", "#27405C", "#50708F"],
-        [0, 0.34, 0.68, 1], 0, 0, 0, fH * 0.80);
-    g.drawRect(0, 0, fW, fH * 0.80).endFill();
-    oQuieto.addChild(oSh);
-
-    // --- banco de nubes negras, bien cargado ---
-    oSh = new createjs.Shape(); g = oSh.graphics;
-    for (i = 0; i < 13; i++) {
-        var fCx = azarFijo(i * 4) * fW * 1.14 - fW * 0.07;
-        var fCy = fH * (0.02 + azarFijo(i * 4 + 1) * 0.28);
-        var fCs = 0.80 + azarFijo(i * 4 + 2) * 1.15;
-        var fAlf = 0.26 + azarFijo(i * 4 + 3) * 
+        rect(oT.ropa,
