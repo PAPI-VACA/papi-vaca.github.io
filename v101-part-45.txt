@@ -1,4 +1,527 @@
-t = szText;
+/ media planta; en los demas, solo algunas ventanas encendidas.
+            var bVecino = bLit && (_bPerfectFloor ? (i % 2 === 0) : (fSeed < 0.13));
+            var fVx = (fX0 + fX1) * 0.5;
+            var fVy = (fY0 + fY1) * 0.5 + WINDOW_TOP_INSET + WINDOW_HEIGHT * 0.55;
+            if (bLit) {
+                _aVentanasLocal.push({ x: fVx, y: fVy });
+                _iLitCount++;
+            }
+            if (bVecino) {
+                // Solo se apunta donde va cada vecino. Pintarlos es otra capa,
+                // que es la unica que se repinta mientras se mueven.
+                _aVecinos.push({ x: fVx, y: fVy, s: fSeed,
+                                 pose: Math.floor(fSeed * 613) % 3, i: i + iSeedOffset });
+                if (_bPerfectFloor) {
+                    _aVecinoPerfectLocal.push({ x: fVx, y: fVy });
+                }
+            }
+        }
+        if (bEdif) {
+            _oThisStack.ventanasEdificio(_oWindows.graphics, aVentanas);
+        }
+        // terraza corrida en algunas caras, por delante de varias ventanas
+        if (bEdif) {
+            var fSc = _aWindowSeed[(iSeedOffset + 7) % _aWindowSeed.length];
+            if (fSc < 0.50) {
+                var fB0 = 0.06 + (fSc * 5 % 0.22);
+                var fB1 = Math.min(0.95, fB0 + 0.46 + (fSc * 11 % 0.28));
+                _oThisStack.balconLargo(_oWindows.graphics, oA, oB, fB0, fB1, fSc);
+            }
+        }
+        _oThisStack.repintarVecinos();
+    };
+
+    // Llamado cuando el jugador clava un bloque perfecto: el piso se enciende entero
+    this.setPerfectFloor = function() {
+        _bPerfectFloor = true;
+        _oThisStack.updateSize();
+    };
+
+    // Los vecinos de este piso festejan: se asoman por la ventana, levantan los
+    // brazos y brincan. Repintamos las ventanas en cada cuadro mientras dura.
+    this.celebrarPerfecto = function() {
+        if (!_oVecinos || !SHOW_WINDOWS) {
+            return;
+        }
+        _bCelebrando = true;
+        _iCelebraInicio = Date.now();
+        if (_oCelebraLis) {
+            return;                                  // ya esta festejando: solo reinicia
+        }
+        _oCelebraLis = createjs.Ticker.on("tick", function() {
+            if (!_bCelebrando) {
+                return;
+            }
+            if (_bAterrizando) {
+                return;                              // primero asienta, despues festejan
+            }
+            // margen extra para que al ultimo vecino le de tiempo de bajar
+            if (Date.now() - _iCelebraInicio > MS_CELEBRA_PERFECTO * 1.5) {
+                _oThisStack.pararCelebracion();
+                return;
+            }
+            _oThisStack.repintarVecinos();
+        });
+    };
+
+    // Golpe de aterrizaje: el piso se asienta con peso. Mientras dura NO se
+    // repintan las ventanas: si se repintan a 10 por segundo mientras el
+    // bloque se escala a 60, los vecinos tiemblan y se ve roto.
+    this.golpeAterrizar = function(fFuerza) {
+        if (!_oContainer) {
+            return;
+        }
+        var f = fFuerza === undefined ? 1 : fFuerza;
+        _bAterrizando = true;
+        createjs.Tween.removeTweens(_oContainer);
+        _oContainer.scaleX = 1 + 0.02 * f;
+        _oContainer.scaleY = 1 - 0.03 * f;
+        createjs.Tween.get(_oContainer)
+            .to({ scaleX: 1, scaleY: 1 }, 150, createjs.Ease.quadOut)
+            .call(function() {
+                _oContainer.scaleX = 1;
+                _oContainer.scaleY = 1;
+                _bAterrizando = false;
+            });
+    };
+
+    // El motor vuelve a trazar todos los dibujos en cada cuadro. El ladrillo
+    // son cientos de lineas por piso, asi que en un telefono eso se arrastra.
+    // Guardamos las capas fijas como imagen y el motor ya solo pega la imagen.
+    // Este piso ya queda lejos: se repinta sin los detalles finos
+    this.simplificar = function() {
+        if (_bSimple || !esEdificio()) {
+            return;
+        }
+        _bSimple = true;
+        if (_aEdges) {
+            _oThisStack.updateSize();
+        }
+    };
+
+
+
+    // Pinta SOLO a los vecinos. Es lo unico que cambia cuando se mueven, asi
+    // que repintar esto cuesta una fraccion de repintar toda la fachada.
+    this.repintarVecinos = function() {
+        if (!_oVecinos) {
+            return;
+        }
+        var g = _oVecinos.graphics;
+        g.clear();
+        if (!_aVecinos.length) {
+            return;
+        }
+        var bFiesta = _bCelebrando;
+        var fProg = bFiesta ? (Date.now() - _iCelebraInicio) / MS_CELEBRA_PERFECTO : 0;
+        for (var v = 0; v < _aVecinos.length; v++) {
+            var oV = _aVecinos[v];
+            if (bFiesta) {
+                var fMio = fProg - v * 0.045;
+                if (fMio > 0 && fMio < 1) {
+                    var fSalida = Math.min(fMio * 4, 1);
+                    var fBrinco = Math.abs(Math.sin(fMio * Math.PI * 3)) * 3.4;
+                    var fDes = fMio > 0.82 ? (1 - fMio) / 0.18 : 1;
+                    dibujarInquilino(g, oV.x, oV.y - (CELEBRA_SALIDA * fSalida + fBrinco) * fDes,
+                                     vecinoDe(oV.s), 3, fMio);
+                    continue;
+                }
+            }
+            var fFase = _fVidaT + oV.s * 43.0 + oV.i * 1.7;
+            var fResp = Math.sin(fFase * 1.55) * 0.62;
+            var iPoseViva = (Math.sin(fFase * 0.27) > 0.88) ? 1 : oV.pose;
+            dibujarInquilino(g, oV.x, oV.y + fResp, vecinoDe(oV.s), iPoseViva, fFase);
+        }
+    };
+
+    // Avanza la vida de los vecinos de este piso (lo llama el juego por cuadro)
+    this.animarVecinos = function(fT) {
+        if (_bCelebrando || _bAterrizando || !_oVecinos || !SHOW_WINDOWS) {
+            return;                                   // si festejan o aterrizan, no se repinta
+        }
+        _fVidaT = fT;
+        _oThisStack.repintarVecinos();
+    };
+
+    this.pararCelebracion = function() {
+        _bCelebrando = false;
+        if (_oCelebraLis) {
+            createjs.Ticker.off("tick", _oCelebraLis);
+            _oCelebraLis = null;
+        }
+        _oThisStack.repintarVecinos();                   // deja la pose normal
+    };
+
+    // Posiciones (en coordenadas globales del escenario) de los vecinos que
+    // quedaron asomados en un piso perfecto, para animar su celebracion.
+    this.getPerfectCelebrationPositions = function() {
+        if (!_bPerfectFloor || !_aVecinoPerfectLocal.length) {
+            return [];
+        }
+        var aOut = [];
+        for (var i = 0; i < _aVecinoPerfectLocal.length; i++) {
+            var p = _aVecinoPerfectLocal[i];
+            aOut.push(_oParentContainer.localToGlobal(p.x, p.y));
+        }
+        return aOut;
+    };
+
+    this.perfectPosition = function() {
+        var oStartColorRGB = hexToRgb(_oColor.plane);
+        var oEndColorRGB = hexToRgb(colorLuminance(_oColor.plane, 0.5));
+
+        var oParent = this;
+        new colorLerpShape(_oLines, {
+            r: oStartColorRGB.r,
+            g: oStartColorRGB.g,
+            b: oStartColorRGB.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGB.r,
+            g: oEndColorRGB.g,
+            b: oEndColorRGB.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", function() {
+
+            new colorLerpShape(_oLines, {
+                r: oEndColorRGB.r,
+                g: oEndColorRGB.g,
+                b: oEndColorRGB.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGB.r,
+                g: oStartColorRGB.g,
+                b: oStartColorRGB.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", null);
+        });
+
+        var oStartColorRGBDepth = hexToRgb(_oColor.depth);
+        var oEndColorRGBDepth = hexToRgb(colorLuminance(_oColor.depth, 0.5));
+        new colorLerpShape(_oDepth, {
+            r: oStartColorRGBDepth.r,
+            g: oStartColorRGBDepth.g,
+            b: oStartColorRGBDepth.b,
+            lerp: 0.0
+        }, {
+            r: oEndColorRGBDepth.r,
+            g: oEndColorRGBDepth.g,
+            b: oEndColorRGBDepth.b,
+            lerp: 1.0
+        }, 0, MS_TIME_PERFECT_HIT, this.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", function() {
+            new colorLerpShape(_oDepth, {
+                r: oEndColorRGBDepth.r,
+                g: oEndColorRGBDepth.g,
+                b: oEndColorRGBDepth.b,
+                lerp: 0.0
+            }, {
+                r: oStartColorRGBDepth.r,
+                g: oStartColorRGBDepth.g,
+                b: oStartColorRGBDepth.b,
+                lerp: 1.0
+            }, 0, MS_TIME_PERFECT_HIT, oParent.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", null);
+        });
+    };
+
+    this.updateEdgesPosition = function() {
+        for (var i = 0; i < _aEdges.length; i++) {
+            _aEdges[i].set(_oContainer.x + _aLocalEdge[i].getPointA().getX(), _oContainer.y + _aLocalEdge[i].getPointA().getY(),
+                _oContainer.x + _aLocalEdge[i].getPointB().getX(), _oContainer.y + _aLocalEdge[i].getPointB().getY());
+        }
+    };
+
+    this.createGraph = function(oPoint, oColor) {
+        _oLines.graphics.clear();
+        if (SHOW_EDGES) {
+            _oLines.graphics.beginStroke(oColor.plane);
+        }
+        if (SHOW_FILL) {
+            _oLines.graphics.beginFill(oColor.plane);
+        }
+        _oLines.graphics.setStrokeStyle(_oColor.width);
+        for (var i = 0; i < oPoint.length; i++) {
+            _oLines.graphics.lineTo(oPoint[i].getPointA().getX(), oPoint[i].getPointA().getY());
+        }
+
+        _oLines.graphics.closePath();
+
+        // Piel EDIFICIO REAL: el techo lleva pretil. Se pinta la azotea un poco
+        // mas clara por dentro y queda el borde como murete.
+        if (esEdificio() && oPoint && oPoint.length > 2) {
+            var fCx = 0, fCy = 0, q;
+            for (q = 0; q < oPoint.length; q++) {
+                fCx += oPoint[q].getPointA().getX();
+                fCy += oPoint[q].getPointA().getY();
+            }
+            fCx /= oPoint.length; fCy /= oPoint.length;
+            // En la foto el remate de arriba es piedra clara, no ladrillo:
+            // se repinta la cara entera en piedra y queda el pretil alrededor.
+            _oLines.graphics.endStroke();
+            _oLines.graphics.beginFill("#CEC8BA");
+            for (q = 0; q < oPoint.length; q++) {
+                var fRx = oPoint[q].getPointA().getX(), fRy = oPoint[q].getPointA().getY();
+                if (q === 0) { _oLines.graphics.moveTo(fRx, fRy); }
+                else { _oLines.graphics.lineTo(fRx, fRy); }
+            }
+            _oLines.graphics.closePath().endFill();
+            _oLines.graphics.beginFill("#625F59");    // tela asfaltica, mas oscura
+            for (q = 0; q < oPoint.length; q++) {
+                var fPx = fCx + (oPoint[q].getPointA().getX() - fCx) * 0.88;
+                var fPy = fCy + (oPoint[q].getPointA().getY() - fCy) * 0.88;
+                if (q === 0) { _oLines.graphics.moveTo(fPx, fPy); }
+                else { _oLines.graphics.lineTo(fPx, fPy); }
+            }
+            _oLines.graphics.closePath().endFill();
+
+            if (_bAzotea && oPoint.length >= 4) {
+                _oLines.graphics.endStroke();      // si no, todo sale con borde rojo
+                var aQ = [];
+                for (q = 0; q < 4; q++) {
+                    aQ.push({
+                        x: fCx + (oPoint[q].getPointA().getX() - fCx) * 0.72,
+                        y: fCy + (oPoint[q].getPointA().getY() - fCy) * 0.72
+                    });
+                }
+                _oThisStack.trastosAzotea(_oLines.graphics, aQ);
+            }
+
+            if (!_bAzotea && _aTerraza && _aTerraza.length > 0 && oPoint.length >= 4) {
+                _oLines.graphics.endStroke();
+                var aQT = [];
+                for (q = 0; q < 4; q++) {
+                    aQT.push({
+                        x: fCx + (oPoint[q].getPointA().getX() - fCx) * 0.88,
+                        y: fCy + (oPoint[q].getPointA().getY() - fCy) * 0.88
+                    });
+                }
+                _oThisStack.dibujarTerraza(_oLines.graphics, aQT);
+            }
+        }
+
+        _oLines.x = -_oContainer.x;
+        _oLines.y = -_oContainer.y;
+
+    };
+
+    this.setChildIndex = function(iVal) {
+        _oParentContainer.setChildIndex(_oContainer, iVal);
+    };
+
+    this.getChildIndex = function() {
+        return _oParentContainer.getChildIndex(_oContainer);
+    };
+
+    this.fallEffect = function() {
+        // V5: el pedazo sale volando girando (fisica arcade)
+        var fDirV5 = Math.random() < 0.5 ? -1 : 1;
+        createjs.Tween.get(_oContainer).to({
+            y: CANVAS_HEIGHT + 60,
+            x: _oContainer.x + fDirV5 * (60 + Math.random() * 130),
+            rotation: fDirV5 * (140 + Math.random() * 170),
+            alpha: 0
+        }, 1150, createjs.Ease.cubicIn).call(function() {
+            _oParentContainer.removeChild(_oContainer);
+        });
+    };
+
+    this.getColor = function() {
+        return _oColor;
+    };
+
+    // OJO: aqui NO se toca el desplazamiento de las capas. El dibujo se hace
+    // con el desplazamiento del piso ya descontado, asi que al mover el piso
+    // el dibujo viaja con el, que es justo lo que se quiere: es asi como el
+    // bloque colgado de la grua se desplaza. Re-anclarlo aqui lo dejaba
+    // clavado donde nacio y el bloque no aparecia donde debia.
+    this.setPosition = function(iXPos, iYPos) {
+        _oContainer.x = iXPos;
+        _oContainer.y = iYPos;
+    };
+
+    this.getPos = function() {
+        return {
+            x: _oContainer.x,
+            y: _oContainer.y
+        };
+    };
+
+    this.getEdges = function() {
+        return _aEdges;
+    };
+
+    this.getLocalEdges = function() {
+        return _aLocalEdge;
+    };
+
+    // Centro de la cara de arriba del bloque, para parar al trepador encima
+    // Esquina del frente del bloque, por donde trepa el muneco
+    this.getFrontCorner = function() {
+        return { x: _fFrenteX, y: _fFrenteY };
+    };
+
+    // La ventana encendida mas cercana a la esquina del frente: de su
+    // borde se engancha el trepador cuando salta a la pared de este piso.
+    this.getVentanaAgarre = function() {
+        if (!_aVentanasLocal || !_aVentanasLocal.length) {
+            return null;
+        }
+        var oBest = null, fBest = 1e9;
+        for (var i = 0; i < _aVentanasLocal.length; i++) {
+            var w = _aVentanasLocal[i];
+            var fD = Math.abs(w.x - _fFrenteX) + Math.abs(w.y - _fFrenteY) * 0.6;
+            if (fD < fBest) { fBest = fD; oBest = w; }
+        }
+        if (!oBest) {
+            return null;
+        }
+        return { x: oBest.x, y: oBest.y + 6 };
+    };
+
+    // Esquina izquierda de la cara de arriba: ahi se para a esperar
+    this.getLeftCorner = function() {
+        return { x: _fIzqX, y: _fIzqY };
+    };
+
+    this.getTopCenter = function() {
+        var sx = 0, sy = 0;
+        for (var i = 0; i < _aLocalEdge.length; i++) {
+            sx += _aLocalEdge[i].getPointA().getX();
+            sy += _aLocalEdge[i].getPointA().getY();
+        }
+        return {
+            x: _oContainer.x + sx / _aLocalEdge.length,
+            y: _oContainer.y + sy / _aLocalEdge.length
+        };
+    };
+
+    this.setEdges = function(aEdges, oOffset) {
+        _aLocalEdge = new Array();
+        _aEdges = new Array();
+        _aEdgesLDRU = new Array();
+        _aEdgesLURD = new Array();
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
+                START_EDGES_POSITION[i].type);
+            var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
+                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, START_EDGES_POSITION[i].type);
+
+            if (START_EDGES_POSITION[i].type === EDGE_RIGHT_UP || START_EDGES_POSITION[i].type === EDGE_LEFT_DOWN) {
+                _aEdgesLDRU.push(oEdge);
+            } else {
+                _aEdgesLURD.push(oEdge);
+            }
+            _aEdges.push(oEdge);
+        }
+    };
+
+    this.edgesToString = function(szText) {
+        console.log("------------" + szText + "-------------");
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            console.log(_aEdges[i].toString());
+        }
+
+    };
+
+    this.limitLeftDown = function() {
+        if (_oContainer.x <= _aLimitPosition[_iControlDir].x || _oContainer.y >= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(RIGHT_UP);
+        }
+    };
+
+    this.limitRightDown = function() {
+        if (_oContainer.x >= _aLimitPosition[_iControlDir].x || _oContainer.y >= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(LEFT_UP);
+        }
+    };
+
+    this.limitLeftUp = function() {
+        if (_oContainer.x <= _aLimitPosition[_iControlDir].x || _oContainer.y <= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(RIGHT_DOWN);
+        }
+    };
+
+    this.limitRightUp = function() {
+        if (_oContainer.x >= _aLimitPosition[_iControlDir].x || _oContainer.y <= _aLimitPosition[_iControlDir].y) {
+            this.resetStack(LEFT_DOWN);
+        }
+    };
+
+    this.unload = function() {
+        _oParentContainer.removeChild(_oContainer);
+    };
+
+    this.resetStack = function(iNewDir) {
+        _iControlDir = iNewDir;
+        _vDir.set(DIRECTION_STACKS[_iControlDir].x, DIRECTION_STACKS[_iControlDir].y);
+    };
+
+    this.update = function(iSpeed) {
+        var fWind10 = window.__v6Wind || 0;
+        _oContainer.x += _vDir.getX() * (iSpeed + fWind10);
+        _oContainer.y += _vDir.getY() * (iSpeed + fWind10);
+
+        switch (_iControlDir) {
+            case LEFT_DOWN:
+                this.limitLeftDown();
+                break;
+            case RIGHT_DOWN:
+                this.limitRightDown();
+                break;
+            case LEFT_UP:
+                this.limitLeftUp();
+                break;
+            case RIGHT_UP:
+                this.limitRightUp();
+                break;
+        }
+    };
+
+    this._init(oInfo, oColor, aEdge);
+
+    return this;
+}
+/* ==== classes/CTextPerfect.js ==== */
+function CTextPerfect(oParentContainer) {
+
+    var _oParentContainer = oParentContainer;
+
+    var _oStartPoint;
+    var _oEndPoint;
+    var _oText;
+    var _oTextStroke;
+    var _oContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oParentContainer.addChild(_oContainer);
+        _oText = new createjs.Text(TEXT_PERFECT, "52px " + FONT_GAME, TEXT_COLOR);
+        _oText.textAlign = "center";
+
+        _oTextStroke = new createjs.Text(TEXT_PERFECT, "52px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oTextStroke.textAlign = "center";
+        _oTextStroke.outline = 3;
+
+        _oStartPoint = {
+            x: PERFECT_TEXT_START_POINT.x,
+            y: PERFECT_TEXT_START_POINT.y - s_iOffsetY
+        };
+        _oEndPoint = {
+            x: PERFECT_TEXT_END_POINT.x,
+            y: PERFECT_TEXT_END_POINT.y - s_iOffsetY
+        };
+        _oContainer.addChild(_oTextStroke, _oText);
+        _oContainer.visible = false;
+
+    };
+
+    this.updatePoints = function(iNewX, iNewY) {
+        _oStartPoint.y = PERFECT_TEXT_START_POINT.y - iNewY;
+        _oEndPoint.y = PERFECT_TEXT_END_POINT.y - iNewY;
+    };
+
+    this.animText = function(szText) {
+        if (szText) {
+            _oText.text = szText;
             _oTextStroke.text = szText;
         } else {
             _oText.text = TEXT_PERFECT;

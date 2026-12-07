@@ -1,4 +1,374 @@
-;
+iMH, false);
+                            var oMsE = new createjs.Shape();
+                            oMsE.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
+                            oMini.mask = oMsE;
+                            oMsE.x = oMini.x; oMsE.y = oMini.y;
+                        } else if (oSpr) {
+                            var oBmp = createBitmap(oSpr);
+                            var fEs = Math.max(iMW / oSpr.width, iMH / oSpr.height);
+                            oBmp.scaleX = oBmp.scaleY = fEs;
+                            oBmp.x = (iMW - oSpr.width * fEs) / 2;
+                            oBmp.y = (iMH - oSpr.height * fEs) / 2;
+                            oMini.addChild(oBmp);
+                            if (oDf.tinte) {
+                                var oTn = new createjs.Shape();
+                                oTn.graphics.beginFill(oDf.tinte).drawRect(0, 0, iMW, iMH).endFill();
+                                oMini.addChild(oTn);
+                            }
+                            var oMasc = new createjs.Shape();
+                            oMasc.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
+                            oMini.mask = oMasc;
+                            oMasc.x = oMini.x; oMasc.y = oMini.y;
+                        } else {
+                            var oFb = new createjs.Shape();
+                            oFb.graphics.beginFill(oIt.swatch).drawRoundRect(0, 0, iMW, iMH, 8).endFill();
+                            oMini.addChild(oFb);
+                        }
+                        _oGroup.addChild(oMini);
+                        var oMarco = new createjs.Shape();
+                        oMarco.graphics.setStrokeStyle(2).beginStroke("#3A4252")
+                            .drawRoundRect(96, iY - iMH / 2, iMW, iMH, 8);
+                        _oGroup.addChild(oMarco);
+                    })(oItem, iRowY);
+                    makeText(oItem.name.replace("Fondo ", ""), 24, "#FFFFFF", 212, iRowY, "left");
+                } else {
+                    var oSw = new createjs.Shape();
+                    oSw.graphics.beginFill(oItem.swatch).drawRoundRect(96, iRowY - 14, 28, 28, 6);
+                    _oGroup.addChild(oSw);
+                    makeText(oItem.name, 25, "#FFFFFF", 146, iRowY, "left");
+                }
+
+                var szLabel;
+                var bEquipped = false;
+                var bOwned = aOwned.indexOf(oItem.id) !== -1;
+                if (oItem.type === "extra") {
+                    szLabel = iExtra >= 2 ? "MÁXIMO" : (oItem.price + " MON.");
+                } else if (!bOwned) {
+                    szLabel = oItem.price + " MON.";
+                } else if ((oItem.type === "bg" && szBg === oItem.id) || (oItem.type === "drone" && szDrone === oItem.id) || (oItem.type === "fx" && szFx === oItem.id)) {
+                    szLabel = "EQUIPADO";
+                    bEquipped = true;
+                } else {
+                    szLabel = "EQUIPAR";
+                }
+                makeButton(648, iRowY, szLabel, bEquipped, oItem);
+                iRowY += iAltoF;
+            }
+            iCur = iRowY - iAltoF + HUECO_SECCION;
+        }
+
+        // ---- PERSONAJES: retratos para tocar y cambiar el que trepa ----
+        var oPanelSelf = this;
+        makeText("PERSONAJES (el que trepa tu torre)", 26, "#4DD0E1", 96, iCur, "left");
+        var szChar = getPersonajeActual();
+        var iCellW = 128, iGapC = 8, iCellX = 96, iCellY = iCur + 16, iCellH = 156;
+        for (var ci = 0; ci < ORDEN_PERSONAJES.length; ci++) {
+            (function(szId, iIdx) {
+                var oDef = PERSONAJES[szId];
+                var bOwnC = (oDef.precio === 0) || (aOwned.indexOf("char_" + szId) !== -1);
+                var bEqC = (szChar === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iCellX + (iIdx % 5) * (iCellW + iGapC);
+                oCell.y = iCellY + Math.floor(iIdx / 5) * (iCellH + 8);
+
+                var oBgC = new createjs.Shape();
+                oBgC.graphics.beginFill(bOwnC ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oBgC.graphics.setStrokeStyle(bEqC ? 4 : 2).beginStroke(bEqC ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oCell.addChild(oBgC);
+
+                var oPanC = new createjs.Shape();
+                oPanC.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iCellW - 20, 96, 8).endFill();
+                oCell.addChild(oPanC);
+
+                var oMini = crearCuerpoPersonaje(szId, null);
+                oMini.x = iCellW / 2;
+                oMini.y = 100;
+                // El clasico se dibuja con vectores y sale chiquito; los demas
+                // con piezas y salen enormes. Hay que escalarlos distinto para
+                // que todos se vean del mismo tamano en la tarjeta.
+                // Cada dibujo viene con su tamano propio: el clasico es
+                // vectorial y diminuto, las personas de piezas son medianas y
+                // los animales enormes. Aqui se igualan a ojo.
+                var oEscPrev = { muneco: 1.40, nayi: 0.60, caja: 0.60 };
+                oMini.scaleX = oMini.scaleY = oEscPrev[szId] || 0.34;
+                if (!bOwnC) { oMini.alpha = 0.4; }
+                var oMascC = new createjs.Shape();      // por si alguno se pasa
+                oMascC.graphics.beginFill("#000").drawRoundRect(10, 8, iCellW - 20, 96, 8);
+                oMini.mask = oMascC;
+                oCell.addChild(oMini);
+                oCell.addChild(oMascC);
+                oMascC.visible = false;
+
+                var oNm = new createjs.Text(oDef.nombre, "16px " + FONT_GAME, bEqC ? "#FFD94A" : "#FFFFFF");
+                oNm.x = iCellW / 2; oNm.y = 120; oNm.textAlign = "center"; oNm.textBaseline = "middle";
+                oCell.addChild(oNm);
+
+                var szEt = bEqC ? "EQUIPADO" : (bOwnC ? "EQUIPAR" : oDef.precio + " MON.");
+                var oPr = new createjs.Text(szEt, "16px " + FONT_GAME, bEqC ? "#FFD94A" : (bOwnC ? "#A8E6CF" : "#FFC93C"));
+                oPr.x = iCellW / 2; oPr.y = 142; oPr.textAlign = "center"; oPr.textBaseline = "middle";
+                oCell.addChild(oPr);
+
+                var oHitC = new createjs.Shape();
+                oHitC.graphics.beginFill("#FFFFFF").drawRect(0, 0, iCellW, iCellH);
+                oHitC.alpha = 0.01;
+                oCell.addChild(oHitC);
+                oCell.on("click", function() { oPanelSelf._onCharTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_PERSONAJES[ci], ci);
+        }
+
+        // ---- TRAJES: colores para el que trepa, por monedas o por nivel ----
+        var iTrajeY = iCellY + Math.ceil(ORDEN_PERSONAJES.length / 5) * (iCellH + 8) - 8 + 26;
+        var oNvT = getNivelTrep();
+        makeText("TRAJES (eres NV " + oNvT.n + " \u00b7 " + oNvT.titulo + ")", 26, "#4DD0E1", 96, iTrajeY, "left");
+        var szTrajeEq = getTrajeActual();
+        var iTW = 128, iTG = 8, iTX = 96, iTY0 = iTrajeY + 16, iTH = 126;
+        for (var ti = 0; ti < ORDEN_TRAJES.length; ti++) {
+            (function(szId, iIdx) {
+                var oT = TRAJES[szId];
+                var bOwnT = (szId === "original") || (aOwned.indexOf("traje_" + szId) !== -1) || (oT.nivel && oNvT.n >= oT.nivel);
+                var bEqT = (szTrajeEq === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iTX + (iIdx % 5) * (iTW + iTG);
+                oCell.y = iTY0 + Math.floor(iIdx / 5) * (iTH + 8);
+
+                var oBgT = new createjs.Shape();
+                oBgT.graphics.beginFill(bOwnT ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iTW, iTH, 12);
+                oBgT.graphics.setStrokeStyle(bEqT ? 4 : 2).beginStroke(bEqT ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iTW, iTH, 12);
+                oCell.addChild(oBgT);
+
+                var oBarras = new createjs.Shape();
+                oBarras.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iTW - 20, 68, 8).endFill();
+                dibujarManiquiTraje(oBarras.graphics, oT, iTW / 2, 29, 1.17);
+                if (!bOwnT) { oBarras.alpha = 0.45; }
+                oCell.addChild(oBarras);
+
+                var oNmT = new createjs.Text(oT.nombre, "15px " + FONT_GAME, bEqT ? "#FFD94A" : "#FFFFFF");
+                oNmT.x = iTW / 2; oNmT.y = 84; oNmT.textAlign = "center"; oNmT.textBaseline = "middle";
+                oCell.addChild(oNmT);
+
+                var szEtT = bEqT ? "EQUIPADO" : (oT.nivel && !bOwnT ? "NV " + oT.nivel : (bOwnT ? "EQUIPAR" : oT.precio + " MON."));
+                var oPrT = new createjs.Text(szEtT, "15px " + FONT_GAME, bEqT ? "#FFD94A" : (bOwnT ? "#A8E6CF" : (oT.nivel ? "#B388FF" : "#FFC93C")));
+                oPrT.x = iTW / 2; oPrT.y = 106; oPrT.textAlign = "center"; oPrT.textBaseline = "middle";
+                oCell.addChild(oPrT);
+
+                var oHitT = new createjs.Shape();
+                oHitT.graphics.beginFill("#FFFFFF").drawRect(0, 0, iTW, iTH);
+                oHitT.alpha = 0.01;
+                oCell.addChild(oHitT);
+                oCell.on("click", function() { oPanelSelf._onTrajeTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_TRAJES[ti], ti);
+        }
+        var iTrajeFinY = iTY0 + Math.ceil(ORDEN_TRAJES.length / 5) * (iTH + 8) - 8;
+
+                // ---- ACCESORIOS: cada uno hace algo distinto ----
+        var szAcc = getAccesorioActual();
+        var iAccLbl = iTrajeFinY + 26;
+        makeText("ACCESORIOS - " + ACCESORIOS[szAcc].efecto, 25, "#FFC93C", 96, iAccLbl, "left");
+        var iAW = 104, iAG = 7, iAX = 96, iAY = iAccLbl + 16, iAH = 158;
+        for (var ai = 0; ai < ORDEN_ACCESORIOS.length; ai++) {
+            (function(szId, iIdx) {
+                var oA = ACCESORIOS[szId];
+                var bOwnA = (oA.precio === 0) || (aOwned.indexOf("acc_" + szId) !== -1);
+                var bEqA = (szAcc === szId);
+                var oCl = new createjs.Container();
+                oCl.x = iAX + iIdx * (iAW + iAG);
+                oCl.y = iAY;
+                var oBgA = new createjs.Shape();
+                oBgA.graphics.beginFill(bOwnA ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iAW, iAH, 11);
+                oBgA.graphics.setStrokeStyle(bEqA ? 4 : 2).beginStroke(bEqA ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iAW, iAH, 11);
+                oCl.addChild(oBgA);
+                var oPanA = new createjs.Shape();
+                oPanA.graphics.beginFill("#2A3146").drawRoundRect(8, 8, iAW - 16, 62, 8).endFill();
+                oCl.addChild(oPanA);
+                var oIc = dibujarAccesorio(szId);
+                oIc.x = iAW / 2; oIc.y = 52;
+                oIc.scaleX = oIc.scaleY = 1.15;
+                if (!bOwnA) { oIc.alpha = 0.4; }
+                oCl.addChild(oIc);
+                var oNa = new createjs.Text(oA.nombre.split(" ")[0], "15px " + FONT_GAME, bEqA ? "#FFD94A" : "#FFFFFF");
+                oNa.x = iAW / 2; oNa.y = 84; oNa.textAlign = "center"; oNa.textBaseline = "middle";
+                oCl.addChild(oNa);
+                // que hace, en la propia tarjeta: antes solo se veia el del equipado
+                var oEfA = new createjs.Text(oA.corto || "", "11px " + FONT_GAME, "#7FE8C8");
+                oEfA.x = iAW / 2; oEfA.y = 104; oEfA.textAlign = "center"; oEfA.textBaseline = "middle";
+                oEfA.lineWidth = iAW - 14; oEfA.lineHeight = 13;
+                oCl.addChild(oEfA);
+                var oPa = new createjs.Text(bEqA ? "EN USO" : (bOwnA ? "USAR" : oA.precio + " M."), "14px " + FONT_GAME,
+                                            bEqA ? "#FFD94A" : (bOwnA ? "#A8E6CF" : "#FFC93C"));
+                oPa.x = iAW / 2; oPa.y = 140; oPa.textAlign = "center"; oPa.textBaseline = "middle";
+                oCl.addChild(oPa);
+                var oHa = new createjs.Shape();
+                oHa.graphics.beginFill("#FFFFFF").drawRect(0, 0, iAW, iAH);
+                oHa.alpha = 0.01;
+                oCl.addChild(oHa);
+                oCl.on("click", function() { oPanelSelf._onAccTap(szId); });
+                _oGroup.addChild(oCl);
+            })(ORDEN_ACCESORIOS[ai], ai);
+        }
+
+        var iObjY = iAY + iAH + 26;
+        makeText("OBJETIVOS (recompensas en monedas)", 24, "#4DD0E1", 96, iObjY, "left");
+        var aDone = getObjDone();
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            var oObj = OBJECTIVES[oi];
+            var bDone = aDone.indexOf(oObj.id) !== -1;
+            makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 22, bDone ? "#A8E6CF" : "#CFD8DC", 96, iObjY + 26 + oi * 21, "left");
+        }
+        var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
+        this._montarDeslizable(iAltoTotal);
+        this._ponerBotonCerrar();
+    };
+
+    // Un boton CERRAR grande y siempre a la vista. La X de la esquina es
+    // facil de no ver en un movil, y mas con la tienda deslizandose.
+    this._ponerBotonCerrar = function() {
+        var oSelfC = this;
+        var oC = new createjs.Container();
+        oC.x = CANVAS_WIDTH / 2 + 120;
+        oC.y = 48 + 1264 - 52;
+        var fAn = 250, fAl = 86, fR = 26;
+        var oSom = new createjs.Shape();
+        oSom.graphics.beginFill("#8C2F2F").drawRoundRect(-fAn / 2, -fAl / 2 + 7, fAn, fAl, fR);
+        var oCara = new createjs.Container();
+        var oF = new createjs.Shape();
+        oF.graphics.beginFill("#E05252").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl, fR);
+        var oLz = new createjs.Shape();
+        oLz.graphics.beginFill("rgba(255,255,255,0.24)")
+            .drawRoundRect(-fAn / 2 + 9, -fAl / 2 + 7, fAn - 18, fAl * 0.34, fR * 0.7);
+        var oTx = new createjs.Text("✕  CERRAR", "34px " + FONT_GAME, "#FFFFFF");
+        oTx.textAlign = "center"; oTx.textBaseline = "middle"; oTx.y = 1;
+        oCara.addChild(oF, oLz, oTx);
+        oC.addChild(oSom, oCara);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#000").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl + 10, fR);
+        oC.hitArea = oHit;
+        oC.cursor = "pointer";
+        oC.on("mousedown", function() { oCara.y = 7; });
+        oC.on("pressup", function() { oCara.y = 0; oSelfC._onClose(); });
+        oC.__fijo = true;
+        _oGroup.addChild(oC);
+    };
+
+    // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
+    // El fondo, el panel y la X se quedan quietos; lo demas viaja.
+    // Se marca mientras se desliza, para que soltar el dedo no cuente como
+    // tocar la tarjeta que haya debajo. Antes se marcaba y no se miraba, asi
+    // que al bajar por la tienda se compraba o se equipaba sin querer.
+    var _bArrastrando = false;
+
+    this._montarDeslizable = function(iAltoTotal) {
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 104;
+        var iVisible = iTopeAbajo - iTopeArriba;
+        _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
+        if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
+
+        _oScroll = new createjs.Container();
+        var oBtCerrar = (_oButClose && _oButClose.getButton) ? _oButClose.getButton() : null;
+        var aMover = [], i;
+        for (i = 0; i < _oGroup.numChildren; i++) {
+            var oH = _oGroup.getChildAt(i);
+            if (oH === _oFondoTienda || oH === _oPanelTienda || oH === oBtCerrar) { continue; }
+            if (oH.__fijo) { continue; }
+            aMover.push(oH);
+        }
+        for (i = 0; i < aMover.length; i++) {
+            _oGroup.removeChild(aMover[i]);
+            _oScroll.addChild(aMover[i]);
+        }
+        var oMasc = new createjs.Shape();
+        oMasc.graphics.beginFill("#000").drawRect(48, iTopeArriba, CANVAS_WIDTH - 96, iVisible);
+        _oScroll.mask = oMasc;
+        _oGroup.addChildAt(_oScroll, _oGroup.numChildren);
+
+        // la X siempre encima del contenido
+        if (_oButClose && _oButClose.getButton) {
+            var oBt = _oButClose.getButton();
+            if (oBt && oBt.parent === _oGroup) { _oGroup.setChildIndex(oBt, _oGroup.numChildren - 1); }
+        }
+
+        var fY0 = 0, fS0 = 0, bArr = false;
+        function alAgarrar(e) { fY0 = e.stageY; fS0 = _oScroll.y; bArr = false; }
+        function alSoltar() {
+            // el toque salta justo despues de soltar: se limpia un pelin mas tarde
+            if (bArr) { setTimeout(function() { _bArrastrando = false; }, 60); }
+            else { _bArrastrando = false; }
+        }
+        function alMover(e) {
+            var d = e.stageY - fY0;
+            if (Math.abs(d) > 6) { bArr = true; _bArrastrando = true; }
+            var y = fS0 + d;
+            if (y > 0) { y = 0; }
+            if (y < _iScrollMin) { y = _iScrollMin; }
+            _oScroll.y = y;
+        }
+        _oScroll.on("mousedown", alAgarrar);
+        _oScroll.on("pressup", alSoltar);
+        _oScroll.on("pressmove", alMover);
+        // tambien se puede deslizar agarrando cualquier hueco del panel
+        if (_oFondoTienda) {
+            _oFondoTienda.on("mousedown", alAgarrar);
+            _oFondoTienda.on("pressup", alSoltar);
+            _oFondoTienda.on("pressmove", alMover);
+        }
+        var oSep = new createjs.Shape();
+        oSep.graphics.beginFill("rgba(255,201,60,0.28)").drawRect(70, iTopeAbajo + 6, CANVAS_WIDTH - 140, 2);
+        oSep.__fijo = true;
+        _oGroup.addChild(oSep);
+        var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
+        oPista.x = CANVAS_WIDTH / 2 - 160; oPista.y = iTopeAbajo + 52; oPista.textAlign = "center";
+        oPista.__fijo = true;
+        _oGroup.addChild(oPista);
+    };
+
+    this._onItemTap = function(oItem) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var aOwned = getOwnedItems();
+        var bOwned = aOwned.indexOf(oItem.id) !== -1;
+
+        if (oItem.type === "extra") {
+            var iExtra = getExtraContinues();
+            if (iExtra >= 2) {
+                s_szShopMsg = "Ya tienes el máximo de SEGUIR extra";
+            } else if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                saveItem("box_extra_cont", iExtra + 1);
+                s_szShopMsg = "¡Comprado! Ahora tienes " + (iExtra + 1) + " SEGUIR extra";
+            }
+        } else if (!bOwned) {
+            if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                aOwned.push(oItem.id);
+                setOwnedItems(aOwned);
+                this._equip(oItem);
+                s_szShopMsg = "¡Comprado y equipado!";
+            }
+        } else {
+            this._equip(oItem);
+            s_szShopMsg = "¡Equipado!";
+        }
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onAccTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oA = ACCESORIOS[szId];
+        var aOw = getOwnedItems();
+        var bOw = (oA.precio === 0) || (aOw.indexOf("acc_" + szId) !== -1);
+        if (!bOw) {
+            if (getCoins() < oA.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oA.nombre;
+                playSound("click", 1, false); this.unload(); s_oShopPanel = new CShopPanel(); return;
+            }
+            setCoins(getCoins() - oA.precio);
+            aOw.push("acc_" + szId);
             setOwnedItems(aOw);
             s_szShopMsg = "\u00a1" + oA.nombre + " desbloqueado!";
         } else {
@@ -2018,527 +2388,4 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
             }
 
             // Alguien asomado a la ventana. En un piso perfecto se asoma
-            // media planta; en los demas, solo algunas ventanas encendidas.
-            var bVecino = bLit && (_bPerfectFloor ? (i % 2 === 0) : (fSeed < 0.13));
-            var fVx = (fX0 + fX1) * 0.5;
-            var fVy = (fY0 + fY1) * 0.5 + WINDOW_TOP_INSET + WINDOW_HEIGHT * 0.55;
-            if (bLit) {
-                _aVentanasLocal.push({ x: fVx, y: fVy });
-                _iLitCount++;
-            }
-            if (bVecino) {
-                // Solo se apunta donde va cada vecino. Pintarlos es otra capa,
-                // que es la unica que se repinta mientras se mueven.
-                _aVecinos.push({ x: fVx, y: fVy, s: fSeed,
-                                 pose: Math.floor(fSeed * 613) % 3, i: i + iSeedOffset });
-                if (_bPerfectFloor) {
-                    _aVecinoPerfectLocal.push({ x: fVx, y: fVy });
-                }
-            }
-        }
-        if (bEdif) {
-            _oThisStack.ventanasEdificio(_oWindows.graphics, aVentanas);
-        }
-        // terraza corrida en algunas caras, por delante de varias ventanas
-        if (bEdif) {
-            var fSc = _aWindowSeed[(iSeedOffset + 7) % _aWindowSeed.length];
-            if (fSc < 0.50) {
-                var fB0 = 0.06 + (fSc * 5 % 0.22);
-                var fB1 = Math.min(0.95, fB0 + 0.46 + (fSc * 11 % 0.28));
-                _oThisStack.balconLargo(_oWindows.graphics, oA, oB, fB0, fB1, fSc);
-            }
-        }
-        _oThisStack.repintarVecinos();
-    };
-
-    // Llamado cuando el jugador clava un bloque perfecto: el piso se enciende entero
-    this.setPerfectFloor = function() {
-        _bPerfectFloor = true;
-        _oThisStack.updateSize();
-    };
-
-    // Los vecinos de este piso festejan: se asoman por la ventana, levantan los
-    // brazos y brincan. Repintamos las ventanas en cada cuadro mientras dura.
-    this.celebrarPerfecto = function() {
-        if (!_oVecinos || !SHOW_WINDOWS) {
-            return;
-        }
-        _bCelebrando = true;
-        _iCelebraInicio = Date.now();
-        if (_oCelebraLis) {
-            return;                                  // ya esta festejando: solo reinicia
-        }
-        _oCelebraLis = createjs.Ticker.on("tick", function() {
-            if (!_bCelebrando) {
-                return;
-            }
-            if (_bAterrizando) {
-                return;                              // primero asienta, despues festejan
-            }
-            // margen extra para que al ultimo vecino le de tiempo de bajar
-            if (Date.now() - _iCelebraInicio > MS_CELEBRA_PERFECTO * 1.5) {
-                _oThisStack.pararCelebracion();
-                return;
-            }
-            _oThisStack.repintarVecinos();
-        });
-    };
-
-    // Golpe de aterrizaje: el piso se asienta con peso. Mientras dura NO se
-    // repintan las ventanas: si se repintan a 10 por segundo mientras el
-    // bloque se escala a 60, los vecinos tiemblan y se ve roto.
-    this.golpeAterrizar = function(fFuerza) {
-        if (!_oContainer) {
-            return;
-        }
-        var f = fFuerza === undefined ? 1 : fFuerza;
-        _bAterrizando = true;
-        createjs.Tween.removeTweens(_oContainer);
-        _oContainer.scaleX = 1 + 0.02 * f;
-        _oContainer.scaleY = 1 - 0.03 * f;
-        createjs.Tween.get(_oContainer)
-            .to({ scaleX: 1, scaleY: 1 }, 150, createjs.Ease.quadOut)
-            .call(function() {
-                _oContainer.scaleX = 1;
-                _oContainer.scaleY = 1;
-                _bAterrizando = false;
-            });
-    };
-
-    // El motor vuelve a trazar todos los dibujos en cada cuadro. El ladrillo
-    // son cientos de lineas por piso, asi que en un telefono eso se arrastra.
-    // Guardamos las capas fijas como imagen y el motor ya solo pega la imagen.
-    // Este piso ya queda lejos: se repinta sin los detalles finos
-    this.simplificar = function() {
-        if (_bSimple || !esEdificio()) {
-            return;
-        }
-        _bSimple = true;
-        if (_aEdges) {
-            _oThisStack.updateSize();
-        }
-    };
-
-
-
-    // Pinta SOLO a los vecinos. Es lo unico que cambia cuando se mueven, asi
-    // que repintar esto cuesta una fraccion de repintar toda la fachada.
-    this.repintarVecinos = function() {
-        if (!_oVecinos) {
-            return;
-        }
-        var g = _oVecinos.graphics;
-        g.clear();
-        if (!_aVecinos.length) {
-            return;
-        }
-        var bFiesta = _bCelebrando;
-        var fProg = bFiesta ? (Date.now() - _iCelebraInicio) / MS_CELEBRA_PERFECTO : 0;
-        for (var v = 0; v < _aVecinos.length; v++) {
-            var oV = _aVecinos[v];
-            if (bFiesta) {
-                var fMio = fProg - v * 0.045;
-                if (fMio > 0 && fMio < 1) {
-                    var fSalida = Math.min(fMio * 4, 1);
-                    var fBrinco = Math.abs(Math.sin(fMio * Math.PI * 3)) * 3.4;
-                    var fDes = fMio > 0.82 ? (1 - fMio) / 0.18 : 1;
-                    dibujarInquilino(g, oV.x, oV.y - (CELEBRA_SALIDA * fSalida + fBrinco) * fDes,
-                                     vecinoDe(oV.s), 3, fMio);
-                    continue;
-                }
-            }
-            var fFase = _fVidaT + oV.s * 43.0 + oV.i * 1.7;
-            var fResp = Math.sin(fFase * 1.55) * 0.62;
-            var iPoseViva = (Math.sin(fFase * 0.27) > 0.88) ? 1 : oV.pose;
-            dibujarInquilino(g, oV.x, oV.y + fResp, vecinoDe(oV.s), iPoseViva, fFase);
-        }
-    };
-
-    // Avanza la vida de los vecinos de este piso (lo llama el juego por cuadro)
-    this.animarVecinos = function(fT) {
-        if (_bCelebrando || _bAterrizando || !_oVecinos || !SHOW_WINDOWS) {
-            return;                                   // si festejan o aterrizan, no se repinta
-        }
-        _fVidaT = fT;
-        _oThisStack.repintarVecinos();
-    };
-
-    this.pararCelebracion = function() {
-        _bCelebrando = false;
-        if (_oCelebraLis) {
-            createjs.Ticker.off("tick", _oCelebraLis);
-            _oCelebraLis = null;
-        }
-        _oThisStack.repintarVecinos();                   // deja la pose normal
-    };
-
-    // Posiciones (en coordenadas globales del escenario) de los vecinos que
-    // quedaron asomados en un piso perfecto, para animar su celebracion.
-    this.getPerfectCelebrationPositions = function() {
-        if (!_bPerfectFloor || !_aVecinoPerfectLocal.length) {
-            return [];
-        }
-        var aOut = [];
-        for (var i = 0; i < _aVecinoPerfectLocal.length; i++) {
-            var p = _aVecinoPerfectLocal[i];
-            aOut.push(_oParentContainer.localToGlobal(p.x, p.y));
-        }
-        return aOut;
-    };
-
-    this.perfectPosition = function() {
-        var oStartColorRGB = hexToRgb(_oColor.plane);
-        var oEndColorRGB = hexToRgb(colorLuminance(_oColor.plane, 0.5));
-
-        var oParent = this;
-        new colorLerpShape(_oLines, {
-            r: oStartColorRGB.r,
-            g: oStartColorRGB.g,
-            b: oStartColorRGB.b,
-            lerp: 0.0
-        }, {
-            r: oEndColorRGB.r,
-            g: oEndColorRGB.g,
-            b: oEndColorRGB.b,
-            lerp: 1.0
-        }, 0, MS_TIME_PERFECT_HIT, this.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", function() {
-
-            new colorLerpShape(_oLines, {
-                r: oEndColorRGB.r,
-                g: oEndColorRGB.g,
-                b: oEndColorRGB.b,
-                lerp: 0.0
-            }, {
-                r: oStartColorRGB.r,
-                g: oStartColorRGB.g,
-                b: oStartColorRGB.b,
-                lerp: 1.0
-            }, 0, MS_TIME_PERFECT_HIT, oParent.createGraph, createjs.Ease.cubicOut, _aEdges, "plane", null);
-        });
-
-        var oStartColorRGBDepth = hexToRgb(_oColor.depth);
-        var oEndColorRGBDepth = hexToRgb(colorLuminance(_oColor.depth, 0.5));
-        new colorLerpShape(_oDepth, {
-            r: oStartColorRGBDepth.r,
-            g: oStartColorRGBDepth.g,
-            b: oStartColorRGBDepth.b,
-            lerp: 0.0
-        }, {
-            r: oEndColorRGBDepth.r,
-            g: oEndColorRGBDepth.g,
-            b: oEndColorRGBDepth.b,
-            lerp: 1.0
-        }, 0, MS_TIME_PERFECT_HIT, this.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", function() {
-            new colorLerpShape(_oDepth, {
-                r: oEndColorRGBDepth.r,
-                g: oEndColorRGBDepth.g,
-                b: oEndColorRGBDepth.b,
-                lerp: 0.0
-            }, {
-                r: oStartColorRGBDepth.r,
-                g: oStartColorRGBDepth.g,
-                b: oStartColorRGBDepth.b,
-                lerp: 1.0
-            }, 0, MS_TIME_PERFECT_HIT, oParent.updateDepthEffect, createjs.Ease.cubicOut, _aEdgesDepth, "depth", null);
-        });
-    };
-
-    this.updateEdgesPosition = function() {
-        for (var i = 0; i < _aEdges.length; i++) {
-            _aEdges[i].set(_oContainer.x + _aLocalEdge[i].getPointA().getX(), _oContainer.y + _aLocalEdge[i].getPointA().getY(),
-                _oContainer.x + _aLocalEdge[i].getPointB().getX(), _oContainer.y + _aLocalEdge[i].getPointB().getY());
-        }
-    };
-
-    this.createGraph = function(oPoint, oColor) {
-        _oLines.graphics.clear();
-        if (SHOW_EDGES) {
-            _oLines.graphics.beginStroke(oColor.plane);
-        }
-        if (SHOW_FILL) {
-            _oLines.graphics.beginFill(oColor.plane);
-        }
-        _oLines.graphics.setStrokeStyle(_oColor.width);
-        for (var i = 0; i < oPoint.length; i++) {
-            _oLines.graphics.lineTo(oPoint[i].getPointA().getX(), oPoint[i].getPointA().getY());
-        }
-
-        _oLines.graphics.closePath();
-
-        // Piel EDIFICIO REAL: el techo lleva pretil. Se pinta la azotea un poco
-        // mas clara por dentro y queda el borde como murete.
-        if (esEdificio() && oPoint && oPoint.length > 2) {
-            var fCx = 0, fCy = 0, q;
-            for (q = 0; q < oPoint.length; q++) {
-                fCx += oPoint[q].getPointA().getX();
-                fCy += oPoint[q].getPointA().getY();
-            }
-            fCx /= oPoint.length; fCy /= oPoint.length;
-            // En la foto el remate de arriba es piedra clara, no ladrillo:
-            // se repinta la cara entera en piedra y queda el pretil alrededor.
-            _oLines.graphics.endStroke();
-            _oLines.graphics.beginFill("#CEC8BA");
-            for (q = 0; q < oPoint.length; q++) {
-                var fRx = oPoint[q].getPointA().getX(), fRy = oPoint[q].getPointA().getY();
-                if (q === 0) { _oLines.graphics.moveTo(fRx, fRy); }
-                else { _oLines.graphics.lineTo(fRx, fRy); }
-            }
-            _oLines.graphics.closePath().endFill();
-            _oLines.graphics.beginFill("#625F59");    // tela asfaltica, mas oscura
-            for (q = 0; q < oPoint.length; q++) {
-                var fPx = fCx + (oPoint[q].getPointA().getX() - fCx) * 0.88;
-                var fPy = fCy + (oPoint[q].getPointA().getY() - fCy) * 0.88;
-                if (q === 0) { _oLines.graphics.moveTo(fPx, fPy); }
-                else { _oLines.graphics.lineTo(fPx, fPy); }
-            }
-            _oLines.graphics.closePath().endFill();
-
-            if (_bAzotea && oPoint.length >= 4) {
-                _oLines.graphics.endStroke();      // si no, todo sale con borde rojo
-                var aQ = [];
-                for (q = 0; q < 4; q++) {
-                    aQ.push({
-                        x: fCx + (oPoint[q].getPointA().getX() - fCx) * 0.72,
-                        y: fCy + (oPoint[q].getPointA().getY() - fCy) * 0.72
-                    });
-                }
-                _oThisStack.trastosAzotea(_oLines.graphics, aQ);
-            }
-
-            if (!_bAzotea && _aTerraza && _aTerraza.length > 0 && oPoint.length >= 4) {
-                _oLines.graphics.endStroke();
-                var aQT = [];
-                for (q = 0; q < 4; q++) {
-                    aQT.push({
-                        x: fCx + (oPoint[q].getPointA().getX() - fCx) * 0.88,
-                        y: fCy + (oPoint[q].getPointA().getY() - fCy) * 0.88
-                    });
-                }
-                _oThisStack.dibujarTerraza(_oLines.graphics, aQT);
-            }
-        }
-
-        _oLines.x = -_oContainer.x;
-        _oLines.y = -_oContainer.y;
-
-    };
-
-    this.setChildIndex = function(iVal) {
-        _oParentContainer.setChildIndex(_oContainer, iVal);
-    };
-
-    this.getChildIndex = function() {
-        return _oParentContainer.getChildIndex(_oContainer);
-    };
-
-    this.fallEffect = function() {
-        // V5: el pedazo sale volando girando (fisica arcade)
-        var fDirV5 = Math.random() < 0.5 ? -1 : 1;
-        createjs.Tween.get(_oContainer).to({
-            y: CANVAS_HEIGHT + 60,
-            x: _oContainer.x + fDirV5 * (60 + Math.random() * 130),
-            rotation: fDirV5 * (140 + Math.random() * 170),
-            alpha: 0
-        }, 1150, createjs.Ease.cubicIn).call(function() {
-            _oParentContainer.removeChild(_oContainer);
-        });
-    };
-
-    this.getColor = function() {
-        return _oColor;
-    };
-
-    // OJO: aqui NO se toca el desplazamiento de las capas. El dibujo se hace
-    // con el desplazamiento del piso ya descontado, asi que al mover el piso
-    // el dibujo viaja con el, que es justo lo que se quiere: es asi como el
-    // bloque colgado de la grua se desplaza. Re-anclarlo aqui lo dejaba
-    // clavado donde nacio y el bloque no aparecia donde debia.
-    this.setPosition = function(iXPos, iYPos) {
-        _oContainer.x = iXPos;
-        _oContainer.y = iYPos;
-    };
-
-    this.getPos = function() {
-        return {
-            x: _oContainer.x,
-            y: _oContainer.y
-        };
-    };
-
-    this.getEdges = function() {
-        return _aEdges;
-    };
-
-    this.getLocalEdges = function() {
-        return _aLocalEdge;
-    };
-
-    // Centro de la cara de arriba del bloque, para parar al trepador encima
-    // Esquina del frente del bloque, por donde trepa el muneco
-    this.getFrontCorner = function() {
-        return { x: _fFrenteX, y: _fFrenteY };
-    };
-
-    // La ventana encendida mas cercana a la esquina del frente: de su
-    // borde se engancha el trepador cuando salta a la pared de este piso.
-    this.getVentanaAgarre = function() {
-        if (!_aVentanasLocal || !_aVentanasLocal.length) {
-            return null;
-        }
-        var oBest = null, fBest = 1e9;
-        for (var i = 0; i < _aVentanasLocal.length; i++) {
-            var w = _aVentanasLocal[i];
-            var fD = Math.abs(w.x - _fFrenteX) + Math.abs(w.y - _fFrenteY) * 0.6;
-            if (fD < fBest) { fBest = fD; oBest = w; }
-        }
-        if (!oBest) {
-            return null;
-        }
-        return { x: oBest.x, y: oBest.y + 6 };
-    };
-
-    // Esquina izquierda de la cara de arriba: ahi se para a esperar
-    this.getLeftCorner = function() {
-        return { x: _fIzqX, y: _fIzqY };
-    };
-
-    this.getTopCenter = function() {
-        var sx = 0, sy = 0;
-        for (var i = 0; i < _aLocalEdge.length; i++) {
-            sx += _aLocalEdge[i].getPointA().getX();
-            sy += _aLocalEdge[i].getPointA().getY();
-        }
-        return {
-            x: _oContainer.x + sx / _aLocalEdge.length,
-            y: _oContainer.y + sy / _aLocalEdge.length
-        };
-    };
-
-    this.setEdges = function(aEdges, oOffset) {
-        _aLocalEdge = new Array();
-        _aEdges = new Array();
-        _aEdgesLDRU = new Array();
-        _aEdgesLURD = new Array();
-        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
-            _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
-                START_EDGES_POSITION[i].type);
-            var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
-                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, START_EDGES_POSITION[i].type);
-
-            if (START_EDGES_POSITION[i].type === EDGE_RIGHT_UP || START_EDGES_POSITION[i].type === EDGE_LEFT_DOWN) {
-                _aEdgesLDRU.push(oEdge);
-            } else {
-                _aEdgesLURD.push(oEdge);
-            }
-            _aEdges.push(oEdge);
-        }
-    };
-
-    this.edgesToString = function(szText) {
-        console.log("------------" + szText + "-------------");
-        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
-            console.log(_aEdges[i].toString());
-        }
-
-    };
-
-    this.limitLeftDown = function() {
-        if (_oContainer.x <= _aLimitPosition[_iControlDir].x || _oContainer.y >= _aLimitPosition[_iControlDir].y) {
-            this.resetStack(RIGHT_UP);
-        }
-    };
-
-    this.limitRightDown = function() {
-        if (_oContainer.x >= _aLimitPosition[_iControlDir].x || _oContainer.y >= _aLimitPosition[_iControlDir].y) {
-            this.resetStack(LEFT_UP);
-        }
-    };
-
-    this.limitLeftUp = function() {
-        if (_oContainer.x <= _aLimitPosition[_iControlDir].x || _oContainer.y <= _aLimitPosition[_iControlDir].y) {
-            this.resetStack(RIGHT_DOWN);
-        }
-    };
-
-    this.limitRightUp = function() {
-        if (_oContainer.x >= _aLimitPosition[_iControlDir].x || _oContainer.y <= _aLimitPosition[_iControlDir].y) {
-            this.resetStack(LEFT_DOWN);
-        }
-    };
-
-    this.unload = function() {
-        _oParentContainer.removeChild(_oContainer);
-    };
-
-    this.resetStack = function(iNewDir) {
-        _iControlDir = iNewDir;
-        _vDir.set(DIRECTION_STACKS[_iControlDir].x, DIRECTION_STACKS[_iControlDir].y);
-    };
-
-    this.update = function(iSpeed) {
-        var fWind10 = window.__v6Wind || 0;
-        _oContainer.x += _vDir.getX() * (iSpeed + fWind10);
-        _oContainer.y += _vDir.getY() * (iSpeed + fWind10);
-
-        switch (_iControlDir) {
-            case LEFT_DOWN:
-                this.limitLeftDown();
-                break;
-            case RIGHT_DOWN:
-                this.limitRightDown();
-                break;
-            case LEFT_UP:
-                this.limitLeftUp();
-                break;
-            case RIGHT_UP:
-                this.limitRightUp();
-                break;
-        }
-    };
-
-    this._init(oInfo, oColor, aEdge);
-
-    return this;
-}
-/* ==== classes/CTextPerfect.js ==== */
-function CTextPerfect(oParentContainer) {
-
-    var _oParentContainer = oParentContainer;
-
-    var _oStartPoint;
-    var _oEndPoint;
-    var _oText;
-    var _oTextStroke;
-    var _oContainer;
-
-    this._init = function() {
-        _oContainer = new createjs.Container();
-        _oParentContainer.addChild(_oContainer);
-        _oText = new createjs.Text(TEXT_PERFECT, "52px " + FONT_GAME, TEXT_COLOR);
-        _oText.textAlign = "center";
-
-        _oTextStroke = new createjs.Text(TEXT_PERFECT, "52px " + FONT_GAME, TEXT_COLOR_STROKE);
-        _oTextStroke.textAlign = "center";
-        _oTextStroke.outline = 3;
-
-        _oStartPoint = {
-            x: PERFECT_TEXT_START_POINT.x,
-            y: PERFECT_TEXT_START_POINT.y - s_iOffsetY
-        };
-        _oEndPoint = {
-            x: PERFECT_TEXT_END_POINT.x,
-            y: PERFECT_TEXT_END_POINT.y - s_iOffsetY
-        };
-        _oContainer.addChild(_oTextStroke, _oText);
-        _oContainer.visible = false;
-
-    };
-
-    this.updatePoints = function(iNewX, iNewY) {
-        _oStartPoint.y = PERFECT_TEXT_START_POINT.y - iNewY;
-        _oEndPoint.y = PERFECT_TEXT_END_POINT.y - iNewY;
-    };
-
-    this.animText = function(szText) {
-        if (szText) {
-            _oText.tex
+            /

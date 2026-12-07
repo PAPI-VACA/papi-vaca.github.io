@@ -497,92 +497,98 @@ var FONDOS_DEF = {
     atardecer: { sprite: "bg_game_sunset" },
     noche:     { sprite: "bg_game_night" },
     ciudad:    { sprite: "bg_game_city" },
-    amanecer:  { sprite: "bg_game",       tinte: "rgba(255,146,74,0.42)" },
-    tormenta:  { sprite: "bg_game",       tinte: "rgba(16,28,56,0.62)" },
+    amanecer:  { escena: "amanecer" },
+    tormenta:  { escena: "tormenta" },
     nevado:    { escena: "nevado" },
-    neblina:   { sprite: "bg_game_city",  tinte: "rgba(214,219,228,0.46)" },
-    ocaso:     { sprite: "bg_game_city",  tinte: "rgba(255,124,42,0.44)" },
-    eclipse:   { sprite: "bg_game_night", tinte: "rgba(150,24,58,0.26)" }
+    neblina:   { escena: "neblina" },
+    ocaso:     { escena: "ocaso" },
+    eclipse:   { escena: "eclipse" }
 };
 function fondoDef(szId) {
     return FONDOS_DEF[szId] || FONDOS_DEF.pradera;
 }
 
 /* ===== Fondos dibujados: paisajes de verdad, no la misma foto con color ===== */
-var s_oNieveLis = null;
+var s_aFondoLis = [];
 function pararNieveFondo() {
-    if (s_oNieveLis) { createjs.Ticker.off("tick", s_oNieveLis); s_oNieveLis = null; }
+    for (var iL = 0; iL < s_aFondoLis.length; iL++) { createjs.Ticker.off("tick", s_aFondoLis[iL]); }
+    s_aFondoLis = [];
 }
 // numero "al azar" pero siempre el mismo: asi el paisaje no cambia cada partida
 function azarFijo(i) { var x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); }
 
-function escenaFondo(szEsc, oCont, fW, fH, bVivo) {
-    if (szEsc === "nevado") { escenaNevado(oCont, fW, fH, bVivo); }
+// la pantalla estira el juego a lo alto segun el movil: esto achata los soles
+// para que se vean redondos y no como un huevo
+function achateY() {
+    try {
+        var c = document.getElementById("canvas");
+        if (!c || !c.width || !c.height) { return 1; }
+        var b = c.getBoundingClientRect();
+        if (!b.width || !b.height) { return 1; }
+        var f = (b.width / c.width) / (b.height / c.height);
+        if (!isFinite(f) || f <= 0) { return 1; }
+        return Math.max(0.55, Math.min(1.6, f));
+    } catch (e) { return 1; }
+}
+// dibuja un disco que se ve redondo en pantalla
+function discoRedondo(g, fCx, fCy, fR) {
+    var fA = achateY();
+    g.drawEllipse(fCx - fR, fCy - fR * fA, fR * 2, fR * fA * 2);
 }
 
-function escenaNevado(oCont, fW, fH, bVivo) {
-    var oQuieto = new createjs.Container();
-    oCont.addChild(oQuieto);
-    var oSh, g, i;
+function escenaFondo(szEsc, oCont, fW, fH, bVivo) {
+    if (szEsc === "nevado") { escenaNevado(oCont, fW, fH, bVivo); }
+    else if (szEsc === "tormenta") { escenaTormenta(oCont, fW, fH, bVivo); }
+    else if (szEsc === "amanecer") { escenaAmanecer(oCont, fW, fH, bVivo); }
+    else if (szEsc === "eclipse") { escenaEclipse(oCont, fW, fH, bVivo); }
+    else if (szEsc === "neblina") { escenaNeblina(oCont, fW, fH, bVivo); }
+    else if (szEsc === "ocaso") { escenaOcaso(oCont, fW, fH, bVivo); }
+}
 
-    // --- cielo de invierno ---
-    oSh = new createjs.Shape(); g = oSh.graphics;
-    g.beginLinearGradientFill(["#4E7CA6", "#7FAACB", "#B6D5E8", "#E4F1F9"],
-        [0, 0.30, 0.62, 1], 0, 0, 0, fH * 0.72);
-    g.drawRect(0, 0, fW, fH * 0.72).endFill();
-    oQuieto.addChild(oSh);
-
-    // --- sol palido entre la bruma ---
-    var fSx = fW * 0.71, fSy = fH * 0.135, fSr = fH * 0.115;
-    oSh = new createjs.Shape(); g = oSh.graphics;
-    g.beginRadialGradientFill(["rgba(255,255,255,0.82)", "rgba(226,243,255,0.30)", "rgba(226,243,255,0)"],
-        [0, 0.42, 1], fSx, fSy, 0, fSx, fSy, fSr);
-    g.drawRect(fSx - fSr, fSy - fSr, fSr * 2, fSr * 2).endFill();
-    oQuieto.addChild(oSh);
-
-    // --- nubes bajas y frias ---
-    oSh = new createjs.Shape(); g = oSh.graphics;
-    for (i = 0; i < 7; i++) {
-        var fNx = azarFijo(i * 3) * fW;
-        var fNy = fH * (0.10 + azarFijo(i * 3 + 1) * 0.30);
-        var fNs = 0.65 + azarFijo(i * 3 + 2) * 0.85;
-        g.beginFill("rgba(255,255,255," + (0.13 + azarFijo(i + 40) * 0.13).toFixed(2) + ")");
-        for (var pf = 0; pf < 4; pf++) {
-            g.drawEllipse(fNx + (pf - 2) * fW * 0.055 * fNs - fW * 0.07 * fNs,
-                fNy + (pf % 2) * fH * 0.008 * fNs - fH * 0.016 * fNs,
-                fW * 0.15 * fNs, fH * 0.032 * fNs);
+/* dibuja una fila de edificios recortados contra el cielo */
+function siluetaCiudad(g, fW, fH, fBaseY, fAltoMax, szCol, iSemilla, iN, szLuz) {
+    var fAncho = fW / iN;
+    for (var k = 0; k < iN; k++) {
+        var fEd = fAltoMax * (0.30 + azarFijo(k * 3 + iSemilla) * 0.70);
+        var fEx = k * fAncho, fEy = fBaseY - fEd;
+        var fEw = fAncho * (0.72 + azarFijo(k * 3 + iSemilla + 1) * 0.26);
+        g.beginFill(szCol);
+        g.drawRect(fEx, fEy, fEw, fEd);
+        // remate de la azotea
+        if (azarFijo(k * 3 + iSemilla + 2) > 0.62) {
+            g.drawRect(fEx + fEw * 0.36, fEy - fAltoMax * 0.10, fEw * 0.14, fAltoMax * 0.10);
         }
         g.endFill();
+        if (szLuz) {                       // ventanitas encendidas
+            g.beginFill(szLuz);
+            for (var vy = 0; vy < 7; vy++) {
+                for (var vx = 0; vx < 3; vx++) {
+                    if (azarFijo(k * 40 + vy * 5 + vx + iSemilla) < 0.52) { continue; }
+                    g.drawRect(fEx + fEw * (0.16 + vx * 0.28), fEy + fEd * (0.10 + vy * 0.115),
+                        fEw * 0.13, fEd * 0.052);
+                }
+            }
+            g.endFill();
+        }
     }
+}
+
+function escenaTormenta(oCont, fW, fH, bVivo) {
+    var oQuieto = new createjs.Container();
+    oCont.addChild(oQuieto);
+    var oSh, g, i, pf;
+
+    // --- cielo de tormenta ---
+    oSh = new createjs.Shape(); g = oSh.graphics;
+    g.beginLinearGradientFill(["#070D18", "#122037", "#27405C", "#50708F"],
+        [0, 0.34, 0.68, 1], 0, 0, 0, fH * 0.80);
+    g.drawRect(0, 0, fW, fH * 0.80).endFill();
     oQuieto.addChild(oSh);
 
-    // --- sierras nevadas, de la mas lejana a la mas cercana ---
-    function sierra(fBaseY, aAlt, szCol, szNieve, fSemilla) {
-        var o = new createjs.Shape(), gg = o.graphics;
-        var n = aAlt.length, fPaso = fW / (n - 1);
-        gg.beginFill(szCol).moveTo(0, fH);
-        for (var k = 0; k < n; k++) { gg.lineTo(k * fPaso, fBaseY - aAlt[k] * fH); }
-        gg.lineTo(fW, fH).closePath().endFill();
-        oQuieto.addChild(o);
-        // gorro de nieve en cada pico
-        var o2 = new createjs.Shape(), g2 = o2.graphics;
-        g2.beginFill(szNieve);
-        for (k = 1; k < n - 1; k++) {
-            if (aAlt[k] <= aAlt[k - 1] || aAlt[k] <= aAlt[k + 1]) { continue; }
-            var px = k * fPaso, py = fBaseY - aAlt[k] * fH;
-            var fAn = fPaso * 0.46, fAl = fH * 0.026;
-            g2.moveTo(px, py);
-            g2.lineTo(px + fAn * 0.60, py + fAl * 1.05);
-            g2.lineTo(px + fAn * 0.24, py + fAl * 0.62);
-            g2.lineTo(px - fAn * 0.08, py + fAl * 1.15);
-            g2.lineTo(px - fAn * 0.38, py + fAl * 0.58);
-            g2.lineTo(px - fAn * 0.62, py + fAl * 1.10);
-            g2.closePath();
-        }
-        g2.endFill();
-        oQuieto.addChild(o2);
-    }
-    sierra(fH * 0.70, [0.06, 0.13, 0.08, 0.17, 0.10, 0.15, 0.07, 0.12, 0.05], "#7B9BB8", "#CFE3F1", 1);
-    sierra(fH * 0.77, [0.09, 0.05, 0.15, 0.08, 0.19, 0.11, 0.16, 0.07, 0.11], "#9DBBD3", "#E6F2FA", 2);
-
- 
+    // --- banco de nubes negras, bien cargado ---
+    oSh = new createjs.Shape(); g = oSh.graphics;
+    for (i = 0; i < 13; i++) {
+        var fCx = azarFijo(i * 4) * fW * 1.14 - fW * 0.07;
+        var fCy = fH * (0.02 + azarFijo(i * 4 + 1) * 0.28);
+        var fCs = 0.80 + azarFijo(i * 4 + 2) * 1.15;
+        var fAlf = 0.26 + azarFijo(i * 4 + 3) * 
