@@ -1,8 +1,4 @@
-        oBtn.hitArea = oHit;
-        var oT = new createjs.Text(szLabel, "27px " + FONT_GAME, "#FFFFFF");
-        oT.textAlign = "center";
-        oT.textBaseline = "middle";
-        oBtn.addChild(oT);
+oT);
         oBtn.cursor = "pointer";
         oBtn.on("click", function() {
             s_oShopPanel._onItemTap(oItem);
@@ -2375,4 +2371,8 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
         var fDx = oB.x - oA.x, fDy = oB.y - oA.y;
         var fY = WINDOW_TOP_INSET + WINDOW_HEIGHT + 3.2;
         var fAlto = 11.5;
-        var ax = oA.x + fDx 
+        var ax = oA.x + fDx * fT0, ay = oA.y + fDy * fT0;
+        var bx = oA.x + fDx * fT1, by = oA.y + fDy * fT1;
+        // losa de hormigon, con su canto en sombra
+        g.beginFill("#C2BCAF")
+            .moveTo(ax, ay

@@ -69,10 +69,7 @@ var PERSONAJES = {
         cuerpo: "#FFD93D", patas: "#F08A24"
     }
 };
-// El platano y el pollito ya estan dibujados pero todavia no salen en la
-// tienda: trepando se ven como munecos pelados y hay que ponerles sus
-// detalles (hoja y puntas al platano; pico, alitas y copete al pollito).
-var ORDEN_PERSONAJES = ["muneco", "nayi", "caja", "gato", "vaca", "perro", "conejo", "cerdito", "tiguere"];
+var ORDEN_PERSONAJES = ["muneco", "nayi", "caja", "gato", "vaca", "perro", "conejo", "cerdito", "tiguere", "platano", "pollito"];
 
 function getPersonajeActual() {
     var sz = getItem("box_char");
@@ -580,4 +577,7 @@ function dibujarManiquiTraje(g, oT, fCx, fCy, fEsc) {
         rect(oT.ropa, -8.4, -2, 16.8, 9, 3);           // top corto
         rect(oT.ropaSombra, -8.4, -2, 5.6, 9, 3);
     } else if (szTorso === "elegante") {
-        rect(oT.ropa,
+        rect(oT.ropa, -8.4, -2, 16.8, 18, 3);          // chaqueta
+        rect("#FFFFFF", -2.6, -2, 5.2, 13, 1.4);       // camisa
+        g.beginFill(oT.ropa);
+        g.moveTo(fCx - 2.6 * e, fCy - 2 * e); g.lineTo(f

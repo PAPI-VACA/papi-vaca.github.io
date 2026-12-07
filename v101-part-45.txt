@@ -1,8 +1,4 @@
-* fT0, ay = oA.y + fDy * fT0;
-        var bx = oA.x + fDx * fT1, by = oA.y + fDy * fT1;
-        // losa de hormigon, con su canto en sombra
-        g.beginFill("#C2BCAF")
-            .moveTo(ax, ay + fY).lineTo(bx, by + fY)
+ + fY).lineTo(bx, by + fY)
             .lineTo(bx, by + fY + 2.4).lineTo(ax, ay + fY + 2.4)
             .closePath().endFill();
         g.beginFill("rgba(0,0,0,0.30)")
