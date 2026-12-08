@@ -1,0 +1,366 @@
+           for (var ei = 0; ei < sky.embers.length; ei++) {
+                var em = sky.embers[ei];
+                em.y -= em.v; em.x += Math.sin(now / 500 + ei) * 0.0008;
+                if (em.y < -0.02) { em.y = 1.02; em.x = Math.random(); }
+                c.fillStyle = ei % 3 ? "rgba(255,140,40,0.8)" : "rgba(255,200,60,0.9)";
+                c.beginPath(); c.arc(em.x * W, em.y * H, 2.4, 0, Math.PI * 2); c.fill();
+            }
+        }
+        /* dron enemigo del jefe */
+        if (game.bossActive) drawDroneEnemy(c, now);
+        if (game.bossActive) drawBossFx(c, now);
+        // barra de vida del jefe: 100 HP, cada rafaga del trepador -20
+        if (game.bossActive && sky.bossHp != null && sky.bossHp > 0) {
+            var oBpH = bossPos(now);
+            var fBarW = 118, fBarX = oBpH.x - fBarW / 2, fBarY = oBpH.y - 48;
+            c.fillStyle = "rgba(10,10,16,0.72)";
+            c.fillRect(fBarX - 2, fBarY - 2, fBarW + 4, 13);
+            c.fillStyle = "rgba(255,255,255,0.16)";
+            c.fillRect(fBarX, fBarY, fBarW, 9);
+            var fHpK = Math.max(0, sky.bossHp / 100);
+            c.fillStyle = fHpK > 0.5 ? "#69d66f" : (fHpK > 0.25 ? "#ffb300" : "#ef5350");
+            if (now - (sky.bossHitT || 0) < 130) { c.fillStyle = "#ffffff"; }
+            c.fillRect(fBarX, fBarY, fBarW * fHpK, 9);
+            c.font = "bold 10px sans-serif"; c.textAlign = "center";
+            c.fillStyle = "rgba(255,255,255,0.92)";
+            c.fillText("JEFE " + Math.max(0, sky.bossHp) + " HP", oBpH.x, fBarY - 5);
+        }
+        /* relámpago */
+        if (now < sky.flashUntil) { c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(0, 0, W, H); }
+        /* aura de la plataforma especial */
+        if (game.specialArmed && !REDUCED) {
+            var pulse = 0.55 + Math.sin(now / 180) * 0.25;
+            c.strokeStyle = "rgba(255,211,77," + pulse + ")";
+            c.lineWidth = 4;
+            c.beginPath(); c.ellipse(W / 2, H * 0.30, W * 0.30, 26, 0, 0, Math.PI * 2); c.stroke();
+        }
+    }
+
+    /* ---------- estado del juego: niveles, ambientes, jefe, racha ---------- */
+    var ENVS = ["normal", "viento", "tormenta", "glacial", "volcanico"];
+    var ENV_TINT = { normal: "rgba(0,0,0,0)", viento: "rgba(120,160,90,0.10)", tormenta: "rgba(38,58,110,0.22)", glacial: "rgba(150,210,255,0.16)", volcanico: "rgba(255,90,20,0.16)", jefe: "rgba(150,20,30,0.18)" };
+    var ENV_WEATHER = { normal: "claro", viento: "nublado", tormenta: "lluvia", glacial: "nieve", volcanico: "ceniza", jefe: "lluvia" };
+    var ENV_LABEL = { normal: "🌤️ ISLAS", viento: "💨 VIENTO", tormenta: "⛈️ TORMENTA", glacial: "❄️ GLACIAL", volcanico: "🌋 VOLCÁNICO", jefe: "⚠️ ¡DRON ENEMIGO!" };
+    /* El clima del jefe cambia en cada jefe para dar variedad */
+    var BOSS_WEATHERS = ["lluvia", "nieve", "nublado", "ceniza"];
+    var BOSS_WEATHER_LABEL = { lluvia: "bajo la tormenta ⛈️", nieve: "bajo la nevada ❄️", nublado: "con vendaval 💨", ceniza: "bajo ceniza volcánica 🌋" };
+    function bossWeather() { return BOSS_WEATHERS[(Math.max(1, game.bossTier || 1) - 1) % BOSS_WEATHERS.length]; }
+    /* Plantilla de jefes (v9): nombre, colores y ataques reconocibles */
+    var BOSSES = [
+        { name: "SEÑOR DE LAS SOMBRAS", color: "#ce93d8", body: "#2a1052", hint: "alterna invisibilidad, ondas de energía y una plataforma falsa", attacks: ["invisible", "onda", "falsa"] },
+        { name: "CABALLERO ACORAZADO", color: "#ffb74d", body: "#4a2c14", hint: "deja caer un ancla que vuelve pesada tu plataforma", attacks: ["ancla"] },
+        { name: "JINETE GLACIAL", color: "#81d4fa", body: "#10384a", hint: "congela tu plataforma y después resbala", attacks: ["congelar"] },
+        { name: "CAPITÁN DESTRUCTOR", color: "#ff5252", body: "#5e1414", hint: "lanza proyectiles que impactan tu plataforma", attacks: ["proyectil"] },
+        { name: "BESTIA DE TINTA", color: "#b39ddb", body: "#1a1024", hint: "te escupe tinta negra y te tapa la vista a manchas", attacks: ["tinta"] }
+    ];
+    function bossDef() { return BOSSES[(Math.max(1, game.bossTier || 1) - 1) % BOSSES.length]; }
+    var combat = { nextAt: 0, idx: 0, impulse: 0, freezeUntil: 0, heavyUntil: 0, flipUntil: 0, surgeUntil: 0, slideUntil: 0, projectiles: [], decoyUntil: 0, decoyDx: 0, teleUntil: 0, teleKind: "" };
+    function bossPos(now) {
+        var tier = Math.max(1, game.bossTier || 1);
+        // V14: se mueven mas ancho, mas rapido y con un vaiven vertical mas marcado
+        var fAncho = 0.30 + tier * 0.040;
+        var iPeriodo = Math.max(1500 - tier * 140, 620);
+        return { x: fx.W * (0.5 + fAncho * Math.sin(now / iPeriodo)), y: fx.H * 0.15 + Math.sin(now / 520) * 16 };
+    }
+    function fireAttack(kind, now) {
+        var bp = bossPos(now), def = bossDef();
+        if (kind === "invisible") {
+            window.__bossHideUntil = now + 2000;
+        } else if (kind === "onda") {
+            combat.impulse += (Math.random() < 0.5 ? -1 : 1) * (2.4 + (game.bossTier || 1) * 0.2);
+            spawn(16, [def.color, "#ffffff"], bp.x, bp.y, 70, 3.8);
+        } else if (kind === "falsa") {
+            combat.decoyUntil = now + 2600;
+            combat.decoyDx = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 70);
+        } else if (kind === "ancla") {
+            combat.heavyUntil = now + 2500;
+        } else if (kind === "congelar") {
+            combat.freezeUntil = now + 900;
+            combat.slideUntil = now + 2400;
+        } else if (kind === "proyectil") {
+            combat.projectiles.push({ x: bp.x, y: bp.y + 14 });
+        } else if (kind === "tinta") {
+            // Salpicaduras de tinta repartidas por la pantalla: tapan a manchas,
+            // asi que se sigue viendo por los huecos, no a ciegas.
+            var iN = 3 + Math.min(3, Math.floor((game.bossTier || 1) / 2));
+            for (var ti = 0; ti < iN; ti++) {
+                manchaTinta(
+                    fx.W * (0.14 + Math.random() * 0.72),
+                    fx.H * (0.22 + Math.random() * 0.52),
+                    fx.W * (0.11 + Math.random() * 0.09)
+                );
+            }
+            spawn(14, ["#120a1c", "#2b1a3d", "#1a1024"], bp.x, bp.y, 80, 3.4);
+        }
+        vibrate(45);
+    }
+    function bossTick(now) {
+        if (!game.bossActive || !window.s_oGame) return;
+        if (!combat.nextAt) { combat.nextAt = now + 2600; return; }
+        if (now < combat.nextAt) {
+            if (combat.nextAt - now < 700 && !combat.teleKind) {
+                var def0 = bossDef();
+                combat.teleKind = def0.attacks[combat.idx % def0.attacks.length];
+                combat.teleUntil = combat.nextAt;
+            }
+            return;
+        }
+        var def = bossDef();
+        var kind = def.attacks[combat.idx % def.attacks.length];
+        combat.idx++;
+        combat.teleKind = ""; combat.teleUntil = 0;
+        fireAttack(kind, now);
+        // V14: atacan mas seguido, sobre todo los jefes altos
+        combat.nextAt = now + Math.max(2200, 4600 - (game.bossTier || 1) * 320) + Math.random() * 700;
+    }
+    var game = {
+        placements: 0, level: 1, pending: 0, streak: 0,
+        specialArmed: false, env: "normal",
+        bossActive: false, bossTier: 0
+    };
+    function applyEnvironment(announce) {
+        var env = game.bossActive ? "jefe" : ENVS[(game.level - 1) % ENVS.length];
+        game.env = env;
+        sky.weather = ENV_WEATHER[env];
+        if (env === "jefe") sky.weather = bossWeather();
+        if (fx.tint) fx.tint.style.background = ENV_TINT[env];
+        // sin cartel de nivel ni de ambiente: el cambio pasa, pero no se anuncia
+    }
+    function envDynamics(now) {
+        var inGame = !!window.s_oGame;
+        if (!inGame) { window.__v6Wind = 0; window.__v6Speed = 1; return; }
+        var t = now / 1000, wind = 0, speed = 1;
+        switch (game.env) {
+            case "viento": wind = Math.sin(t * 0.9) * 0.85 + Math.sin(t * 2.3) * 0.35; break;
+            case "tormenta": wind = Math.sin(t * 1.7) * 0.45; speed = 1 + Math.sin(t * 1.1) * 0.12; break;
+            case "glacial": wind = Math.sin(t * 0.6) * 0.4; speed = 0.95; break;
+            case "volcanico": speed = 1.12; break;
+            case "jefe": {
+                var tier = Math.max(1, game.bossTier || 1);
+                var wAmp = Math.min(0.55 + tier * 0.16, 1.5);
+                wind = Math.sin(t * (1.6 + tier * 0.2)) * wAmp + Math.sin(t * 3.9) * wAmp * 0.35;
+                speed = 1 + Math.min(0.02 * tier, 0.08) + Math.sin(t * (2.0 + tier * 0.35)) * Math.min(0.10 + tier * 0.045, 0.34);
+                break;
+            }
+        }
+        if (game.env === "jefe") {
+            if (now < combat.freezeUntil) speed = 0;
+            else if (now < combat.heavyUntil) speed *= 0.5;
+            if (now < combat.surgeUntil && speed !== 0) speed *= 1.35;
+            if (now > combat.freezeUntil && now < combat.slideUntil) wind += Math.sin(t * 2.2) * 0.55;
+            if (combat.impulse) { wind += combat.impulse; combat.impulse *= 0.86; if (Math.abs(combat.impulse) < 0.05) combat.impulse = 0; }
+            if (now < combat.flipUntil && speed !== 0) speed = -speed;
+        }
+        if (REDUCED) { wind = 0; speed = 1; }
+        window.__v6Wind = wind;
+        window.__v6Speed = speed;
+    }
+    function onLevelUp() {
+        if (game.level % 2 === 0) {
+            game.bossActive = true;
+            game.bossTier = game.level / 2;
+            sky.bossHp = 100; sky.bossHpTier = game.bossTier;
+            combat.nextAt = 0; combat.idx = 0; combat.projectiles = []; combat.impulse = 0;
+            // Notificacion del jefe quitada a pedido: el dron y su mecanica siguen igual
+            vibrate([60, 40, 60]);
+        } else if (game.bossActive) {
+            game.bossActive = false;
+            sky.bossHp = null;
+            window.__bossHideUntil = 0; combat.projectiles = [];
+        }
+        applyEnvironment(true);
+    }
+    function onPerfect() {
+        game.streak++;
+        perfectFx();
+        if (game.streak === 5) {
+            game.specialArmed = true;
+        }
+        // V102: esta capa ya no paga monedas por racha. Las monedas de la
+        // partida salen SOLO de los puntos (1 punto = 1 moneda al bancar),
+        // para que el contador de la partida y el saldo del menu cuadren.
+    }
+    function onPlacement(bPerfect) {
+        game.placements++;
+        // V102: fuera el pago "doble" del especial: volvia a pagar en
+        // monedas TODOS los puntos de la partida, encima del banco normal
+        // de puntos de gameOver (doble suma no anunciada en ninguna parte).
+        game.specialArmed = false;
+        game.pending = 0;
+        if (bPerfect) onPerfect();
+        else { game.streak = 0; cutFx(); }
+        var newLevel = Math.floor(game.placements / 10) + 1;
+        if (newLevel !== game.level) { game.level = newLevel; onLevelUp(); }
+    }
+    function resetRun() {
+        game.placements = 0; game.level = 1; game.pending = 0; game.streak = 0; game.specialArmed = false;
+        game.bossActive = false; game.bossTier = 0;
+        window.__bossHideUntil = 0; combat.projectiles = []; combat.impulse = 0;
+        combat.freezeUntil = 0; combat.heavyUntil = 0; combat.flipUntil = 0; combat.decoyUntil = 0; combat.nextAt = 0; combat.idx = 0;
+        applyEnvironment(false);
+    }
+
+    /* ---------- bucle principal de dibujo ---------- */
+    function fxRun() {
+        if (fx.raf) return;
+        var step = function () {
+            fx.raf = requestAnimationFrame(step);
+            var c = fx.ctx;
+            if (!c) return;
+            var now = Date.now();
+            envDynamics(now);
+            latirPielViva();
+            bossTick(now);
+            c.clearRect(0, 0, fx.W, fx.H);
+            skyDraw(c, now, !window.s_oGame);
+            if (window.__tiroTigre && window.__tiroTigre !== fx.ultTiroTigre) {
+                fx.ultTiroTigre = window.__tiroTigre;
+                disparoFx();
+            }
+            var i, p;
+            fx.parts = fx.parts.filter(function (q) { return q.life > 0; });
+            for (i = 0; i < fx.parts.length; i++) {
+                p = fx.parts[i];
+                p.x += p.vx; p.y += p.vy; p.vy += (p.grav || 0.045); p.vx *= 0.99; p.life -= p.decay;
+                c.globalAlpha = Math.max(p.life, 0);
+                c.fillStyle = p.color;
+                c.beginPath(); c.arc(p.x, p.y, p.size * p.life + 0.4, 0, Math.PI * 2); c.fill();
+            }
+            c.globalAlpha = 1;
+            if (fx.tinta && fx.tinta.length) {
+                fx.tinta = fx.tinta.filter(function (q) { return q.vida > 0; });
+                for (i = 0; i < fx.tinta.length; i++) {
+                    var m = fx.tinta[i];
+                    m.t++;
+                    m.vida -= 0.0055;
+                    var fEsc = Math.min(1, m.t / 7);            // entra de golpe
+                    c.globalAlpha = Math.max(0, Math.min(0.94, m.vida * 1.25));
+                    c.fillStyle = "#0b0612";
+                    c.beginPath();
+                    c.arc(m.x, m.y, m.r * fEsc, 0, Math.PI * 2);
+                    c.fill();
+                    var k;
+                    for (k = 0; k < m.lob.length; k++) {
+                        var L = m.lob[k];
+                        c.beginPath();
+                        c.arc(m.x + Math.cos(L.a) * L.d * fEsc, m.y + Math.sin(L.a) * L.d * fEsc,
+                              L.r * fEsc, 0, Math.PI * 2);
+                        c.fill();
+                    }
+                    for (k = 0; k < m.got.length; k++) {
+                        var G = m.got[k];
+                        c.beginPath();
+                        c.arc(m.x + Math.cos(G.a) * G.d * fEsc,
+                              m.y + Math.sin(G.a) * G.d * fEsc + G.cae * m.t * 0.55,
+                              G.r * fEsc, 0, Math.PI * 2);
+                        c.fill();
+                    }
+                }
+                c.globalAlpha = 1;
+            }
+            fx.texts = fx.texts.filter(function (t) { return t.life > 0; });
+            for (i = 0; i < fx.texts.length; i++) {
+                var t = fx.texts[i];
+                if (!REDUCED) t.y -= (t.sube === undefined ? 0.55 : t.sube);
+                t.life -= (t.baja || 0.011);
+                c.globalAlpha = Math.max(t.life, 0);
+                c.font = "800 " + t.size + "px Arial, Helvetica, sans-serif";
+                c.textAlign = "center";
+                c.lineWidth = 5; c.strokeStyle = "rgba(16,36,62,0.85)";
+                var fTi = t.tiembla ? Math.sin(t.life * 46) * t.tiembla : 0;
+                c.strokeText(t.txt, t.x + fTi, t.y);
+                c.fillStyle = t.color;
+                c.fillText(t.txt, t.x + fTi, t.y);
+            }
+            c.globalAlpha = 1;
+        };
+        fx.raf = requestAnimationFrame(step);
+    }
+
+    /* ---------- enganche con la partida (sin reescribir el motor) ---------- */
+    function hookGame() {
+        var g = window.s_oGame;
+        if (!g || g.__v6hooked) return;
+        try {
+            g.__v6hooked = true;
+            resetRun();
+            var addScore = g.addScore, animPerfect = g.animPerfectText, gameOver = g.gameOver;
+            g.addScore = function (v) {
+                var r = addScore.call(g, v);
+                game.pending += (typeof v === "number" ? v : 0);
+                window.__v5Dip = Date.now();
+                puff();
+                return r;
+            };
+            g.animPerfectText = function (b) {
+                var r = animPerfect.call(g, b);
+                onPlacement(b === false);
+                return r;
+            };
+            g.gameOver = function () {
+                var r = gameOver.call(g);
+                game.streak = 0; game.specialArmed = false; game.pending = 0;
+                gameOverFx();
+                return r;
+            };
+        } catch (e) {}
+    }
+
+    /* ---------- accesibilidad del lienzo y teclado ---------- */
+    function a11y() {
+        var game = document.getElementById("canvas");
+        if (!game) return;
+        game.setAttribute("role", "img");
+        game.setAttribute("aria-label", "Sky Stack: toca o pulsa la barra espaciadora para soltar el bloque y apilarlo lo más alineado posible.");
+        game.setAttribute("tabindex", "0");
+        document.addEventListener("keydown", function (ev) {
+            if (ev.code !== "Space" && ev.code !== "Enter") return;
+            if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
+            var r = game.getBoundingClientRect();
+            if (!r.width) return;
+            ev.preventDefault();
+            ["mousedown", "mouseup"].forEach(function (type) {
+                game.dispatchEvent(new MouseEvent(type, {
+                    bubbles: true, cancelable: true, view: window,
+                    clientX: r.left + r.width / 2, clientY: r.top + r.height / 2
+                }));
+            });
+        });
+    }
+
+    /* ---------- arranque ---------- */
+    window.__v11 = {
+        version: "v11",
+        state: function () { var nowS = Date.now(); return { level: game.level, env: game.env, weather: sky.weather, streak: game.streak, specialArmed: game.specialArmed, bossActive: game.bossActive, bossTier: game.bossTier, bossName: game.bossActive ? bossDef().name : "", hidden: !!(window.__bossHideUntil && nowS < window.__bossHideUntil), frozen: nowS < combat.freezeUntil, flipped: nowS < combat.flipUntil, heavy: nowS < combat.heavyUntil, projectiles: combat.projectiles.length, placements: game.placements }; },
+        setEnv: function (name) {
+            if (ENVS.indexOf(name) !== -1 || name === "jefe") {
+                if (name === "jefe" && !game.bossTier) game.bossTier = 1;
+                if (name === "jefe") game.bossActive = true;
+                game.env = name;
+                sky.weather = ENV_WEATHER[name];
+                if (name === "jefe") sky.weather = bossWeather();
+                if (fx.tint) fx.tint.style.background = ENV_TINT[name];
+            }
+        },
+        bossNow: function (tier) { game.bossTier = tier || 3; game.bossActive = true; combat.nextAt = 0; combat.idx = 0; applyEnvironment(true); },
+        attack: function (kind) { fireAttack(kind, Date.now()); }
+    };
+    window.__v10 = window.__v11;
+    window.__v9 = window.__v11;
+    window.__v8 = window.__v11;
+    window.__v7 = window.__v11;
+    window.__v6 = window.__v11;
+    function boot() {
+        if (!fxInit()) { setTimeout(boot, 400); return; }
+        a11y();
+        dailyBonus();
+        setInterval(hookGame, 300);
+        hookGame();
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+})();
+
+</script>
+</body>
+</html>
