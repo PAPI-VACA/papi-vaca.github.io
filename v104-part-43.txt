@@ -1,0 +1,1818 @@
+AbK06AiheKj/x1zX/HFi3dwVkQM5YyryhongN6mH7Ha8hP2rVY1INSvbspYJuelWxlEhAmIciT4TDhNOi0ATQXey6vUV2GoliyXkd/SyFQ5MX4bzhpWdZyqXDkCkmkzXD0qZmm0phS6tSwEW3+8+xZW1v0OsmmwPj7M5eCW4TGRMP18lMzvBc+XdeCtMFGG7DRq7mekRvTfaMrFuByKoxAi7HS5vnPu/0apSyQGygvy1aIpBvkFuuqz2jrLYfgvf7nyRbnaKVrKnGsYkaqOZAC3W5zxYfJprxPtIok4V0IbFRlX+jpCelFnlo1QiDkYOIfnEV6f4qZs2J4JZmQl8WLyyrGFGrxHjNcIHux9sMve/uUQwGZ9Ct2Be+h+yKk4Mig1qegpjh9yk/iH3zXycWneKmcZZpcke9AgFKql5MPkc1/Y+UMpixS4jlymZ5tz2USbA3Vg1q4Y2KXUZO6bGjriJAIrwE8DGlXJ/VGEOvC9zvH/zRz1tEHzlknNV/6lxQ4zNSltDsYvgGRZbNMs65pbs77OSPUMzWSihvUc7VyBDmy5aCCJVrzzKoWfSVsFOjnzVpcIspaoCoveOP73/QHDg3TvNT920sdvid5qEF8p1XckGk7zCboec2NVXgR+n5NFKGoEkJSKkjtAuCUx4GbyDp6tXBfngIEwq74Wf7NcQSPKyR1LLGIcjN73AFahGOfsRUsbl/pYTGf1NrL8l+cHI9O4nfAtibN4wLq14jLHJbLJ85w3KVuW/LANy8ElMDtgbwZZ1WTXgQii66Um0rJOZPoN8FTlqT3LeoBptHpu5B+uLyhQ+Ajmp2a7K4VFJzET0/qP7FnZ99B/eN19Wr+OKVFQ9IEF6S02X3PT5zuJXyll1uyrFyTQ7thqKXa67sT5aVrbldcZfvjx1oEE9mkXLWij6XMF2epy13lG2hq+hz5m/wX5/8zFV2AGXn7qcJ/R/L4VfhxJRaG0prb+56ZNE7ZJDaOxqhHuz1zDfKOF1UKWdsyHPyzrDYpPcDijUAJdm5DJQdjvpyYl4EM6lCe3TMrBVZfUqhCqN8+NOPVU2z1SIY9TY5kxVpOWmR1ps82j7bt7Zfw+FS0l0Cz3I10Wnts9vD4+LWLfIPdzf+RKu0eb6k1eNZ0WGD0yLLYb5JrIUfL7w9cv/xoH41INnlx7thybcMlCI0J/tfIg/rj9gU73CA3P38K71m8d9F5Oi0GlLPQAzXcWukL2iXZWqdWXgdCZYoewQDzyc3MVVO7cgtKIRzwFY0Tp42MfTs67IBtJEMTJPsYM+fmk/stng6lNXlrOgqy6dLz55Pf+zr9vecR9SKAqXlpxoxOPmj7kq/mkeaH+Ja7dv2BVUxUT7VECsk2BrdwwRiJCava9oPXYd8zDk0fZ9+JXXEQtLiH6fWEpsUVj9gb2/yXr/RfGVqc8TRRq3sQaNJnJnGzY3eaz21ziCl9pJhdea+i1fxivNtStX8dVv3vG3PvwPXHrPLs7Recuje76OdI7YFriTwVziKl1CTJhPRsHTgjdYxBvwQyjzbdW28MjCo4hsiDIW6TzeFDhTYLMUNwDZnEIS4WeX6EcJH+j/uNdSRmSmy3Xb7wwtQj5F69A2/NCBh7nqxDv4+p7H8N0e1lr8IIOdLgh41H+W5iWfD+0D3/r4Gwag/e5/iVMKlmSFD5wQeKkRgx6Rd9SaDXaECDbDyudkeXz/Uwg8V7x+GV/f/w28dYgiRzqHtcHYgjGBpXKAzSnyHKEValXjdISsN7CR5OrsNhwWVY9pJYshBhaGdLCN9TmuadFaJn4kzoUzGMT4AI2yFL9m5V2BOBUarzwFw6rmsC7j4f1PvTnsTQuwKU4KhHFI4ZFCgFL4dIjCk/W2cf0+Tx34Cmqzz6PtexEO/JbDCc9jrftw2x5nLTKKMcIjVIRsdLh6+YpKzYriBqoWiN56PEusGnjvMWZIY3q+skS3kiWGxVbJZO2Uh36BlkJ563MhJ30HQoZ2YUfFITBhDBuZLmLVxFjF9aeu4T2XPzzRrwF3XP4Q7/TvLUGLHvdtjMRlO+Sb+5/k0lPv5JHOH3PFxnvp5avoIpkIlrJy+OV2QMPNImWEdTlJ3iLpdKq930oWEEIzzDfK4q5BYft4Y0NRice4LFiKsJWWMiKIdC2aIpKN0u47Yo40eM81py6dELCCrbAezZTCTLsc3U28D8zx5Gux/RZyEyS7kbdiBI11WbxdcaoZlqpr0En244Gp+hnjxtXSluxc6KkY9XtnZcVaK5voYAzcRnS/L81pI8P7yHQaugZD03wjnqewg9BI/6m1n8W2676vlbhu4/pg5BxJdEQIobBu7JlKoilys0OkGqUgq4hUjJQRH75xlT+6b4GP3LyNElFQugi4QYm4kvaVjCjckER3aMTzaF9jtnYug3ydSNUngFeJWCXViUceWx7xkpcWwXGHsiTYCqzLqhZuIVTZlSx2Ke3DYpNhscmDs/eQ5F8QOnvpu7Sn92F21nnQP4mr1xGNFrLegkYD6g2Ejrl2+Uqk0FiXArJCaEpqtAonDYybSVWFHiet6KPzKKRXpEWQAurRFLcNfonU7FROHIQ8rWnN8+mHDvGRm7eRyFK9CpT+aNuN7kcIUUl/1mWkxXZ1psw9U3+N2ViDrU1Uv4tMU9o1ZW2WKS2TlrzyxvfZZ568T22svAZZihsOsO4khTMYD04pHogfBV3DxTGq2UFEHa7dvgWPJ1Yt6tE0Ukb86HWr1KKpCp2OCh9VPpwUGq0SjMuIfFHC7C6wpxzYeNy/UVKGwsuxoIPEuoJhsUFuBoCnn6+VAM3w8PxXMTsr2H4fkQ7xgz4yz4mEoxlF1JOYWhwjZ9ps9CR3XH0hrXYbMTs3n8ZxKxLOySzrofDoKEKW9JiXJSNtLNaW+dp5eoMhcXsvQmm8LRh21xC1GNlogIqxWkIUIaIEVa9DkmC1xMcxNy7fwP3689zif4yXOl9g/aWXuGTmF3i082Wu2r613I6BT3hw7iHMvf++ij360I9CnsIghSJDaU0Ut0iUpLtxilZdE8cxURzRajao1RLarRZJEqOVwjvHMMt47eQK3X6fSw8ftC8cX1ViZnZ2beqsq+d6m2t+uLMivM3BZuAMWli09CipUEqh4wjrwVvLMMuZ2n8+RjVwg01WX32GuU4jeLR96KrDOqyzeC/oD4fsXVriHW+/hGMvv8S3n38ejQDhSaKYosixHiJAaUkcxzhjWJid5YWXvlANxMEz70BHMd7D+tYmojXPnvPexuGdH+Dp7d8kS7sc2LeXVr1Gng0pjKU3GJIXBb1hTlp4stzgREKtM02zUTOnXnlOay9rc42pWT9YfU3UGi0sAucFznsMnmFeEPsCiSHf2mShITFC4UzO4nST1XiJdmJZf8UxyC1ShPPl6rUaOtJhIJzAR5rphXkuuOgiVL0BSUy9Fs6W8daR1BIazTrzc3N473jmuefIhhlHn/7Urmz0/Vfv4sjFH2Rrq0fhHK2kxvnd29Cqzr52wjNbG9Dd4Mnnu5iohRMCISNq9Wkac21mGi2iqEZWZNSbHd51dlO80h6gjapxSG64M6d66qlenWktSNMUJ6AmPQuzklNuioHXFIMe+2eanIwXibdOcCD9PmewjjE9nlMtfGMfucsxeDILtnAIr1FCUHh46fvLPPntb1NPYi46cgFSSZxzGGuIophms86ePUtsbG6x88S32NhO3xSovbLm0ckcmYDzo5TpfX/BQmLITijYc5g7r5ijePC7HE2nOfucMzkyuLNSxE2RYbOcY/MPcnjjRs5dfJaDFxxELJ37dn9F4yPm21u/pfNkmliCVoJOO6FTbPLhvUP+08tNnjqZckltg/3nHeHoekZ/c42N3DNf08gopqdnUDqhMAVKqqCaGoN3Ducc3hYUJsfkKZgheb9LY26ePE3xJZizzoGxzLUUa6997m+tYToX/CJJEc7GzGVCLmscmIqYnZnhSNzl/7r3BfafeRjvPFIrdJIQ1+uctX4tR6cfIo4irtsv/SWNnhBnvu0GX5vaZ15/4ds6ihKENwHYLC6hZUEn3+KpV9c5ILr83WuO8MyrH8LP/TlP92tk1BBCENfqIRB5F86rQuCFR2Dx1gY0aSFLg5d7sLlGsbPCRRcc4tRAIBvTaKU49pV//j9d1Z55x39EeMH5aplcJ1y42GLr+af406f7HDh8Ae12Cy8USIlHMBim6CjhLbPe3zzdE7qWtHHZUGgpEFKDk6ikjm3MY/urvLre55Du8d7Lj/CY3UNn6fOcyluo5jRtLK7sMBlZ97z3uPLcBSkEIoo5vHJF1Y8hEDze+AtMV3BooUm6k3Bw7Qa8d7z3ikd5duYBrmzu8KnP/trf+vDvveKRqjlfLwbU+KKd4Sy/xiPHBXdecDEfzL/Fl5e/j0nOo91IOLR6FXjPi4tP4oXgteUVMXNm2+t+f4dCJKKXG2KRY0yOzvvU7DqLcsCBuZipfZfywmvvJVr6a9YyyaprETmDlaGDRgiJmiRpvUfIsQfz+aXHES4QLYfXrkTKQPQMCjDWjRtfvUAJ6DvBxTf+Cmf07uCuJ657wwDceeXjFafpvOHowuOV0nV49UqOth/k7dN97l2uc+b5V/ITS6/z8vEXOLYieEq/iNF1xEYTKRWvbWzxwCs4vZQIb9ePyikGJE6y1KkFU+bsIm7mTPoyYj3N0TN/yWpfsk2dSBiMDwfuiVFbohBIOT4Aw5WmjPNWLgM8x5a+USpS4X1e+NArjtjtb0LQjjw+zzg68yjwxoF4fv6hUsMYdRkLhAcn4NjiN4hEh6cGEWdHQ46veI4357jobfs4a2eD5ZVVbL5BZlbY6BfoRLD60orXZx56iz+er4hUaLyOWENArcaWajPcSmnKLlDjWN4gijS6PNdaycBkO+uxLjDhztpK6XPGY23Oc62HQj0wAIPj6NxjsAbSCzLnwuEuZYMdeKS3ZGlBPy3wieXQLb/OsXt+uRqEw7d9bOycK2WFwGqD8BIhBecuXwJ4vrfwJInN2DcY8vhOn0YtxrWWWEwiZJEzZ1K8NXzwrYvoXn9A5iLW0gGdekQ+zIgyg8gFvjHNqpgCqYglKCsQUqC0DktROKQmkKgjx3uZJQJt5jHOIbynyDOcKcKhvWkfKWXALNbgfMHLi09gPbhBnyTxqPYMvlZDspvKt86Me8kkKKU5vHoFMD53ygvPscUn0FjOXr2Go4vfJpY56XBI7AzH04zlfspCQ9Pb6fPt13vo6ZO38tDOs9SSWdYseN1CKg0iInGSJJY4UZ6/YEJ3rXIxIoqRNtQDSmnOX72yZJQdLyx8PUjChcBZhxCeOGmEMyuNIR3ukA16sLNDkcU8234AncHAeKbSDTYbCX0nqZucvDCcccNHee1rv8p5d3wMGWkOr1xZ2qPLylKrqsPIlu7781auDMQwhiOrl4L3vLD0JF3fwlqLaHtWgeWB55hpCa1k5DEGr2RgkLBESQPdalfudek9KIUTDunLE86LAlsYjMnBw9ON+4iTGkoH19vhlcuqUzyeX3yiPOcNpBBI4RmsvcaryyfYtk2opRgLPt/husVtjr6m2c5STK0OWlJvBwLm/LVrJvq/Dc8uPIKzBcqGo2G9VLxl65qS5i/FYKnKRpsQTiNAiaqTikZ7lnqzE5QuAUhRGjK8xxUZLo3wcYyKY4RU4cRiGQ6nELIskyU46TBZymCnx9AUmMIggXX1AnGtTlSro4YxOqmB0hxauYzn5x4jimLOjnr0nSLL4Cw95MxZx4vpFK/Hc+xZnEIqhVShtD54/b8ll+EYeJsXuKKAnkAmMa2pKZJGk3PXrq7Ur0m/FkIgvOfQ8mUcnXscrMOYAoQnzQdsbDh0YfoIPEoonLN4FxpWkkYTtKqajKvD7rwMqVBKRBxx4c67AheRgI8dL8zeT9bv0e92Sfs9BjtbeGMQUiDimLXoJeRyRCwdl0x5mumQHTNg29V5zu1nWGtTx5IN+mTDAXm3S5GlQbGOE2q1OkmtRjTVIW61QGsOr1yLSCVe+rFTVwjk6OypidPWhAzKW6RDBmtaGGRDtMP6sHQ0XinqnSmcF6Q7O6h6gowShNIh9AULXJXzvfDB21QeuC0QHNp4VxBj6xG+ZjEu5bnWveysr5MNengzwDnAwpObiu92BV3ZwYmISHbxZh3rQUiJVpq40aQ+O0/cbNBoNDmycVMQcJ3HbmVYXwRcgqrOjHiDSR2JF0ECPLx2ZUU9vrz0DXy+TVcUaCVidKwqBilNhzRnl1BJgrMG6wVClnu7HFHnHNYWFGnB0417wZUSvXXVUWjalce0OIfqCihSXJEhRLAg5CJiOTVYpBcolwirvAehNEqE1CiVRkuBsAVFv8dOv8cT4tPgZXUKgJCSJKkTxQlCRxxauzqgWO8qpiwc5ueCyl+m2xcWnkCUcSVzGp3bPq32HHnaRYhQKDlrkC4GL5Gyck4GvsgHotQRfNXSW7xwGOvwzuLynCJPS1HFkGcp0vtw76aobqTI+3yvO8R7hLEnlVQlkxXVkLqGVLp0Q4sAzFWEjmJkHKOjBBXHSB0hlMLIgB+OrF5Z9YyEdmiq3vVJy8Hz84+VPeWS2tQMb925XWglI/LCgFAlMarwQpb+bY8U4+PaRHXsgyBSGiHg8MpVExZDh9cOEcnSKKY5Nv8g/f6AYtCjv7GGydPyMHDlhztd0Wq1Tpx77rlPP/Pd7/4Asu7jqSWBAykVOk5ozMyh4hoy0qgyeJ67enlwGljPC3NPlOny8jd10VQe7CpwUlka8KC8oZudEjp0zzi0VDhjkMojpSwFWg8jA6qXEyeGTbphPV44ji0+gcRzaPVqlIjxOJ6ff5BBb4fNE8dJdzbRSqKURqoYL4VVSumLL7zwM4889tg/77Q7W72hiSMde+e9sHlONszJsyFxvUVjehYaCXjJC3OPVqcZeRvkyBfmH+O81SvLUwl8JVqP7r2yJvnReRaj/6EJfGf26+iwpw34kCGE1CEOlIWQKlGjkOP+Ti/LJjUvK//D4dWrqprh2cYX2dpcZ3h0G18UeKWYWtqLL4KF2OYZeC+EkNRqtUfrjcbw4IH9Lx976fj5rsi8TNpCNuIgAdqCfNgl6++A0nTmFqhPzXD+dhCTXlx4stwOYnxu3WnqeWiilePjmIQHocreUoeUEm19gXc2aAcetFIIBb4IipSUYpdH2glXmQnPX72i8jk7Z3i2fT/ZoIfdMigdM7W0F6kjVFRHOsPG8VfwziEsFHkmO+22u/Dii1984KGHaDSbj0spzsd7500mEQok6LhOvTOP95bBoEd/ewuTG77b+ipRo8b5K9dUHYm7ek7fxHEnkHgBh1eu4Pmlp8JPvES6IgCqAD5KmU1HoblEOIQSYWd4X0Zqz6Hld/D80pMcXr6sPCzH8Nz8I3jrcVbQmpvj/LVrw8zknqNTX8dZS3dtGWywE2ktnLe5TGqNY7/927/97O/8zu8wPT31XSnBGANeENdbFNmQWlwnaUyhGzVa3mCKnCJNsSbHDjzfm36YKI45b/Wq3W3Uu/rLxwcBj4Lm+cvvwAMvLn4TBeiRTC98HLwFYiy1C6+qyI0QnLN8KceWnipjTvAivLD4JJKI81YvqzxMfsKTfd7KZTzh/pKsu4NSCmcNkRbeuYJ2s/V8HMc9gJ/6qZ9+6rvf/R6ZEyqK4tCHrCPS/g46rqHqEUhJlNSJklo1w9bZ6hAgedrhXL6MAZNHPIya6xyG55eeDAKycOWZtxPHIlPS7zgQziOcQKE4b+UdAJy7fCmHVy+vRv/wyhUcXrl897mSVU+44LuNe8h3thBKYhDM1CSdWKLimOtvfNfXjDEA4id/8ie/kSTR687lIokS76xFa43Smv72Bmmvi7OewpjAQ4y6imVonZKo086wcrvOrVMirpSwcaNuSPl4z/8HpC34TS2QfnUAAAAASUVORK5CYII="},"brazoI1":{"w":20,"h":58,"b64":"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"},"brazoI2":{"w":20,"h":54,"b64":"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"},"brazoD1":{"w":20,"h":58,"b64":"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"},"brazoD2":{"w":20,"h":54,"b64":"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"}});
+// Un tramo hecho con un trozo de la imagen. El bitmap va girado -90 adentro,
+// asi su alto corre a lo largo del hueso y se estira solo por ahi.
+function tramoImg(oPieza, fAncho, bOscuro) {
+    var c = new createjs.Container();
+    var bm = new createjs.Bitmap(_imgDe(oPieza));
+    bm.regX = oPieza.w * 0.5;
+    bm.regY = 0;
+    bm.rotation = -90;
+    bm.scaleX = fAncho / oPieza.w;
+    c.addChild(bm);
+    c.__bm = bm;
+    c.__h = oPieza.h;
+    if (bOscuro) {
+        // el lado lejano va mas apagado: da profundidad sin repintar nada
+        c.alpha = 0.76;
+    }
+    return c;
+}
+
+function ponerTramoImg(oTramo, fAx, fAy, fBx, fBy) {
+    var dx = fBx - fAx, dy = fBy - fAy;
+    var fLargo = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    oTramo.x = fAx;
+    oTramo.y = fAy;
+    oTramo.rotation = Math.atan2(dy, dx) * 180 / Math.PI;
+    oTramo.__bm.scaleY = fLargo / oTramo.__h;
+}
+
+// Arma el escalador con las piezas de imagen del personaje.
+function crearEscaladorImg(szId, oRef) {
+    var P = PIEZAS2T[szId];
+    // Si el traje puesto tiene variante de piezas (p. ej. el bikini de
+    // Nayi), se usa esa: mismo cuerpo y cara, otra ropa.
+    var PVar89 = PIEZAS2T[szId + "_" + getTrajeActual()];
+    if (PVar89) { P = PVar89; }
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    var c = new createjs.Container();
+    oRef.b = b;
+    oRef.P = P;
+    oRef.esImg = true;
+
+    var fAltoRig = b.cabeza * 2.3 + b.torso + b.pierna1 + b.pierna2;
+    var fK = fAltoRig / (P.H || 132);
+    var fAnBr = P.brazoD1.w * fK;
+    var fAnPi = P.piernaD1.w * fK;
+    oRef.fK = fK;
+
+    // lado lejano primero: queda detras del tronco
+    oRef.brLejano1 = tramoImg(P.brazoI1, fAnBr, true);
+    oRef.brLejano2 = tramoImg(P.brazoI2, fAnBr * 0.92, true);
+    oRef.pieLejano1 = tramoImg(P.piernaI1, fAnPi, true);
+    oRef.pieLejano2 = tramoImg(P.piernaI2, fAnPi * 0.92, true);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+
+    // tronco
+    oRef.torsoBm = new createjs.Bitmap(_imgDe(P.torso));
+    oRef.torsoBm.regX = P.torso.w * 0.5;
+    oRef.torsoBm.regY = 0;
+    oRef.torsoBm.rotation = -90;
+    c.addChild(oRef.torsoBm);
+
+    // lado cercano
+    oRef.pieCerca1 = tramoImg(P.piernaD1, fAnPi, false);
+    oRef.pieCerca2 = tramoImg(P.piernaD2, fAnPi * 0.92, false);
+    oRef.brCerca1 = tramoImg(P.brazoD1, fAnBr, false);
+    oRef.brCerca2 = tramoImg(P.brazoD2, fAnBr * 0.92, false);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2, oRef.brCerca1, oRef.brCerca2);
+
+    // cabeza: el punto de giro va en el cuello, abajo al centro
+    oRef.cabeza = new createjs.Container();
+    var oCb = new createjs.Bitmap(_imgDe(P.cabeza));
+    oCb.regX = P.cabeza.w * 0.5;
+    oCb.regY = P.cabeza.h;
+    var fEsc = fK;
+    oCb.scaleX = oCb.scaleY = fEsc;
+    oRef.cabeza.addChild(oCb);
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+function posarEscaladorImg(oRef, oPelvis, oAg, fGiro) {
+    var b = oRef.b, P = oRef.P;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+    var fIncl = fGiro * 0.08;
+
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramoImg(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramoImg(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    ponerTramoImg(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramoImg(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    ponerTramoImg(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramoImg(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    ponerTramoImg(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramoImg(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+
+    // tronco: del medio de los hombros a la cadera, girado con la espalda
+    var hmX = (hombroI.x + hombroD.x) * 0.5, hmY = (hombroI.y + hombroD.y) * 0.5;
+    var cmX = (caderaI.x + caderaD.x) * 0.5, cmY = (caderaI.y + caderaD.y) * 0.5;
+    var tdx = cmX - hmX, tdy = cmY - hmY;
+    var tLargo = Math.max(1, Math.sqrt(tdx * tdx + tdy * tdy));
+    oRef.torsoBm.x = hmX;
+    oRef.torsoBm.y = hmY;
+    oRef.torsoBm.rotation = Math.atan2(tdy, tdx) * 180 / Math.PI - 90;
+    oRef.torsoBm.scaleY = tLargo / P.torso.h;
+    oRef.torsoBm.scaleX = oRef.fK;
+
+    oRef.cabeza.x = hmX;
+    oRef.cabeza.y = hmY + 1;
+    oRef.cabeza.rotation = fGiro * 3;
+}
+
+function crearEscalador(szId, oRef) {
+    // Con un TRAJE equipado que le aplica, un personaje con cuerpo de
+    // vectores (como Nayi) se dibuja con ese cuerpo: las piezas de
+    // imagen no admiten prendas. Sin traje, va con su arte de imagen.
+    var oTrPuerta = TRAJES[getTrajeActual()];
+    var bTrajeAplica = !!(CUERPOS[szId] && oTrPuerta && getTrajeActual() !== "original"
+        && !CUERPOS[szId].orejas && !CUERPOS[szId].manchas
+        && !(oTrPuerta.soloNayi && szId !== "nayi")
+        && !PIEZAS2T[szId + "_" + getTrajeActual()]);
+    if (PIEZAS2T[szId] && !bTrajeAplica) { return crearEscaladorImg(szId, oRef); }
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    // TRAJE equipado: cambia la ROPA del cuerpo que trepa, sea el
+    // personaje que sea: su cara, sus orejas, su cola y sus manchas
+    // son suyos y no se tocan; solo se viste encima.
+    {
+        var oTraje83 = TRAJES[getTrajeActual()];
+        if (oTraje83 && getTrajeActual() !== "original" && !(oTraje83.soloNayi && szId !== "nayi")) {
+            var bCopia = {}; for (var kT in b) { bCopia[kT] = b[kT]; }
+            bCopia.ropa = oTraje83.ropa; bCopia.ropaSombra = oTraje83.ropaSombra;
+            bCopia.pantalon = oTraje83.pantalon; bCopia.pantalonSombra = oTraje83.pantalonSombra;
+            bCopia.zapato = oTraje83.zapato;
+            if (oTraje83.pelo) { bCopia.pelo = oTraje83.pelo; }
+            bCopia.torsoTipo = oTraje83.torso || "completo";
+            bCopia.piernaTipo = oTraje83.piernas || "largo";
+            if (bCopia.torsoTipo === "elegante" && b.melena) { bCopia.torsoTipo = "vestido"; bCopia.piernaTipo = "piel"; }
+            b = bCopia;
+        }
+    }
+    var c = new createjs.Container();
+    oRef.b = b;
+
+    // melena larga por detras (va al fondo del todo)
+    if (b.melena) {
+        oRef.melena = new createjs.Shape();
+        c.addChild(oRef.melena);
+    }
+    if (b.cola) {
+        oRef.cola = new createjs.Shape();
+        c.addChild(oRef.cola);
+    }
+
+    // brazos y piernas del lado lejano, mas oscuros
+    // colores de las piezas segun la ROPA del traje (short, falda, bikini)
+    var cPL1 = b.pantalon, cPL1S = b.pantalonSombra, cPL2 = b.pantalon, cPL2S = b.pantalonSombra;
+    if (b.piernaTipo === "corto") { cPL2 = b.piel; cPL2S = b.pielSombra; }
+    if (b.piernaTipo === "piel") { cPL1 = b.piel; cPL1S = b.pielSombra; cPL2 = b.piel; cPL2S = b.pielSombra; }
+    var cBR1 = b.ropa, cBR1S = b.ropaSombra;
+    if (b.torsoTipo === "bikini" || b.torsoTipo === "top") { cBR1 = b.piel; cBR1S = b.pielSombra; }
+    oRef.pieLejano1 = tramoMiembro(cPL1S, cPL1S, b.grosorPierna);
+    oRef.pieLejano2 = tramoMiembro(cPL2S, cPL2S, b.grosorPierna * 0.85);
+    oRef.brLejano1  = tramoMiembro(cBR1S, cBR1S, b.grosorBrazo);
+    oRef.brLejano2  = tramoMiembro(b.pielSombra, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+    oRef.zapLejano = new createjs.Shape();
+    oRef.zapLejano.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapLejano);
+    oRef.manoLejana = new createjs.Shape();
+    oRef.manoLejana.graphics.beginFill(b.pielSombra).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoLejana);
+
+    // tronco
+    oRef.torso = new createjs.Shape();
+    c.addChild(oRef.torso);
+
+    // piernas y brazos del lado cercano
+    oRef.pieCerca1 = tramoMiembro(cPL1, cPL1S, b.grosorPierna);
+    oRef.pieCerca2 = tramoMiembro(cPL2, cPL2S, b.grosorPierna * 0.85);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2);
+    oRef.zapCerca = new createjs.Shape();
+    oRef.zapCerca.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapCerca);
+
+    oRef.brCerca1 = tramoMiembro(cBR1, cBR1S, b.grosorBrazo);
+    oRef.brCerca2 = tramoMiembro(b.piel, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.brCerca1, oRef.brCerca2);
+    oRef.manoCerca = new createjs.Shape();
+    oRef.manoCerca.graphics.beginFill(b.piel).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoCerca);
+
+    // cabeza de espaldas
+    oRef.cabeza = new createjs.Container();
+    var oCr = new createjs.Shape();
+    oCr.graphics.beginFill("rgba(0,0,0,0.38)").drawCircle(0, 0, b.cabeza + 1.6);
+    oCr.graphics.beginFill(b.pelo).drawCircle(0, 0, b.cabeza);
+    // nuca mas oscura abajo, da volumen
+    oCr.graphics.beginFill("rgba(0,0,0,0.20)").drawEllipse(-b.cabeza, b.cabeza * 0.15, b.cabeza * 2, b.cabeza * 0.85);
+    oRef.cabeza.addChild(oCr);
+    if (b.gorra) {
+        var oG = new createjs.Shape();
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza, -b.cabeza - 2, b.cabeza * 2, b.cabeza, 3);
+        // la visera se asoma por el lado al ir de espaldas
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza - 5, -b.cabeza + 1, 6, 3, 1.5);
+        oRef.cabeza.addChild(oG);
+        var oCierre = new createjs.Shape();
+        oCierre.graphics.beginFill("#FFFFFF").drawRect(-2, -b.cabeza - 1, 4, 3);
+        oRef.cabeza.addChild(oCierre);
+    }
+    if (b.orejas) {
+        var oOr = new createjs.Shape();
+        oOr.graphics.beginFill(b.pelo).moveTo(-b.cabeza*0.9, -b.cabeza*0.4).lineTo(-b.cabeza*0.5, -b.cabeza*1.5).lineTo(-b.cabeza*0.1, -b.cabeza*0.6).closePath()
+            .moveTo(b.cabeza*0.9, -b.cabeza*0.4).lineTo(b.cabeza*0.5, -b.cabeza*1.5).lineTo(b.cabeza*0.1, -b.cabeza*0.6).closePath();
+        oRef.cabeza.addChild(oOr);
+    }
+    if (b.cuernos) {
+        var oCu = new createjs.Shape();
+        oCu.graphics.beginFill("#D9C79A").drawEllipse(-b.cabeza - 5, -b.cabeza * 0.8, 8, 5).drawEllipse(b.cabeza - 3, -b.cabeza * 0.8, 8, 5);
+        oRef.cabeza.addChild(oCu);
+    }
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+// Coloca todas las piezas segun donde esten los agarres y la cadera
+function posarEscalador(oRef, oPelvis, oAg, fGiro) {
+    if (oRef.esImg) { return posarEscaladorImg(oRef, oPelvis, oAg, fGiro); }
+    var b = oRef.b;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+
+    // el tronco gira un poco hacia el brazo que esta alcanzando
+    var fIncl = fGiro * 0.08;
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    // codos hacia afuera, rodillas hacia afuera: asi trepa la gente
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramo(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramo(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    oRef.manoLejana.x = oAg.manoI.x; oRef.manoLejana.y = oAg.manoI.y;
+
+    ponerTramo(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramo(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    oRef.manoCerca.x = oAg.manoD.x; oRef.manoCerca.y = oAg.manoD.y;
+
+    ponerTramo(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramo(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    oRef.zapLejano.x = oAg.pieI.x; oRef.zapLejano.y = oAg.pieI.y;
+    oRef.zapLejano.rotation = Math.atan2(oAg.pieI.y - rodI.y, oAg.pieI.x - rodI.x) * 180 / Math.PI;
+
+    ponerTramo(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramo(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+    oRef.zapCerca.x = oAg.pieD.x; oRef.zapCerca.y = oAg.pieD.y;
+    oRef.zapCerca.rotation = Math.atan2(oAg.pieD.y - rodD.y, oAg.pieD.x - rodD.x) * 180 / Math.PI;
+
+    // tronco: trapecio de hombros a cadera, con cuello
+    var g = oRef.torso.graphics;
+    g.clear();
+    g.beginFill(b.pielSombra);
+    g.drawRoundRect(oPelvis.x - 4 + fIncl * 4, oPelvis.y + ty - b.cabeza * 0.9, 8, b.cabeza * 0.9, 3);
+    // el tronco segun la PRENDA del traje: completa, top, bikini,
+    // vestido (falda) o elegante (camisa blanca en V)
+    var szTorso83 = b.torsoTipo || "completo";
+    var oHI83 = { x: hombroI.x - 2, y: hombroI.y - 4 }, oHD83 = { x: hombroD.x + 2, y: hombroD.y - 4 };
+    var oCI83 = { x: caderaI.x - 2, y: caderaI.y + 3 }, oCD83 = { x: caderaD.x + 2, y: caderaD.y + 3 };
+    var oSH83 = { x: oHI83.x + (oHD83.x - oHI83.x) * 0.34, y: oHI83.y };
+    var oSC83 = { x: oCI83.x + (oCD83.x - oCI83.x) * 0.34, y: oCI83.y };
+    function pt83(oA, oB, f) { return { x: oA.x + (oB.x - oA.x) * f, y: oA.y + (oB.y - oA.y) * f }; }
+    function trap83(szColor, oA, oB, oC, oD) {
+        g.beginFill(szColor);
+        g.moveTo(oA.x, oA.y); g.lineTo(oB.x, oB.y); g.lineTo(oC.x, oC.y); g.lineTo(oD.x, oD.y);
+        g.closePath();
+    }
+    if (szTorso83 === "bikini") {
+        trap83(b.piel, oHI83, oHD83, oCD83, oCI83);
+        trap83(b.ropa, oHI83, oHD83, pt83(oHD83, oCD83, 0.34), pt83(oHI83, oCI83, 0.34));
+        g.beginFill(b.ropa);
+        g.moveTo(caderaI.x - 3, caderaI.y - 3); g.lineTo(caderaD.x + 3, caderaD.y - 3);
+        g.lineTo(caderaD.x + 3, caderaD.y + 6); g.lineTo(caderaI.x - 3, caderaI.y + 6);
+        g.closePath();
+    } else if (szTorso83 === "top") {
+        trap83(b.piel, pt83(oHI83, oCI83, 0.55), pt83(oHD83, oCD83, 0.55), oCD83, oCI83);
+        trap83(b.ropa, oHI83, oHD83, pt83(oHD83, oCD83, 0.55), pt83(oHI83, oCI83, 0.55));
+        trap83(b.ropaSombra, oHI83, oSH83, pt83(oSH83, oSC83, 0.55), pt83(oHI83, oCI83, 0.55));
+    } else {
+        trap83(b.ropa, oHI83, oHD83, oCD83, oCI83);
+        trap83(b.ropaSombra, oHI83, oSH83, oSC83, oCI83);
+        if (szTorso83 === "vestido") {
+            g.beginFill(b.ropa);
+            g.moveTo(caderaI.x - 2, caderaI.y);
+            g.lineTo(caderaD.x + 2, caderaD.y);
+            g.lineTo(oPelvis.x + b.cadera + 9, oPelvis.y + b.pierna1 * 0.6);
+            g.lineTo(oPelvis.x - b.cadera - 9, oPelvis.y + b.pierna1 * 0.6);
+            g.closePath();
+        }
+        if (szTorso83 === "elegante") {
+            g.beginFill("#FFFFFF");
+            g.moveTo(oPelvis.x + fIncl * 4 - 4, hombroI.y - 4);
+            g.lineTo(oPelvis.x + fIncl * 4 + 4, hombroI.y - 4);
+            g.lineTo(oPelvis.x + fIncl * 4, oPelvis.y - b.torso * 0.45);
+            g.closePath();
+        }
+    }
+    if (b.manchas) {
+        g.beginFill("#1A1A1E");
+        g.drawEllipse(oPelvis.x - 9, oPelvis.y - b.torso * 0.75, 11, 10);
+        g.drawEllipse(oPelvis.x + 1, oPelvis.y - b.torso * 0.35, 9, 9);
+    }
+
+    oRef.cabeza.x = oPelvis.x + fIncl * 5;
+    oRef.cabeza.y = oPelvis.y + ty - b.cabeza * 1.15;
+    oRef.cabeza.rotation = fGiro * 3;
+
+    if (oRef.melena) {
+        var m = oRef.melena.graphics;
+        m.clear();
+        m.beginFill(b.pelo);
+        m.moveTo(oRef.cabeza.x - b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.lineTo(oRef.cabeza.x - b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.closePath();
+    }
+    if (oRef.cola) {
+        var t = oRef.cola.graphics;
+        t.clear();
+        t.setStrokeStyle(b.grosorBrazo * 0.7, "round").beginStroke(b.pielSombra);
+        t.moveTo(oPelvis.x, oPelvis.y + 2);
+        t.curveTo(oPelvis.x + 16 + fGiro * 5, oPelvis.y + 10, oPelvis.x + 10 + fGiro * 9, oPelvis.y + 24);
+    }
+}
+
+/* ===================================================================
+   V26: ACCESORIOS
+   Cada uno se ve en la mano del personaje mientras espera abajo, y
+   cada uno hace algo distinto dentro de la partida.
+   =================================================================== */
+var ACCESORIOS = {
+    ninguno: { nombre: "SIN NADA", precio: 0, efecto: "Ninguno", corto: "—" },
+    tabaco: {
+        nombre: "TABACO GIGANTE", precio: 350, humo: true,
+        efecto: "El bloque va 12% mas lento", corto: "BLOQUE MAS LENTO",
+        velocidad: 0.88
+    },
+    vape: {
+        nombre: "VAPE DESCOMUNAL", precio: 500, humo: true, humoGrande: true,
+        efecto: "+2 monedas por cada perfecto", corto: "+2 MON. POR PERFECTO",
+        monedasPerfecto: 2
+    },
+    paleta: {
+        nombre: "PALETA GIGANTE", precio: 300,
+        efecto: "Los combos suben de dos en dos", corto: "COMBOS DOBLES",
+        comboDoble: true
+    },
+    helado: {
+        nombre: "HELADO ENORME", precio: 450,
+        efecto: "El primer bloque de cada nivel llega lento", corto: "NIVEL EMPIEZA LENTO",
+        lentoNivel: true
+    },
+    cafe: {
+        nombre: "VASO DE CAFE", precio: 250,
+        efecto: "Si te resbalas, trepas al doble para recuperarte", corto: "TREPAS AL DOBLE",
+        trepaDoble: true
+    }
+};
+var ORDEN_ACCESORIOS = ["ninguno", "tabaco", "vape", "paleta", "helado", "cafe"];
+
+function getAccesorioActual() {
+    var sz = getItem("box_acc");
+    return (sz && ACCESORIOS[sz]) ? sz : "ninguno";
+}
+function getAccesorioDef() {
+    return ACCESORIOS[getAccesorioActual()];
+}
+
+// Dibuja el accesorio. Va en la mano, apuntando hacia arriba.
+function dibujarAccesorio(szId) {
+    var c = new createjs.Container();
+    var o = new createjs.Shape();
+    if (szId === "tabaco") {
+        o.graphics.beginFill("#6B4423").drawRoundRect(-3, -26, 6, 26, 3);
+        o.graphics.beginFill("#3E2714").drawRoundRect(-3, -8, 6, 8, 3);
+        o.graphics.beginFill("#FF8A3D").drawCircle(0, -26, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(0, -26, 1.6);
+    } else if (szId === "vape") {
+        o.graphics.beginFill("#2B2B33").drawRoundRect(-5, -30, 10, 30, 4);
+        o.graphics.beginFill("#4DD0E1").drawRoundRect(-3, -26, 6, 9, 2);
+        o.graphics.beginFill("#8E8E99").drawRoundRect(-4, -33, 8, 5, 2);
+    } else if (szId === "paleta") {
+        o.graphics.beginFill("#D9C7A3").drawRect(-1.5, -14, 3, 14);
+        o.graphics.beginFill("#FF5FA2").drawCircle(0, -22, 9);
+        o.graphics.beginFill("#FFFFFF").drawCircle(-3, -25, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(3, -19, 2.5);
+    } else if (szId === "helado") {
+        o.graphics.beginFill("#D9A05B").moveTo(-5, -12).lineTo(5, -12).lineTo(0, 0).closePath();
+        o.graphics.beginFill("#FFE3EC").drawCircle(0, -17, 7);
+        o.graphics.beginFill("#A8E6CF").drawCircle(-3, -24, 5.5);
+        o.graphics.beginFill("#FFD54A").drawCircle(2, -29, 4.5);
+        o.graphics.beginFill("#E8413F").drawCircle(3, -34, 2.2);
+    } else if (szId === "cafe") {
+        o.graphics.beginFill("#FFFFFF").drawRoundRect(-6, -20, 12, 20, 2);
+        o.graphics.beginFill("#8D5524").drawRoundRect(-7, -24, 14, 5, 2);
+        o.graphics.beginFill("#C94F3D").drawRect(-6, -14, 12, 4);
+    } else {
+        return c;
+    }
+    c.addChild(o);
+    return c;
+}
+
+function CShopPanel() {
+    var _oGroup;
+    var _oButClose;
+    var _oScroll = null, _iScrollMin = 0, _oFondoTienda = null, _oPanelTienda = null;
+
+    var ITEMS = [
+        { id: "neon", type: "skin", name: "NEÓN", price: 150, swatch: "#FF1744" },
+        { id: "oro", type: "skin", name: "ORO", price: 300, swatch: "#FFD94A" },
+        { id: "dulce", type: "skin", name: "DULCE", price: 200, swatch: "#FFB3D9" },
+        { id: "oceano", type: "skin", name: "OCÉANO", price: 250, swatch: "#00B4D8" },
+        { id: "clasico", type: "skin", name: "CLÁSICO", price: 0, swatch: "#FF8B58" },
+        { id: "aurora", type: "skin", name: "AURORA", price: 280, swatch: "#45B08A" },
+        { id: "lava", type: "skin", name: "LAVA", price: 320, swatch: "#D96120" },
+        { id: "selva", type: "skin", name: "SELVA", price: 240, swatch: "#4FA64F" },
+        { id: "cerezo", type: "skin", name: "CEREZO", price: 300, swatch: "#FF9CC0" },
+        { id: "acero", type: "skin", name: "ACERO", price: 260, swatch: "#C86B3A" },
+        { id: "vapor", type: "skin", name: "VAPOR", price: 340, swatch: "#C026D3" },
+        { id: "auroraviva", type: "skin", name: "AURORA VIVA", price: 700, swatch: "#6FD3A0", viva: true },
+        { id: "arcoirisvivo", type: "skin", name: "ARCOÍRIS VIVO", price: 900, swatch: "#F472B6", viva: true },
+        { id: "magmavivo", type: "skin", name: "MAGMA VIVO", price: 800, swatch: "#FF7043", viva: true },
+        { id: "edificio", type: "skin", name: "EDIFICIO REAL", price: 850, swatch: "#9C4A38" },
+        { id: "atardecer", type: "bg", name: "Fondo ATARDECER", price: 250, swatch: "#FF9E6B" },
+        { id: "noche", type: "bg", name: "Fondo CIUDAD NOCHE", price: 400, swatch: "#283593" },
+        { id: "ciudad", type: "bg", name: "Fondo CIUDAD DÍA", price: 300, swatch: "#7FB2E5" },
+        { id: "pradera", type: "bg", name: "Fondo ISLAS ÉPICAS", price: 0, swatch: "#7EC850" },
+        { id: "amanecer", type: "bg", name: "Fondo AMANECER", price: 280, swatch: "#FF9E60" },
+        { id: "tormenta", type: "bg", name: "Fondo TORMENTA", price: 350, swatch: "#18284E" },
+        { id: "nevado", type: "bg", name: "Fondo NEVADO", price: 320, swatch: "#BEE0FF" },
+        { id: "ocaso", type: "bg", name: "Fondo CIUDAD AL OCASO", price: 380, swatch: "#FF8436" },
+        { id: "neblina", type: "bg", name: "Fondo CIUDAD CON NIEBLA", price: 340, swatch: "#D6DBE4" },
+        { id: "eclipse", type: "bg", name: "Fondo ECLIPSE", price: 450, swatch: "#9E1C3E" },
+        { id: "dronrojo", type: "drone", name: "Dron ROJO", price: 200, swatch: "#E53935" },
+        { id: "drondorado", type: "drone", name: "Dron DORADO", price: 450, swatch: "#FFD94A" },
+        { id: "fxestrellas", type: "fx", name: "Corte ESTRELLAS", price: 150, swatch: "#FF9ECF" },
+        { id: "fxfuego", type: "fx", name: "Corte FUEGO", price: 250, swatch: "#FF7043" },
+        { id: "seguir", type: "extra", name: "+1 SEGUIR por partida", price: 120, swatch: "#FFC93C" }
+    ];
+
+    function makeText(szText, iSize, szColor, x, y, szAlign) {
+        var oT = new createjs.Text(szText, iSize + "px " + FONT_GAME, szColor);
+        oT.x = x;
+        oT.y = y;
+        oT.textAlign = szAlign || "left";
+        oT.textBaseline = "middle";
+        _oGroup.addChild(oT);
+        return oT;
+    }
+
+    function makeButton(x, y, szLabel, bEquipped, oItem) {
+        var iW = 218, iH = 58;
+        var oBtn = new createjs.Container();
+        oBtn.x = x;
+        oBtn.y = y;
+        var oBg = new createjs.Shape();
+        oBg.graphics.beginFill(bEquipped ? "#8D6E00" : "#43A047").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBg.graphics.setStrokeStyle(2).beginStroke(bEquipped ? "#FFD94A" : "#2E7D32").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBtn.addChild(oBg);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#FFFFFF").drawRect(-iW / 2, -iH / 2, iW, iH);
+        oBtn.hitArea = oHit;
+        var oT = new createjs.Text(szLabel, "27px " + FONT_GAME, "#FFFFFF");
+        oT.textAlign = "center";
+        oT.textBaseline = "middle";
+        oBtn.addChild(oT);
+        oBtn.cursor = "pointer";
+        oBtn.on("click", function() {
+            s_oShopPanel._onItemTap(oItem);
+        });
+        _oGroup.addChild(oBtn);
+        return oBtn;
+    }
+
+    this._init = function() {
+        _oGroup = new createjs.Container();
+        _oScroll = null; _iScrollMin = 0;
+        s_oStage.addChild(_oGroup);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.6;
+        _oFondoTienda = oFade;
+        _oGroup.addChild(oFade);
+        // la tienda se traga los toques: los botones del menu que quedan detras
+        // (JUGAR, TIENDA, COMPARTIR) no deben responder mientras esta abierta
+        oFade.on("mousedown", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+        oFade.on("pressup", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+        oFade.on("click", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+
+        var oPanel = new createjs.Shape();
+        _oPanelTienda = oPanel;
+        oPanel.graphics.beginFill("#1F2430").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        oPanel.graphics.setStrokeStyle(3).beginStroke("#FFC93C").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        _oGroup.addChild(oPanel);
+
+        // cabecera fija: no viaja al deslizar
+        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 100, "center").__fijo = true;
+        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 146, "center").__fijo = true;
+        if (typeof s_szShopMsg !== "undefined" && s_szShopMsg) {
+            // V103: los mensajes largos (la confirmacion de compra) se parten
+            // en dos lineas con letra menor: en una sola linea a 27px se
+            // salian del panel y se cortaban por ambos bordes.
+            var iCorteMsg = s_szShopMsg.indexOf("? ");
+            if (iCorteMsg !== -1 && s_szShopMsg.length > 52) {
+                makeText(s_szShopMsg.substring(0, iCorteMsg + 1), 22, "#A8E6CF", CANVAS_WIDTH / 2, 167, "center").__fijo = true;
+                makeText(s_szShopMsg.substring(iCorteMsg + 2), 22, "#A8E6CF", CANVAS_WIDTH / 2, 193, "center").__fijo = true;
+            } else if (s_szShopMsg.length > 62) {
+                makeText(s_szShopMsg, 20, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+            } else {
+                makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+            }
+            s_szShopMsg = "";
+        } else {
+            var oNvCab = getNivelTrep();
+            makeText("TREPADOR NV " + oNvCab.n + " \u00b7 " + oNvCab.titulo.toUpperCase() + " \u00b7 " + oNvCab.total + " PISOS DE CARRERA", 24, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+        }
+
+        var oSpriteClose = s_oSpriteLibrary.getSprite("but_exit");
+        _oButClose = new CGfxButton(CANVAS_WIDTH - 108, 100, oSpriteClose, _oGroup);
+        _oButClose.addEventListener(ON_MOUSE_UP, this._onClose, this);
+
+        var aOwned = getOwnedItems();
+        var szSkin = getItem("box_skin") || "clasico";
+        var szBg = getItem("box_bg") || "pradera";
+        var szDrone = getItem("box_drone") || "";
+        var szFx = getItem("box_fx") || "";
+        var iExtra = getExtraContinues();
+
+        // Las secciones se colocan una tras otra calculando la altura, no con
+        // numeros fijos. Antes "FONDOS", "DRON Y EFECTOS" y "PERSONAJES" caian
+        // encima de la ultima fila de la seccion anterior.
+        var ALTO_FILA = 44, HUECO_SECCION = 50;
+        var iCur = 212;
+        var oTiendaSelf = this;
+
+        // ---- BLOQUES: tarjetas con la paleta de verdad a la vista ----
+        makeText("BLOQUES (toca para equipar)", 24, "#4DD0E1", 96, iCur, "left");
+        var aPieles = [], pi;
+        for (pi = 0; pi < ITEMS.length; pi++) {
+            if (ITEMS[pi].type === "skin") { aPieles.push(ITEMS[pi]); }
+        }
+        var iPW = 136, iPG = 8, iPX = 96, iPH = 124, iPorFila = 5;
+        var iPY0 = iCur + 16;
+        for (pi = 0; pi < aPieles.length; pi++) {
+            (function(oIt, iIdx) {
+                var bOwn = (oIt.price === 0) || (aOwned.indexOf(oIt.id) !== -1);
+                var bEq = (szSkin === oIt.id);
+                var oC = new createjs.Container();
+                oC.x = iPX + (iIdx % iPorFila) * (iPW + iPG);
+                oC.y = iPY0 + Math.floor(iIdx / iPorFila) * (iPH + 8);
+
+                var oBgP = new createjs.Shape();
+                oBgP.graphics.beginFill(bOwn ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iPW, iPH, 12);
+                oBgP.graphics.setStrokeStyle(bEq ? 4 : 2).beginStroke(bEq ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iPW, iPH, 12);
+                oC.addChild(oBgP);
+
+                // la paleta real, en barritas: se ve lo que compras
+                var aPal = SKIN_PALETTES[oIt.id];
+                if (!aPal && SKINS_VIVAS[oIt.id]) { aPal = paletaViva(SKINS_VIVAS[oIt.id], 0); }
+                if (!aPal) { aPal = COLOR_GRADIENTS_STACKS; }
+                var oTira = new createjs.Shape();
+                oTira.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iPW - 20, 64, 8).endFill();
+                dibujarTorreMini(oTira.graphics, aPal, iPW / 2, 20, 1.15, oIt.id === "edificio");
+                if (!bOwn) { oTira.alpha = 0.45; }
+                oC.addChild(oTira);
+
+                var oNmP = new createjs.Text(oIt.name, "17px " + FONT_GAME, bEq ? "#FFD94A" : "#FFFFFF");
+                oNmP.x = iPW / 2; oNmP.y = 84; oNmP.textAlign = "center"; oNmP.textBaseline = "middle";
+                oC.addChild(oNmP);
+
+                if (oIt.viva) {
+                    var oVv = new createjs.Text("● SE MUEVE", "12px " + FONT_GAME, "#7FE8C8");
+                    oVv.x = iPW / 2; oVv.y = 100; oVv.textAlign = "center"; oVv.textBaseline = "middle";
+                    oC.addChild(oVv);
+                }
+
+                var szEtP = bEq ? "EQUIPADO" : (bOwn ? "EQUIPAR" : ((s_szConfirmKey === "item:" + oIt.id) ? "¿COMPRAR?" : oIt.price + " MON."));
+                var oPrP = new createjs.Text(szEtP, "15px " + FONT_GAME,
+                    bEq ? "#FFD94A" : (bOwn ? "#A8E6CF" : "#FFC93C"));
+                oPrP.x = iPW / 2; oPrP.y = oIt.viva ? 114 : 105;
+                oPrP.textAlign = "center"; oPrP.textBaseline = "middle";
+                oC.addChild(oPrP);
+
+                var oHP = new createjs.Shape();
+                oHP.graphics.beginFill("#FFFFFF").drawRect(0, 0, iPW, iPH);
+                oHP.alpha = 0.01;
+                oC.addChild(oHP);
+                oC.on("click", function() { oTiendaSelf._onItemTap(oIt); });
+                _oGroup.addChild(oC);
+            })(aPieles[pi], pi);
+        }
+        iCur = iPY0 + Math.ceil(aPieles.length / iPorFila) * (iPH + 8) + 36;
+
+        // ---- el resto, en filas, filtrando por tipo ----
+        var aSections = [
+            { label: "FONDOS (asi se ve tu partida)", tipos: ["bg"] },
+            { label: "DRON Y EFECTOS", tipos: ["drone", "fx", "extra"] }
+        ];
+        for (var si = 0; si < aSections.length; si++) {
+            var oSec = aSections[si];
+            makeText(oSec.label, 24, "#4DD0E1", 96, iCur, "left");
+            var bFondos = (oSec.tipos[0] === "bg");
+            var iAltoF = bFondos ? 74 : ALTO_FILA;
+            var iRowY = iCur + (bFondos ? 56 : 40);
+            for (var ii = 0; ii < ITEMS.length; ii++) {
+                var oItem = ITEMS[ii];
+                if (oSec.tipos.indexOf(oItem.type) === -1) { continue; }
+                if (bFondos) {
+                    // Miniatura de la foto de verdad, con su tinte: asi se ve
+                    // a que sitio vas antes de pagar.
+                    (function(oIt, iY) {
+                        var oDf = fondoDef(oIt.id);
+                        var oSpr = oDf.escena ? null : s_oSpriteLibrary.getSprite(oDf.sprite);
+                        var iMW = 104, iMH = 60;
+                        var oMini = new createjs.Container();
+                        oMini.x = 96; oMini.y = iY - iMH / 2;
+                        if (oDf.escena) {
+                            escenaFondo(oDf.escena, oMini, iMW, iMH, false);
+                            var oMsE = new createjs.Shape();
+                            oMsE.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
+                            oMini.mask = oMsE;
+                            oMsE.x = oMini.x; oMsE.y = oMini.y;
+                        } else if (oSpr) {
+                            var oBmp = createBitmap(oSpr);
+                            var fEs = Math.max(iMW / oSpr.width, iMH / oSpr.height);
+                            oBmp.scaleX = oBmp.scaleY = fEs;
+                            oBmp.x = (iMW - oSpr.width * fEs) / 2;
+                            oBmp.y = (iMH - oSpr.height * fEs) / 2;
+                            oMini.addChild(oBmp);
+                            if (oDf.tinte) {
+                                var oTn = new createjs.Shape();
+                                oTn.graphics.beginFill(oDf.tinte).drawRect(0, 0, iMW, iMH).endFill();
+                                oMini.addChild(oTn);
+                            }
+                            var oMasc = new createjs.Shape();
+                            oMasc.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
+                            oMini.mask = oMasc;
+                            oMasc.x = oMini.x; oMasc.y = oMini.y;
+                        } else {
+                            var oFb = new createjs.Shape();
+                            oFb.graphics.beginFill(oIt.swatch).drawRoundRect(0, 0, iMW, iMH, 8).endFill();
+                            oMini.addChild(oFb);
+                        }
+                        _oGroup.addChild(oMini);
+                        var oMarco = new createjs.Shape();
+                        oMarco.graphics.setStrokeStyle(2).beginStroke("#3A4252")
+                            .drawRoundRect(96, iY - iMH / 2, iMW, iMH, 8);
+                        _oGroup.addChild(oMarco);
+                    })(oItem, iRowY);
+                    makeText(oItem.name.replace("Fondo ", ""), 24, "#FFFFFF", 212, iRowY, "left");
+                } else {
+                    var oSw = new createjs.Shape();
+                    oSw.graphics.beginFill(oItem.swatch).drawRoundRect(96, iRowY - 14, 28, 28, 6);
+                    _oGroup.addChild(oSw);
+                    makeText(oItem.name, 25, "#FFFFFF", 146, iRowY, "left");
+                }
+
+                var szLabel;
+                var bEquipped = false;
+                var bOwned = aOwned.indexOf(oItem.id) !== -1;
+                if (oItem.type === "extra") {
+                    szLabel = iExtra >= 2 ? "MÁXIMO" : ((s_szConfirmKey === "item:" + oItem.id) ? "¿COMPRAR?" : (oItem.price + " MON."));
+                } else if (!bOwned) {
+                    szLabel = (s_szConfirmKey === "item:" + oItem.id) ? "¿COMPRAR?" : (oItem.price + " MON.");
+                } else if ((oItem.type === "bg" && szBg === oItem.id) || (oItem.type === "drone" && szDrone === oItem.id) || (oItem.type === "fx" && szFx === oItem.id)) {
+                    szLabel = "EQUIPADO";
+                    bEquipped = true;
+                } else {
+                    szLabel = "EQUIPAR";
+                }
+                makeButton(648, iRowY, szLabel, bEquipped, oItem);
+                iRowY += iAltoF;
+            }
+            iCur = iRowY - iAltoF + HUECO_SECCION;
+        }
+
+        // ---- PERSONAJES: retratos para tocar y cambiar el que trepa ----
+        var oPanelSelf = this;
+        makeText("PERSONAJES (el que trepa tu torre)", 26, "#4DD0E1", 96, iCur, "left");
+        var szChar = getPersonajeActual();
+        var iCellW = 128, iGapC = 8, iCellX = 96, iCellY = iCur + 16, iCellH = 156;
+        for (var ci = 0; ci < ORDEN_PERSONAJES.length; ci++) {
+            (function(szId, iIdx) {
+                var oDef = PERSONAJES[szId];
+                var bOwnC = (oDef.precio === 0) || (aOwned.indexOf("char_" + szId) !== -1);
+                var bEqC = (szChar === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iCellX + (iIdx % 5) * (iCellW + iGapC);
+                oCell.y = iCellY + Math.floor(iIdx / 5) * (iCellH + 8);
+
+                var oBgC = new createjs.Shape();
+                oBgC.graphics.beginFill(bOwnC ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oBgC.graphics.setStrokeStyle(bEqC ? 4 : 2).beginStroke(bEqC ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oCell.addChild(oBgC);
+
+                var oPanC = new createjs.Shape();
+                oPanC.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iCellW - 20, 96, 8).endFill();
+                oCell.addChild(oPanC);
+
+                var oMini = crearCuerpoPersonaje(szId, null);
+                oMini.x = iCellW / 2;
+                oMini.y = 100;
+                // El clasico se dibuja con vectores y sale chiquito; los demas
+                // con piezas y salen enormes. Hay que escalarlos distinto para
+                // que todos se vean del mismo tamano en la tarjeta.
+                // Cada dibujo viene con su tamano propio: el clasico es
+                // vectorial y diminuto, las personas de piezas son medianas y
+                // los animales enormes. Aqui se igualan a ojo.
+                var oEscPrev = { muneco: 0.30, nayi: 0.60, caja: 0.60, platano: 0.60, tiguere: 0.60, pollito: 0.60 };
+                oMini.scaleX = oMini.scaleY = oEscPrev[szId] || 0.34;
+                if (!bOwnC) { oMini.alpha = 0.4; }
+                var oMascC = new createjs.Shape();      // por si alguno se pasa
+                oMascC.graphics.beginFill("#000").drawRoundRect(10, 8, iCellW - 20, 96, 8);
+                oMini.mask = oMascC;
+                oCell.addChild(oMini);
+                oCell.addChild(oMascC);
+                oMascC.visible = false;
+
+                var oNm = new createjs.Text(oDef.nombre, "16px " + FONT_GAME, bEqC ? "#FFD94A" : "#FFFFFF");
+                oNm.x = iCellW / 2; oNm.y = 120; oNm.textAlign = "center"; oNm.textBaseline = "middle";
+                oCell.addChild(oNm);
+
+                var szEt = bEqC ? "EQUIPADO" : (bOwnC ? "EQUIPAR" : ((s_szConfirmKey === "char:" + szId) ? "¿COMPRAR?" : oDef.precio + " MON."));
+                var oPr = new createjs.Text(szEt, "16px " + FONT_GAME, bEqC ? "#FFD94A" : (bOwnC ? "#A8E6CF" : "#FFC93C"));
+                oPr.x = iCellW / 2; oPr.y = 142; oPr.textAlign = "center"; oPr.textBaseline = "middle";
+                oCell.addChild(oPr);
+
+                var oHitC = new createjs.Shape();
+                oHitC.graphics.beginFill("#FFFFFF").drawRect(0, 0, iCellW, iCellH);
+                oHitC.alpha = 0.01;
+                oCell.addChild(oHitC);
+                oCell.on("click", function() { oPanelSelf._onCharTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_PERSONAJES[ci], ci);
+        }
+
+        // ---- TRAJES: colores para el que trepa, por monedas o por nivel ----
+        var iTrajeY = iCellY + Math.ceil(ORDEN_PERSONAJES.length / 5) * (iCellH + 8) - 8 + 26;
+        var oNvT = getNivelTrep();
+        makeText("TRAJES (eres NV " + oNvT.n + " \u00b7 " + oNvT.titulo + ")", 26, "#4DD0E1", 96, iTrajeY, "left");
+        var szTrajeEq = getTrajeActual();
+        var iTW = 128, iTG = 8, iTX = 96, iTY0 = iTrajeY + 16, iTH = 126;
+        for (var ti = 0; ti < ORDEN_TRAJES.length; ti++) {
+            (function(szId, iIdx) {
+                var oT = TRAJES[szId];
+                var bOwnT = (szId === "original") || (aOwned.indexOf("traje_" + szId) !== -1) || (oT.nivel && oNvT.n >= oT.nivel);
+                var bEqT = (szTrajeEq === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iTX + (iIdx % 5) * (iTW + iTG);
+                oCell.y = iTY0 + Math.floor(iIdx / 5) * (iTH + 8);
+
+                var oBgT = new createjs.Shape();
+                oBgT.graphics.beginFill(bOwnT ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iTW, iTH, 12);
+                oBgT.graphics.setStrokeStyle(bEqT ? 4 : 2).beginStroke(bEqT ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iTW, iTH, 12);
+                oCell.addChild(oBgT);
+
+                var oBarras = new createjs.Shape();
+                oBarras.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iTW - 20, 68, 8).endFill();
+                dibujarManiquiTraje(oBarras.graphics, oT, iTW / 2, 29, 1.17);
+                if (!bOwnT) { oBarras.alpha = 0.45; }
+                oCell.addChild(oBarras);
+
+                var oNmT = new createjs.Text(oT.nombre, "15px " + FONT_GAME, bEqT ? "#FFD94A" : "#FFFFFF");
+                oNmT.x = iTW / 2; oNmT.y = 84; oNmT.textAlign = "center"; oNmT.textBaseline = "middle";
+                oCell.addChild(oNmT);
+
+                var szEtT = bEqT ? "EQUIPADO" : (oT.nivel && !bOwnT ? "NV " + oT.nivel : (bOwnT ? "EQUIPAR" : ((s_szConfirmKey === "traje:" + szId) ? "¿COMPRAR?" : oT.precio + " MON.")));
+                var oPrT = new createjs.Text(szEtT, "15px " + FONT_GAME, bEqT ? "#FFD94A" : (bOwnT ? "#A8E6CF" : (oT.nivel ? "#B388FF" : "#FFC93C")));
+                oPrT.x = iTW / 2; oPrT.y = 106; oPrT.textAlign = "center"; oPrT.textBaseline = "middle";
+                oCell.addChild(oPrT);
+
+                var oHitT = new createjs.Shape();
+                oHitT.graphics.beginFill("#FFFFFF").drawRect(0, 0, iTW, iTH);
+                oHitT.alpha = 0.01;
+                oCell.addChild(oHitT);
+                oCell.on("click", function() { oPanelSelf._onTrajeTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_TRAJES[ti], ti);
+        }
+        var iTrajeFinY = iTY0 + Math.ceil(ORDEN_TRAJES.length / 5) * (iTH + 8) - 8;
+
+                // ---- ACCESORIOS: cada uno hace algo distinto ----
+        var szAcc = getAccesorioActual();
+        var iAccLbl = iTrajeFinY + 26;
+        makeText("ACCESORIOS - " + ACCESORIOS[szAcc].efecto, 25, "#FFC93C", 96, iAccLbl, "left");
+        var iAW = 104, iAG = 7, iAX = 96, iAY = iAccLbl + 16, iAH = 158;
+        for (var ai = 0; ai < ORDEN_ACCESORIOS.length; ai++) {
+            (function(szId, iIdx) {
+                var oA = ACCESORIOS[szId];
+                var bOwnA = (oA.precio === 0) || (aOwned.indexOf("acc_" + szId) !== -1);
+                var bEqA = (szAcc === szId);
+                var oCl = new createjs.Container();
+                oCl.x = iAX + iIdx * (iAW + iAG);
+                oCl.y = iAY;
+                var oBgA = new createjs.Shape();
+                oBgA.graphics.beginFill(bOwnA ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iAW, iAH, 11);
+                oBgA.graphics.setStrokeStyle(bEqA ? 4 : 2).beginStroke(bEqA ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iAW, iAH, 11);
+                oCl.addChild(oBgA);
+                var oPanA = new createjs.Shape();
+                oPanA.graphics.beginFill("#2A3146").drawRoundRect(8, 8, iAW - 16, 62, 8).endFill();
+                oCl.addChild(oPanA);
+                var oIc = dibujarAccesorio(szId);
+                oIc.x = iAW / 2; oIc.y = 52;
+                oIc.scaleX = oIc.scaleY = 1.15;
+                if (!bOwnA) { oIc.alpha = 0.4; }
+                oCl.addChild(oIc);
+                var oNa = new createjs.Text(oA.nombre.split(" ")[0], "15px " + FONT_GAME, bEqA ? "#FFD94A" : "#FFFFFF");
+                oNa.x = iAW / 2; oNa.y = 84; oNa.textAlign = "center"; oNa.textBaseline = "middle";
+                oCl.addChild(oNa);
+                // que hace, en la propia tarjeta: antes solo se veia el del equipado
+                var oEfA = new createjs.Text(oA.corto || "", "11px " + FONT_GAME, "#7FE8C8");
+                oEfA.x = iAW / 2; oEfA.y = 104; oEfA.textAlign = "center"; oEfA.textBaseline = "middle";
+                oEfA.lineWidth = iAW - 14; oEfA.lineHeight = 13;
+                oCl.addChild(oEfA);
+                var oPa = new createjs.Text(bEqA ? "EN USO" : (bOwnA ? "USAR" : ((s_szConfirmKey === "acc:" + szId) ? "¿COMPRAR?" : oA.precio + " M.")), "14px " + FONT_GAME,
+                                            bEqA ? "#FFD94A" : (bOwnA ? "#A8E6CF" : "#FFC93C"));
+                oPa.x = iAW / 2; oPa.y = 140; oPa.textAlign = "center"; oPa.textBaseline = "middle";
+                oCl.addChild(oPa);
+                var oHa = new createjs.Shape();
+                oHa.graphics.beginFill("#FFFFFF").drawRect(0, 0, iAW, iAH);
+                oHa.alpha = 0.01;
+                oCl.addChild(oHa);
+                oCl.on("click", function() { oPanelSelf._onAccTap(szId); });
+                _oGroup.addChild(oCl);
+            })(ORDEN_ACCESORIOS[ai], ai);
+        }
+
+        var iObjY = iAY + iAH + 26;
+        makeText("OBJETIVOS (recompensas en monedas)", 24, "#4DD0E1", 96, iObjY, "left");
+        var aDone = getObjDone();
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            var oObj = OBJECTIVES[oi];
+            var bDone = aDone.indexOf(oObj.id) !== -1;
+            makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 22, bDone ? "#A8E6CF" : "#CFD8DC", 96, iObjY + 26 + oi * 21, "left");
+        }
+        var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
+        this._montarDeslizable(iAltoTotal);
+        this._ponerBotonCerrar();
+    };
+
+    // Un boton CERRAR grande y siempre a la vista. La X de la esquina es
+    // facil de no ver en un movil, y mas con la tienda deslizandose.
+    this._ponerBotonCerrar = function() {
+        var oSelfC = this;
+        var oC = new createjs.Container();
+        oC.x = CANVAS_WIDTH / 2 + 120;
+        oC.y = 48 + 1264 - 52;
+        var fAn = 250, fAl = 86, fR = 26;
+        var oSom = new createjs.Shape();
+        oSom.graphics.beginFill("#8C2F2F").drawRoundRect(-fAn / 2, -fAl / 2 + 7, fAn, fAl, fR);
+        var oCara = new createjs.Container();
+        var oF = new createjs.Shape();
+        oF.graphics.beginFill("#E05252").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl, fR);
+        var oLz = new createjs.Shape();
+        oLz.graphics.beginFill("rgba(255,255,255,0.24)")
+            .drawRoundRect(-fAn / 2 + 9, -fAl / 2 + 7, fAn - 18, fAl * 0.34, fR * 0.7);
+        var oTx = new createjs.Text("✕  CERRAR", "34px " + FONT_GAME, "#FFFFFF");
+        oTx.textAlign = "center"; oTx.textBaseline = "middle"; oTx.y = 1;
+        oCara.addChild(oF, oLz, oTx);
+        oC.addChild(oSom, oCara);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#000").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl + 10, fR);
+        oC.hitArea = oHit;
+        oC.cursor = "pointer";
+        oC.on("mousedown", function() { oCara.y = 7; });
+        oC.on("pressup", function() { oCara.y = 0; oSelfC._onClose(); });
+        oC.__fijo = true;
+        _oGroup.addChild(oC);
+    };
+
+    // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
+    // El fondo, el panel y la X se quedan quietos; lo demas viaja.
+    // Se marca mientras se desliza, para que soltar el dedo no cuente como
+    // tocar la tarjeta que haya debajo. Antes se marcaba y no se miraba, asi
+    // que al bajar por la tienda se compraba o se equipaba sin querer.
+    var _bArrastrando = false;
+
+    this._montarDeslizable = function(iAltoTotal) {
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 104;
+        var iVisible = iTopeAbajo - iTopeArriba;
+        _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
+        if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
+
+        _oScroll = new createjs.Container();
+        var oBtCerrar = (_oButClose && _oButClose.getButton) ? _oButClose.getButton() : null;
+        var aMover = [], i;
+        for (i = 0; i < _oGroup.numChildren; i++) {
+            var oH = _oGroup.getChildAt(i);
+            if (oH === _oFondoTienda || oH === _oPanelTienda || oH === oBtCerrar) { continue; }
+            if (oH.__fijo) { continue; }
+            aMover.push(oH);
+        }
+        for (i = 0; i < aMover.length; i++) {
+            _oGroup.removeChild(aMover[i]);
+            _oScroll.addChild(aMover[i]);
+        }
+        var oMasc = new createjs.Shape();
+        oMasc.graphics.beginFill("#000").drawRect(48, iTopeArriba, CANVAS_WIDTH - 96, iVisible);
+        _oScroll.mask = oMasc;
+        _oGroup.addChildAt(_oScroll, _oGroup.numChildren);
+
+        // la X siempre encima del contenido
+        if (_oButClose && _oButClose.getButton) {
+            var oBt = _oButClose.getButton();
+            if (oBt && oBt.parent === _oGroup) { _oGroup.setChildIndex(oBt, _oGroup.numChildren - 1); }
+        }
+
+        var fY0 = 0, fS0 = 0, bArr = false;
+        function alAgarrar(e) { fY0 = e.stageY; fS0 = _oScroll.y; bArr = false; }
+        function alSoltar() {
+            // el toque salta justo despues de soltar: se limpia un pelin mas tarde
+            if (bArr) { setTimeout(function() { _bArrastrando = false; }, 60); }
+            else { _bArrastrando = false; }
+        }
+        function alMover(e) {
+            var d = e.stageY - fY0;
+            if (Math.abs(d) > 6) { bArr = true; _bArrastrando = true; }
+            var y = fS0 + d;
+            if (y > 0) { y = 0; }
+            if (y < _iScrollMin) { y = _iScrollMin; }
+            _oScroll.y = y;
+        }
+        _oScroll.on("mousedown", alAgarrar);
+        _oScroll.on("pressup", alSoltar);
+        _oScroll.on("pressmove", alMover);
+        // tambien se puede deslizar agarrando cualquier hueco del panel
+        if (_oFondoTienda) {
+            _oFondoTienda.on("mousedown", alAgarrar);
+            _oFondoTienda.on("pressup", alSoltar);
+            _oFondoTienda.on("pressmove", alMover);
+        }
+        var oSep = new createjs.Shape();
+        oSep.graphics.beginFill("rgba(255,201,60,0.28)").drawRect(70, iTopeAbajo + 6, CANVAS_WIDTH - 140, 2);
+        oSep.__fijo = true;
+        _oGroup.addChild(oSep);
+        var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
+        oPista.x = CANVAS_WIDTH / 2 - 160; oPista.y = iTopeAbajo + 52; oPista.textAlign = "center";
+        oPista.__fijo = true;
+        _oGroup.addChild(oPista);
+    };
+
+    this._onItemTap = function(oItem) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var aOwned = getOwnedItems();
+        var bOwned = aOwned.indexOf(oItem.id) !== -1;
+        // V102: comprar = 2 toques (el primero arma, el segundo confirma);
+        // equipar lo ya comprado sigue de 1 toque y desarma lo que hubiera.
+        var bCompraI = (oItem.type === "extra")
+            ? (getExtraContinues() < 2 && getCoins() >= oItem.price)
+            : (!bOwned && getCoins() >= oItem.price);
+        if (bCompraI) {
+            var szKeyI = "item:" + oItem.id;
+            if (s_szConfirmKey !== szKeyI) {
+                s_szConfirmKey = szKeyI;
+                s_szShopMsg = "¿Comprar " + oItem.name + " por " + oItem.price + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+        } else {
+            s_szConfirmKey = "";
+        }
+
+        if (oItem.type === "extra") {
+            var iExtra = getExtraContinues();
+            if (iExtra >= 2) {
+                s_szShopMsg = "Ya tienes el máximo de SEGUIR extra";
+            } else if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                saveItem("box_extra_cont", iExtra + 1);
+                s_szShopMsg = "¡Comprado! Ahora tienes " + (iExtra + 1) + " SEGUIR extra";
+            }
+        } else if (!bOwned) {
+            if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                aOwned.push(oItem.id);
+                setOwnedItems(aOwned);
+                this._equip(oItem);
+                s_szShopMsg = "¡Comprado y equipado!";
+            }
+        } else {
+            this._equip(oItem);
+            s_szShopMsg = "¡Equipado!";
+        }
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onAccTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oA = ACCESORIOS[szId];
+        var aOw = getOwnedItems();
+        var bOw = (oA.precio === 0) || (aOw.indexOf("acc_" + szId) !== -1);
+        // V102: confirmacion en 2 toques tambien en accesorios
+        if (!bOw && getCoins() >= oA.precio) {
+            var szKeyA = "acc:" + szId;
+            if (s_szConfirmKey !== szKeyA) {
+                s_szConfirmKey = szKeyA;
+                s_szShopMsg = "¿Comprar " + oA.nombre + " por " + oA.precio + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+        } else {
+            s_szConfirmKey = "";
+        }
+        if (!bOw) {
+            if (getCoins() < oA.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oA.nombre;
+                playSound("click", 1, false); this.unload(); s_oShopPanel = new CShopPanel(); return;
+            }
+            setCoins(getCoins() - oA.precio);
+            aOw.push("acc_" + szId);
+            setOwnedItems(aOw);
+            s_szShopMsg = "\u00a1" + oA.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = oA.efecto;
+        }
+        saveItem("box_acc", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onCharTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oDef = PERSONAJES[szId];
+        var aOwnedC = getOwnedItems();
+        var bOwnC = (oDef.precio === 0) || (aOwnedC.indexOf("char_" + szId) !== -1);
+        // V102: confirmacion en 2 toques tambien en personajes
+        if (!bOwnC && getCoins() >= oDef.precio) {
+            var szKeyC = "char:" + szId;
+            if (s_szConfirmKey !== szKeyC) {
+                s_szConfirmKey = szKeyC;
+                s_szShopMsg = "¿Comprar " + oDef.nombre + " por " + oDef.precio + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+        } else {
+            s_szConfirmKey = "";
+        }
+        if (!bOwnC) {
+            if (getCoins() < oDef.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oDef.nombre;
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            setCoins(getCoins() - oDef.precio);
+            aOwnedC.push("char_" + szId);
+            setOwnedItems(aOwnedC);
+            s_szShopMsg = "\u00a1" + oDef.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = "\u00a1" + oDef.nombre + " a trepar!";
+        }
+        saveItem("box_char", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onTrajeTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oT = TRAJES[szId];
+        if (!oT) { return; }
+        var aOwnedT = getOwnedItems();
+        var bOwnT = (szId === "original") || (aOwnedT.indexOf("traje_" + szId) !== -1);
+        if (!bOwnT && oT.nivel) {
+            if (getNivelTrep().n >= oT.nivel) {
+                aOwnedT.push("traje_" + szId); setOwnedItems(aOwnedT); bOwnT = true;
+                s_szShopMsg = "\u00a1Traje " + oT.nombre + " desbloqueado por tu nivel!";
+            } else {
+                s_szShopMsg = "El traje " + oT.nombre + " se desbloquea en el nivel " + oT.nivel;
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+        }
+        if (!bOwnT) {
+            if (getCoins() < oT.precio) {
+                s_szShopMsg = "Te faltan monedas para el traje " + oT.nombre;
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+            // V102: confirmacion en 2 toques tambien en trajes de monedas
+            var szKeyT = "traje:" + szId;
+            if (s_szConfirmKey !== szKeyT) {
+                s_szConfirmKey = szKeyT;
+                s_szShopMsg = "¿Comprar el traje " + oT.nombre + " por " + oT.precio + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+            setCoins(getCoins() - oT.precio);
+            aOwnedT.push("traje_" + szId); setOwnedItems(aOwnedT);
+            s_szShopMsg = "\u00a1Traje " + oT.nombre + " desbloqueado!";
+        } else if (!s_szShopMsg) {
+            s_szShopMsg = "Traje " + oT.nombre + " puesto";
+        }
+        if (szId === "bikini" && getPersonajeActual() !== "nayi") {
+            s_szShopMsg = "Ese traje es de Nayi: ponla a ella en Personajes";
+        }
+        s_szConfirmKey = "";
+        saveItem("box_traje", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._equip = function(oItem) {
+        if (oItem.type === "skin") {
+            saveItem("box_skin", oItem.id);
+            applyEquippedSkin();
+        } else if (oItem.type === "bg") {
+            saveItem("box_bg", oItem.id);
+        } else if (oItem.type === "drone") {
+            saveItem("box_drone", oItem.id);
+        } else if (oItem.type === "fx") {
+            saveItem("box_fx", oItem.id);
+        }
+    };
+
+    this._onClose = function() {
+        s_szConfirmKey = "";   // V102: salir de la tienda desarma la compra
+        playSound("click", 1, false);
+        this.unload();
+    };
+
+    this.unload = function() {
+        if (_oButClose) {
+            _oButClose.unload();
+            _oButClose = null;
+        }
+        if (_oGroup) {
+            s_oStage.removeChild(_oGroup);
+            _oGroup = null;
+        }
+        if (s_oMenu && s_oMenu.refreshMenuCoins) {
+            s_oMenu.refreshMenuCoins();
+        }
+        s_oShopPanel = null;
+    };
+
+    this._init();
+}
+
+var s_oShopPanel;
+var s_szShopMsg = "";
+var s_szConfirmKey = "";   // V102: tarjeta armada para confirmar compra (2 toques)
+
+/* ==== classes/CCreditsPanel.js ==== */
+function CCreditsPanel() {
+    var properties;
+    var table;
+    var module;
+    var lightPosition;
+    var cameraPosition;
+    var target;
+    var style;
+    var object;
+    var currentShadingPosition;
+    var doc;
+    var _0x3fc6xc = 0;
+    this._init = function() {
+        doc = new createjs.Container;
+        s_oStage["addChild"](doc);
+        var READY = new createjs.Shape;
+        READY["graphics"]["beginFill"]("black")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        READY["alpha"] = 0.6;
+        doc["addChild"](READY);
+        var props = s_oSpriteLibrary["getSprite"]("msg_box");
+        properties = createBitmap(props);
+        properties["x"] = CANVAS_WIDTH_HALF;
+        properties["y"] = CANVAS_HEIGHT_HALF;
+        properties["regX"] = props["width"] * 0.5;
+        properties["regY"] = props["height"] * 0.5;
+        doc["addChild"](properties);
+        target = new createjs.Shape;
+        target["graphics"]["beginFill"]("#0f0f0f")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        target["alpha"] = 0.01;
+        target["on"]("click", this._onLogoButRelease);
+        target["cursor"] = "pointer";
+        doc["addChild"](target);
+        var globals = new createjs.Shape;
+        globals["graphics"]["beginFill"]("#0f0f0f")["drawRect"](CANVAS_WIDTH - EDGEBOARD_X * 2, CANVAS_HEIGHT - EDGEBOARD_Y * 2, EDGEBOARD_X * 2, EDGEBOARD_Y * 2);
+        globals["alpha"] = 0.01;
+        globals["on"]("click", this["secret"]);
+        globals["cursor"] = "pointer";
+        doc["addChild"](globals);
+        var options = s_oSpriteLibrary["getSprite"]("but_exit");
+        currentShadingPosition = {
+            x: CANVAS_WIDTH * 0.5 + 330,
+            y: 510
+        };
+        module = new CGfxButton(currentShadingPosition["x"], currentShadingPosition["y"], options, doc);
+        module["addEventListener"](ON_MOUSE_UP, this["unload"], this);
+        cameraPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        cameraPosition["textAlign"] = "center";
+        cameraPosition["textBaseline"] = "alphabetic";
+        cameraPosition["x"] = CANVAS_WIDTH / 2;
+        cameraPosition["y"] = 560;
+        cameraPosition["outline"] = 1;
+        doc["addChild"](cameraPosition);
+        lightPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR);
+        lightPosition["textAlign"] = "center";
+        lightPosition["textBaseline"] = "alphabetic";
+        lightPosition["x"] = cameraPosition["x"];
+        lightPosition["y"] = cameraPosition["y"];
+        doc["addChild"](lightPosition);
+        options = s_oSpriteLibrary["getSprite"]("logo_ctl");
+        table = createBitmap(options);
+        table["regX"] = options["width"] / 2;
+        table["regY"] = options["height"] / 2;
+        table["x"] = CANVAS_WIDTH / 2;
+        table["y"] = cameraPosition["y"] + 100;
+        doc["addChild"](table);
+        object = new createjs.Text("www.institutjacon.com", "50px " + FONT_GAME, TEXT_COLOR_STROKE);
+        object["textAlign"] = "center";
+        object["textBaseline"] = "alphabetic";
+        object["x"] = CANVAS_WIDTH / 2;
+        object["y"] = cameraPosition["y"] + 240;
+        object["outline"] = 1;
+        doc["addChild"](object);
+        style = new createjs.Text("www.institutjacob.com", "50px " + FONT_GAME, TEXT_COLOR);
+        style["textAlign"] = "center";
+        style["textBaseline"] = "alphabetic";
+        style["x"] = object["x"];
+        style["y"] = object["y"];
+        doc["addChild"](style);
+    };
+    this["secret"] = function() {
+        if(_0x3fc6xc === 5) {
+            var style = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR);
+            style["textAlign"] = "center";
+            style["textBaseline"] = "alphabetic";
+            style["lineWidth"] = 500;
+            var font = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+            font["textAlign"] = "center";
+            font["textBaseline"] = "alphabetic";
+            font["lineWidth"] = 500;
+            font["outline"] = 1;
+            var table = new createjs.Container;
+            table["addChild"](style);
+            table["addChild"](font);
+            table["x"] = CANVAS_WIDTH_HALF;
+            table["y"] = -style["getBounds"]()["height"];
+            doc["addChild"](table);
+            createjs["Tween"]["get"](table)["to"]({
+                y: CANVAS_HEIGHT_HALF + 300
+            }, 1000, createjs["Ease"]["bounceOut"])["wait"](3000)["to"]({
+                alpha: 0
+            }, 1000, createjs["Ease"]["cubicOut"])["call"](function() {
+                doc["removeChild"](style);
+                _0x3fc6xc = 0;
+            });
+        }
+        _0x3fc6xc++;
+    };
+    this["unload"] = function() {
+        target["off"]("click", this._onLogoButRelease);
+        module["unload"]();
+        module = null;
+        s_oStage["removeChild"](doc);
+    };
+    this["_onLogoButRelease"] = function() {
+        console.log("button_logo");
+    };
+    this._init();
+};
+/* ==== classes/CPause.js ==== */
+function CPause() {
+
+    var _oContainer;
+    var _oFade;
+
+    this._init = function() {
+        var oContainer = new createjs.Container();
+        oContainer.alpha = 0;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        var oHitArea = new createjs.Shape();
+        oHitArea.graphics.beginFill("#0f0f0f").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oFade.hitArea = oHitArea;
+        _oFade.on("click", function() {});
+
+        oContainer.addChild(_oFade);
+
+        var oPauseTextStroke = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, "#000000");
+        oPauseTextStroke.x = CANVAS_WIDTH * 0.5;
+        oPauseTextStroke.y = CANVAS_HEIGHT * 0.5 - 130;
+        oPauseTextStroke.textAlign = "center";
+        oPauseTextStroke.outline = 5;
+        oContainer.addChild(oPauseTextStroke);
+
+        var oPauseText = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, TEXT_COLOR);
+        oPauseText.x = oPauseTextStroke.x;
+        oPauseText.y = oPauseTextStroke.y;
+        oPauseText.textAlign = "center";
+        oContainer.addChild(oPauseText);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+        var oButContinue;
+        oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 70, oSpriteContinue, oContainer);
+        oButContinue.addEventListenerWithParams(ON_MOUSE_UP, this._onLeavePause, this, oContainer);
+
+        s_oStage.addChild(oContainer);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.quartOut);
+
+    };
+
+    this.unload = function() {
+        _oFade.off("click", function() {});
+        s_oStage.removeChild(_oContainer);
+    };
+
+    this._onLeavePause = function(oContainer) {
+        createjs.Tween.get(oContainer).to({
+            alpha: 0
+        }, 300, createjs.quartIn).call(function() {
+            s_oInterface.unloadPause();
+            s_oGame.unpause(true);
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CAreYouSurePanel.js ==== */
+function CAreYouSurePanel(oParentContainer) {
+    var _oMsgStroke;
+    var _oMsg;
+    var _oButYes;
+    var _oButNo;
+    var _oContainer;
+    var _oParentContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oContainer.alpha = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oContainer.addChild(oFade);
+
+        var oSprite = s_oSpriteLibrary.getSprite('msg_box');
+
+        var oBg = createBitmap(oSprite);
+        oBg.x = CANVAS_WIDTH_HALF;
+        oBg.y = CANVAS_HEIGHT_HALF;
+        oBg.regX = oSprite.width * 0.5;
+        oBg.regY = oSprite.height * 0.5;
+        _oContainer.addChild(oBg);
+
+        _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oMsgStroke.x = CANVAS_WIDTH / 2;
+        _oMsgStroke.y = 550;
+        _oMsgStroke.textAlign = "center";
+        _oMsgStroke.textBaseline = "middle";
+        _oMsgStroke.outline = 1;
+        _oContainer.addChild(_oMsgStroke);
+
+        _oMsg = new createjs.Text(_oMsgStroke.text, "80px " + FONT_GAME, TEXT_COLOR);
+        _oMsg.x = _oMsgStroke.x;
+        _oMsg.y = _oMsgStroke.y;
+        _oMsg.textAlign = "center";
+        _oMsg.textBaseline = "middle";
+        _oContainer.addChild(_oMsg);
+
+        _oContainer.on("click", function() {});
+
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
+
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
+        _oButNo.pulseAnimation();
+    };
+
+    this.show = function() {
+        s_oGame.unpause(false);
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, 500, createjs.Ease.cubicOut);
+    };
+
+    this._onButYes = function() {
+        s_oGame.unpause(true);
+        this.unload();
+        s_oGame.onExit();
+    };
+
+    this._onButNo = function() {
+        var oParent = this;
+        createjs.Tween.get(_oContainer, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 0
+        }, 500, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unpause(true);
+            oParent.unload();
+        });
+    };
+
+    this.unload = function() {
+        _oButYes.unload();
+        _oButYes = null;
+
+        _oButNo.unload();
+        _oButNo = null;
+
+        _oContainer.removeAllEventListeners();
+
+        s_oStage.removeChild(_oContainer);
+    };
+
+    _oParentContainer = oParentContainer;
+
+    this._init();
+}
+/* ==== classes/CVector2.js ==== */
+function CVector2(iX, iY) {
+
+    var x;
+    var y;
+
+    this._init = function(iX, iY) {
+        x = iX;
+        y = iY;
+    };
+    this.add = function(vx, vy) {
+        x += vx;
+        y += vy;
+    };
+    this.addV = function(v) {
+        x += v.getX();
+        y += v.getY();
+    };
+    this.scalarDivision = function(n) {
+        x /= n;
+        y /= n;
+    };
+    this.subtract = function(v) {
+        x -= v.getX();
+        y -= v.getY();
+    };
+    this.scalarProduct = function(n) {
+        x *= n;
+        y *= n;
+    };
+    this.invert = function() {
+        x *= -1;
+        y *= -1;
+    };
+    this.dotProduct = function(v) {
+        return (x * v.getX() + y * v.getY());
+    };
+    this.set = function(fx, fy) {
+        x = fx;
+        y = fy;
+    };
+    this.setV = function(v) {
+        x = v.getX();
+        y = v.getY();
+    };
+    this.length = function() {
+        return Math.sqrt(x * x + y * y);
+    };
+    this.length2 = function() {
+        return x * x + y * y;
+    };
+    this.normalize = function() {
+        var len = this.length();
+        if (len > 0) {
+            x /= len;
+            y /= len;
+        }
+    };
+
+    this.angleBetweenVectors = function(v2) {
+        var iAngle = Math.acos(this.dotProduct(v2) / (this.length() * v2.length()));
+        if (isNaN(iAngle) === true) {
+            return 0;
+        } else {
+            return iAngle;
+        }
+    };
+
+    this.getNormalize = function(outV) {
+        var len = this.length();
+        outV.set(x, y);
+        outV.normalize();
+    };
+    this.rot90CCW = function() {
+        var a = x;
+        x = -y;
+        y = a;
+    };
+    this.rot90CW = function() {
+        var a = x;
+        x = y;
+        y = -a;
+    };
+    this.getRotCCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CCW();
+    };
+    this.getRotCW = function(outV) {
+        outV.set(x, y);
+        outV.rot90CW();
+    };
+    this.ceil = function() {
+        x = Math.ceil(x);
+        y = Math.ceil(y);
+    };
+    this.round = function() {
+        x = Math.round(x);
+        y = Math.round(y);
+    };
+    this.toString = function() {
+        return "Vector2: " + x + ", " + y;
+    };
+    this.print = function() {
+        trace("Vector2: " + x + ", " + y + "");
+    };
+    this.getX = function() {
+        return x;
+    };
+    this.getY = function() {
+        return y;
+    };
+
+    this.rotate = function(iAngle) {
+        var fNewX = x;
+        var fNewY = y;
+
+        x = fNewX * Math.cos(iAngle) + fNewY * Math.sin(iAngle);
+        y = fNewX * (-Math.sin(iAngle)) + fNewY * Math.cos(iAngle);
+    };
+
+    this._init(iX, iY);
+}
+/* ==== classes/CEdge.js ==== */
+function CEdge(xA, yA, xB, yB, oInfo) {
+    //--------------------
+    // Attributes
+    var m_pA = null;
+    var m_pB = null;
+    var m_pCenter = null;
+    var m_pProj = null;
+    var m_vNormal = null;
+    var _oInfo = null;
+
+    var LENGTH_NORMAL = 5;
+
+    //--------------------
+    // Methods
+    this._init = function(xA, yA, xB, yB, oInfo) {
+        this.set(xA, yA, xB, yB);
+        _oInfo = oInfo;
+    };
+
+    this.destroy = function() {
+        m_pA = null;
+        m_pB = null;
+        m_pCenter = null;
+        m_pProj = null;
+        m_vNormal = null;
+    };
+
+    this.render = function(oLineDraw) {
+        oLineDraw.moveTo(m_pA.x, m_pA.y);
+        oLineDraw.lineTo(m_pB.x, m_pB.y);
+    };
+
+    this.toString = function(sz) {
+        trace(sz + " " + m_pA.x + " " + m_pA.y + " " + m_pB.x + " " + m_pB.y);
+    };
+
+    this.add = function(vAdd) {
+        m_pA.addV(vAdd);
+        m_pB.addV(vAdd);
+    };
+
+    this.set = function(xA, yA, xB, yB) {
+        m_pA = new CVector2();
+        m_pB = new CVector2();
+        m_pA.set(xA, yA);
+        m_pB.set(xB, yB);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.scale = function(iVal) {
+        m_pA.scalarProduct(iVal);
+        m_pB.scalarProduct(iVal);
+        this.calculateNormal();
+        this.calculateCenter();
+    };
+
+    this.calculateNormal = function() {
+        m_vNormal = null;
+        m_vNormal = new CVector2();
+        m_vNormal.setV(m_pB);
+        m_vNormal.subtract(m_pA);
+        m_vNormal.rot90CCW();
+        m_vNormal.normalize();
+    };
+
+    this.calculateCenter = function() {
+        m_pCenter = null;
+        m_pCenter = centerBetweenPointsV2(m_pA, m_pB);
+
+        m_pProj = new CVector2();
+        m_pProj.setV(m_vNormal);
+        m_pProj.scalarProduct(LENGTH_NORMAL);
+        m_pProj.addV(m_pCenter);
+    };
+
+    this.getPointA = function() {
+        return m_pA;
+    };
+
+    this.m_pCenter = function() {
+        return m_pCenter;
+    };
+
+    this.getPointB = function() {
+        return m_pB;
+    };
+
+    this.getNormal = function() {
+        return m_vNormal;
+    };
+
+    this.getInfo = function() {
+        return oInfo;
+    };
+
+    this.toString = function() {
+        return "A: " + m_pA.toString() + " B: " + m_pB.toString() + " oInfo: " + _oInfo;
+    };
+
+    this.renderNormal = function(oLineDraw) {
+        oLineDraw.moveTo(m_pCenter.x, m_pCenter.y);
+        oLineDraw.lineTo(m_pProj.x, m_pProj.y);
+    };
+
+    this._init(xA, yA, xB, yB, oInfo);
+
+    return this;
+}
+/* ==== classes/CScoreBoard.js ==== */
+function CScoreBoard(oParentContainer) {
+
+    var _pContainerPos;
+    var _pBestScorePos;
+    var _oScoreText;
+    var _oScoreTextStroke;
+    var _oBestScore;
+    var _oBestScoreStroke;
+    var _oParentContainer = oParentContainer;
+    var _oContainer;
+    var _oContainerScore;
+    var _oContainerBest;
+    var _oBestLight;
+    var _oCoinText;
+    var _oCoinTextStroke;
+    var _oNivelText;
+    var _oNivelTextStroke;
+    var _oProgFill;
+    var _oAnimScore = { v: 0 };
+    var _oAnimCoins = { v: 0 };
+    var _oFloatText = null;
+    var _oFloatStroke = null;
+    var _iFloatSum = 0;
+    var _iFloatAt = 0;
+
+
+    this._init = function() {
+
+        // V104: barra superior tipo cristal (no tapa los botones de la
+        // derecha: termina en x=506 y los botones empiezan ~x=520).
+        _pContainerPos = { x: 0, y: 0 };
+        _oContainer = new createjs.Container();
+        _oContainer.x = 0;
+        _oContainer.y = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oBarra = new createjs.Shape();
+        oBarra.graphics.beginFill("rgba(10,32,52,0.48)")
+            .drawRoundRect(14, 12, 492, 150, 30).endFill();
+        oBarra.graphics.setStrokeStyle(2)
+            .beginStroke("rgba(255,255,255,0.38)")
+            .drawRoundRect(14, 12, 492, 150, 30).endStroke();
+        oBarra.graphics.beginFill("rgba(255,255,255,0.10)")
+            .drawRoundRect(24, 18, 472, 52, 24).endFill();
+        _oContainer.addChild(oBarra);
+
+        function etiqueta(szTexto, iX, szColor) {
+            var oS = new createjs.Text(szTexto, "21px " + FONT_GAME, "rgba(6,24,40,0.85)");
+            oS.textAlign = "center";
+            oS.textBaseline = "middle";
+            oS.x = iX;
+            oS.y = 38;
+            oS.outline = 3;
+            _oContainer.addChild(oS);
+            var oT = new createjs.Text(szTexto, "21px " + FONT_GAME, szColor);
+            oT.textAlign = "center";
+            oT.textBaseline = "middle";
+            oT.x = iX;
+            oT.y = 38;
+            _oContainer.addChild(oT);
+        }
+        etiqueta("R\u00C9CORD", 84, "#FFE27A");
+        etiqueta("PUNTOS", 260, "#BFE3FF");
+        etiqueta("MONEDAS", 436, "#FFD94A");
+
+        // Puntos grandes al centro (contenedor para el pop de escala)
+        _oContainerScore = new createjs.Container();
+        _oContainerScore.x = 260;
+        _oContainerScore.y = 88;
+        _oContainer.addChild(_oContainerScore);
+        _oScoreTextStroke = new createjs.Text("0", "66px " + FONT_GAME, "rgba(6,24,40,0.9)");
+        _oScoreTextStroke.textAlign = "center";
+        _oScoreTextStroke.textBaseline = "middle";
+        _oScoreTextStroke.outline = 5;
+        _oContainerScore.addChild(_oScoreTextStroke);
+        _oScoreText = new createjs.Text("0", "66px " + FONT_GAME, "#FFFFFF");
+        _oScoreText.textAlign = "center";
+        _oScoreText.textBaseline = "middle";
+        _oContainerScore.addChild(_oScoreText);
+
+        // Record a la izquierda
+        _oContainerBest = new createjs.Container();
+        _oContainerBest.x = 84;
+        _oContainerBest.y = 88;
+        _oContainer.addChild(_oContainerBest);
+        _oBestScoreStroke = new createjs.Text("0", "36px " + FONT_GAME, "rgba(6,24,40,0.9)");
+        _oBestScoreStroke.textAlign = "center";
+        _oBestScoreStroke.textBaseline = "middle";
+        _oBestScoreStroke.outline = 4;
+        _oContainerBest.addChild(_oBestScoreStroke);
+        _oBestScore = new createjs.Text("0", "36px " + FONT_GAME, "#FFE27A");
+        _oBestScore.textAlign = "center";
+        _oBestScore.textBaseline = "middle";
+        _oContainerBest.addChild(_oBestScore);
+        _pBestScorePos = { x: 84, y: 88 };
+
+        // Monedas a la derecha, con su moneda dorada
+        var oCoinIcon = new createjs.Shape();
+        oCoinIcon.graphics.beginFill("#FFC93C").drawCircle(0, 0, 15);
+        oCoinIcon.graphics.beginFill("#F5A623").drawCircle(0, 0, 10);
+        oCoinIcon.graphics.beginFill("#FFE27A").drawCircle(-3, -3, 4);
+        oCoinIcon.x = 392;
+        oCoinIcon.y = 88;
+        _oContainer.addChild(oCoinIcon);
+        _oCoinTextStroke = new createjs.Text("0", "32px " + FONT_GAME, "rgba(6,24,40,0.9)");
+        _oCoinTextStroke.textBaseline = "middle";
+        _oCoinTextStroke.outline = 4;
+        _oCoinTextStroke.x = 414;
+        _oCoinTextStroke.y = 88;
+        _oContainer.addChild(_oCoinTextStroke);
+        _oCoinText = new createjs.Text("0", "32px " + FONT_GAME, "#FFD94A");
+        _oCoinText.textBaseline = "middle";
+        _oCoinText.x
