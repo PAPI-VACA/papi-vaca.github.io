@@ -1,0 +1,1429 @@
+nR6lMrF8FMYWsJ1awhsqbAicINgO1P//9GJAGqS3UmsxmhH0Acc+fiKjlDIxGCqT/Hn8c4/hwSRbM/IkFy2JvgOpM8CB4c4TXlfwH3z84A+hXWBgAAAABJRU5ErkJggg=="},"brazoD2":{"w":26,"h":54,"b64":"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"},"piernaI1":{"w":66,"h":48,"b64":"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"},"piernaI2":{"w":66,"h":46,"b64":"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"},"piernaD1":{"w":66,"h":48,"b64":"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"},"piernaD2":{"w":66,"h":46,"b64":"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"}};
+// Un tramo hecho con un trozo de la imagen. El bitmap va girado -90 adentro,
+// asi su alto corre a lo largo del hueso y se estira solo por ahi.
+function tramoImg(oPieza, fAncho, bOscuro) {
+    var c = new createjs.Container();
+    var bm = new createjs.Bitmap(_imgDe(oPieza));
+    bm.regX = oPieza.w * 0.5;
+    bm.regY = 0;
+    bm.rotation = -90;
+    bm.scaleX = fAncho / oPieza.w;
+    c.addChild(bm);
+    c.__bm = bm;
+    c.__h = oPieza.h;
+    if (bOscuro) {
+        // el lado lejano va mas apagado: da profundidad sin repintar nada
+        c.alpha = 0.76;
+    }
+    return c;
+}
+
+function ponerTramoImg(oTramo, fAx, fAy, fBx, fBy) {
+    var dx = fBx - fAx, dy = fBy - fAy;
+    var fLargo = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    oTramo.x = fAx;
+    oTramo.y = fAy;
+    oTramo.rotation = Math.atan2(dy, dx) * 180 / Math.PI;
+    oTramo.__bm.scaleY = fLargo / oTramo.__h;
+}
+
+// Arma el escalador con las piezas de imagen del personaje.
+function crearEscaladorImg(szId, oRef) {
+    var P = PIEZAS2T[szId];
+    // Si el traje puesto tiene variante de piezas (p. ej. el bikini de
+    // Nayi), se usa esa: mismo cuerpo y cara, otra ropa.
+    var PVar89 = PIEZAS2T[szId + "_" + getTrajeActual()];
+    if (PVar89) { P = PVar89; }
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    var c = new createjs.Container();
+    oRef.b = b;
+    oRef.P = P;
+    oRef.esImg = true;
+
+    var fAltoRig = b.cabeza * 2.3 + b.torso + b.pierna1 + b.pierna2;
+    var fK = fAltoRig / (P.H || 132);
+    var fAnBr = P.brazoD1.w * fK;
+    var fAnPi = P.piernaD1.w * fK;
+    oRef.fK = fK;
+
+    // lado lejano primero: queda detras del tronco
+    oRef.brLejano1 = tramoImg(P.brazoI1, fAnBr, true);
+    oRef.brLejano2 = tramoImg(P.brazoI2, fAnBr * 0.92, true);
+    oRef.pieLejano1 = tramoImg(P.piernaI1, fAnPi, true);
+    oRef.pieLejano2 = tramoImg(P.piernaI2, fAnPi * 0.92, true);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+
+    // tronco
+    oRef.torsoBm = new createjs.Bitmap(_imgDe(P.torso));
+    oRef.torsoBm.regX = P.torso.w * 0.5;
+    oRef.torsoBm.regY = 0;
+    oRef.torsoBm.rotation = -90;
+    c.addChild(oRef.torsoBm);
+
+    // lado cercano
+    oRef.pieCerca1 = tramoImg(P.piernaD1, fAnPi, false);
+    oRef.pieCerca2 = tramoImg(P.piernaD2, fAnPi * 0.92, false);
+    oRef.brCerca1 = tramoImg(P.brazoD1, fAnBr, false);
+    oRef.brCerca2 = tramoImg(P.brazoD2, fAnBr * 0.92, false);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2, oRef.brCerca1, oRef.brCerca2);
+
+    // cabeza: el punto de giro va en el cuello, abajo al centro
+    oRef.cabeza = new createjs.Container();
+    var oCb = new createjs.Bitmap(_imgDe(P.cabeza));
+    oCb.regX = P.cabeza.w * 0.5;
+    oCb.regY = P.cabeza.h;
+    var fEsc = fK;
+    oCb.scaleX = oCb.scaleY = fEsc;
+    oRef.cabeza.addChild(oCb);
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+function posarEscaladorImg(oRef, oPelvis, oAg, fGiro) {
+    var b = oRef.b, P = oRef.P;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+    var fIncl = fGiro * 0.08;
+
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramoImg(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramoImg(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    ponerTramoImg(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramoImg(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    ponerTramoImg(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramoImg(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    ponerTramoImg(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramoImg(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+
+    // tronco: del medio de los hombros a la cadera, girado con la espalda
+    var hmX = (hombroI.x + hombroD.x) * 0.5, hmY = (hombroI.y + hombroD.y) * 0.5;
+    var cmX = (caderaI.x + caderaD.x) * 0.5, cmY = (caderaI.y + caderaD.y) * 0.5;
+    var tdx = cmX - hmX, tdy = cmY - hmY;
+    var tLargo = Math.max(1, Math.sqrt(tdx * tdx + tdy * tdy));
+    oRef.torsoBm.x = hmX;
+    oRef.torsoBm.y = hmY;
+    oRef.torsoBm.rotation = Math.atan2(tdy, tdx) * 180 / Math.PI - 90;
+    oRef.torsoBm.scaleY = tLargo / P.torso.h;
+    oRef.torsoBm.scaleX = oRef.fK;
+
+    oRef.cabeza.x = hmX;
+    oRef.cabeza.y = hmY + 1;
+    oRef.cabeza.rotation = fGiro * 3;
+}
+
+function crearEscalador(szId, oRef) {
+    // Con un TRAJE equipado que le aplica, un personaje con cuerpo de
+    // vectores (como Nayi) se dibuja con ese cuerpo: las piezas de
+    // imagen no admiten prendas. Sin traje, va con su arte de imagen.
+    var oTrPuerta = TRAJES[getTrajeActual()];
+    var bTrajeAplica = !!(CUERPOS[szId] && oTrPuerta && getTrajeActual() !== "original"
+        && !CUERPOS[szId].orejas && !CUERPOS[szId].manchas
+        && !(oTrPuerta.soloNayi && szId !== "nayi")
+        && !PIEZAS2T[szId + "_" + getTrajeActual()]);
+    if (PIEZAS2T[szId] && !bTrajeAplica) { return crearEscaladorImg(szId, oRef); }
+    var b = CUERPOS[szId] || CUERPOS.muneco;
+    // TRAJE equipado: cambia la ROPA del cuerpo que trepa, sea el
+    // personaje que sea: su cara, sus orejas, su cola y sus manchas
+    // son suyos y no se tocan; solo se viste encima.
+    {
+        var oTraje83 = TRAJES[getTrajeActual()];
+        if (oTraje83 && getTrajeActual() !== "original" && !(oTraje83.soloNayi && szId !== "nayi")) {
+            var bCopia = {}; for (var kT in b) { bCopia[kT] = b[kT]; }
+            bCopia.ropa = oTraje83.ropa; bCopia.ropaSombra = oTraje83.ropaSombra;
+            bCopia.pantalon = oTraje83.pantalon; bCopia.pantalonSombra = oTraje83.pantalonSombra;
+            bCopia.zapato = oTraje83.zapato;
+            if (oTraje83.pelo) { bCopia.pelo = oTraje83.pelo; }
+            bCopia.torsoTipo = oTraje83.torso || "completo";
+            bCopia.piernaTipo = oTraje83.piernas || "largo";
+            if (bCopia.torsoTipo === "elegante" && b.melena) { bCopia.torsoTipo = "vestido"; bCopia.piernaTipo = "piel"; }
+            b = bCopia;
+        }
+    }
+    var c = new createjs.Container();
+    oRef.b = b;
+
+    // melena larga por detras (va al fondo del todo)
+    if (b.melena) {
+        oRef.melena = new createjs.Shape();
+        c.addChild(oRef.melena);
+    }
+    if (b.cola) {
+        oRef.cola = new createjs.Shape();
+        c.addChild(oRef.cola);
+    }
+
+    // brazos y piernas del lado lejano, mas oscuros
+    // colores de las piezas segun la ROPA del traje (short, falda, bikini)
+    var cPL1 = b.pantalon, cPL1S = b.pantalonSombra, cPL2 = b.pantalon, cPL2S = b.pantalonSombra;
+    if (b.piernaTipo === "corto") { cPL2 = b.piel; cPL2S = b.pielSombra; }
+    if (b.piernaTipo === "piel") { cPL1 = b.piel; cPL1S = b.pielSombra; cPL2 = b.piel; cPL2S = b.pielSombra; }
+    var cBR1 = b.ropa, cBR1S = b.ropaSombra;
+    if (b.torsoTipo === "bikini" || b.torsoTipo === "top") { cBR1 = b.piel; cBR1S = b.pielSombra; }
+    oRef.pieLejano1 = tramoMiembro(cPL1S, cPL1S, b.grosorPierna);
+    oRef.pieLejano2 = tramoMiembro(cPL2S, cPL2S, b.grosorPierna * 0.85);
+    oRef.brLejano1  = tramoMiembro(cBR1S, cBR1S, b.grosorBrazo);
+    oRef.brLejano2  = tramoMiembro(b.pielSombra, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.pieLejano1, oRef.pieLejano2, oRef.brLejano1, oRef.brLejano2);
+    oRef.zapLejano = new createjs.Shape();
+    oRef.zapLejano.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapLejano);
+    oRef.manoLejana = new createjs.Shape();
+    oRef.manoLejana.graphics.beginFill(b.pielSombra).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoLejana);
+
+    // tronco
+    oRef.torso = new createjs.Shape();
+    c.addChild(oRef.torso);
+
+    // piernas y brazos del lado cercano
+    oRef.pieCerca1 = tramoMiembro(cPL1, cPL1S, b.grosorPierna);
+    oRef.pieCerca2 = tramoMiembro(cPL2, cPL2S, b.grosorPierna * 0.85);
+    c.addChild(oRef.pieCerca1, oRef.pieCerca2);
+    oRef.zapCerca = new createjs.Shape();
+    oRef.zapCerca.graphics.beginFill(b.zapato).drawRoundRect(-b.grosorPierna*0.55, -b.grosorPierna*0.4, b.grosorPierna*1.25, b.grosorPierna*0.85, 2);
+    c.addChild(oRef.zapCerca);
+
+    oRef.brCerca1 = tramoMiembro(cBR1, cBR1S, b.grosorBrazo);
+    oRef.brCerca2 = tramoMiembro(b.piel, b.pielSombra, b.grosorBrazo * 0.85);
+    c.addChild(oRef.brCerca1, oRef.brCerca2);
+    oRef.manoCerca = new createjs.Shape();
+    oRef.manoCerca.graphics.beginFill(b.piel).drawCircle(0, 0, b.grosorBrazo * 0.55);
+    c.addChild(oRef.manoCerca);
+
+    // cabeza de espaldas
+    oRef.cabeza = new createjs.Container();
+    var oCr = new createjs.Shape();
+    oCr.graphics.beginFill("rgba(0,0,0,0.38)").drawCircle(0, 0, b.cabeza + 1.6);
+    oCr.graphics.beginFill(b.pelo).drawCircle(0, 0, b.cabeza);
+    // nuca mas oscura abajo, da volumen
+    oCr.graphics.beginFill("rgba(0,0,0,0.20)").drawEllipse(-b.cabeza, b.cabeza * 0.15, b.cabeza * 2, b.cabeza * 0.85);
+    oRef.cabeza.addChild(oCr);
+    if (b.gorra) {
+        var oG = new createjs.Shape();
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza, -b.cabeza - 2, b.cabeza * 2, b.cabeza, 3);
+        // la visera se asoma por el lado al ir de espaldas
+        oG.graphics.beginFill(b.pelo).drawRoundRect(-b.cabeza - 5, -b.cabeza + 1, 6, 3, 1.5);
+        oRef.cabeza.addChild(oG);
+        var oCierre = new createjs.Shape();
+        oCierre.graphics.beginFill("#FFFFFF").drawRect(-2, -b.cabeza - 1, 4, 3);
+        oRef.cabeza.addChild(oCierre);
+    }
+    if (b.orejas) {
+        var oOr = new createjs.Shape();
+        oOr.graphics.beginFill(b.pelo).moveTo(-b.cabeza*0.9, -b.cabeza*0.4).lineTo(-b.cabeza*0.5, -b.cabeza*1.5).lineTo(-b.cabeza*0.1, -b.cabeza*0.6).closePath()
+            .moveTo(b.cabeza*0.9, -b.cabeza*0.4).lineTo(b.cabeza*0.5, -b.cabeza*1.5).lineTo(b.cabeza*0.1, -b.cabeza*0.6).closePath();
+        oRef.cabeza.addChild(oOr);
+    }
+    if (b.cuernos) {
+        var oCu = new createjs.Shape();
+        oCu.graphics.beginFill("#D9C79A").drawEllipse(-b.cabeza - 5, -b.cabeza * 0.8, 8, 5).drawEllipse(b.cabeza - 3, -b.cabeza * 0.8, 8, 5);
+        oRef.cabeza.addChild(oCu);
+    }
+    c.addChild(oRef.cabeza);
+
+    return c;
+}
+
+// Coloca todas las piezas segun donde esten los agarres y la cadera
+function posarEscalador(oRef, oPelvis, oAg, fGiro) {
+    if (oRef.esImg) { return posarEscaladorImg(oRef, oPelvis, oAg, fGiro); }
+    var b = oRef.b;
+    var hx = b.hombro, cx = b.cadera, ty = -b.torso;
+
+    // el tronco gira un poco hacia el brazo que esta alcanzando
+    var fIncl = fGiro * 0.08;
+    var hombroI = { x: oPelvis.x - hx + fIncl * 4, y: oPelvis.y + ty };
+    var hombroD = { x: oPelvis.x + hx + fIncl * 4, y: oPelvis.y + ty };
+    var caderaI = { x: oPelvis.x - cx, y: oPelvis.y };
+    var caderaD = { x: oPelvis.x + cx, y: oPelvis.y };
+
+    // codos hacia afuera, rodillas hacia afuera: asi trepa la gente
+    var codoI = ikAfuera(hombroI.x, hombroI.y, oAg.manoI.x, oAg.manoI.y, b.brazo1, b.brazo2, oPelvis.x);
+    var codoD = ikAfuera(hombroD.x, hombroD.y, oAg.manoD.x, oAg.manoD.y, b.brazo1, b.brazo2, oPelvis.x);
+    var rodI  = ikAfuera(caderaI.x, caderaI.y, oAg.pieI.x, oAg.pieI.y, b.pierna1, b.pierna2, oPelvis.x);
+    var rodD  = ikAfuera(caderaD.x, caderaD.y, oAg.pieD.x, oAg.pieD.y, b.pierna1, b.pierna2, oPelvis.x);
+
+    ponerTramo(oRef.brLejano1, hombroI.x, hombroI.y, codoI.x, codoI.y);
+    ponerTramo(oRef.brLejano2, codoI.x, codoI.y, oAg.manoI.x, oAg.manoI.y);
+    oRef.manoLejana.x = oAg.manoI.x; oRef.manoLejana.y = oAg.manoI.y;
+
+    ponerTramo(oRef.brCerca1, hombroD.x, hombroD.y, codoD.x, codoD.y);
+    ponerTramo(oRef.brCerca2, codoD.x, codoD.y, oAg.manoD.x, oAg.manoD.y);
+    oRef.manoCerca.x = oAg.manoD.x; oRef.manoCerca.y = oAg.manoD.y;
+
+    ponerTramo(oRef.pieLejano1, caderaI.x, caderaI.y, rodI.x, rodI.y);
+    ponerTramo(oRef.pieLejano2, rodI.x, rodI.y, oAg.pieI.x, oAg.pieI.y);
+    oRef.zapLejano.x = oAg.pieI.x; oRef.zapLejano.y = oAg.pieI.y;
+    oRef.zapLejano.rotation = Math.atan2(oAg.pieI.y - rodI.y, oAg.pieI.x - rodI.x) * 180 / Math.PI;
+
+    ponerTramo(oRef.pieCerca1, caderaD.x, caderaD.y, rodD.x, rodD.y);
+    ponerTramo(oRef.pieCerca2, rodD.x, rodD.y, oAg.pieD.x, oAg.pieD.y);
+    oRef.zapCerca.x = oAg.pieD.x; oRef.zapCerca.y = oAg.pieD.y;
+    oRef.zapCerca.rotation = Math.atan2(oAg.pieD.y - rodD.y, oAg.pieD.x - rodD.x) * 180 / Math.PI;
+
+    // tronco: trapecio de hombros a cadera, con cuello
+    var g = oRef.torso.graphics;
+    g.clear();
+    g.beginFill(b.pielSombra);
+    g.drawRoundRect(oPelvis.x - 4 + fIncl * 4, oPelvis.y + ty - b.cabeza * 0.9, 8, b.cabeza * 0.9, 3);
+    // el tronco segun la PRENDA del traje: completa, top, bikini,
+    // vestido (falda) o elegante (camisa blanca en V)
+    var szTorso83 = b.torsoTipo || "completo";
+    var oHI83 = { x: hombroI.x - 2, y: hombroI.y - 4 }, oHD83 = { x: hombroD.x + 2, y: hombroD.y - 4 };
+    var oCI83 = { x: caderaI.x - 2, y: caderaI.y + 3 }, oCD83 = { x: caderaD.x + 2, y: caderaD.y + 3 };
+    var oSH83 = { x: oHI83.x + (oHD83.x - oHI83.x) * 0.34, y: oHI83.y };
+    var oSC83 = { x: oCI83.x + (oCD83.x - oCI83.x) * 0.34, y: oCI83.y };
+    function pt83(oA, oB, f) { return { x: oA.x + (oB.x - oA.x) * f, y: oA.y + (oB.y - oA.y) * f }; }
+    function trap83(szColor, oA, oB, oC, oD) {
+        g.beginFill(szColor);
+        g.moveTo(oA.x, oA.y); g.lineTo(oB.x, oB.y); g.lineTo(oC.x, oC.y); g.lineTo(oD.x, oD.y);
+        g.closePath();
+    }
+    if (szTorso83 === "bikini") {
+        trap83(b.piel, oHI83, oHD83, oCD83, oCI83);
+        trap83(b.ropa, oHI83, oHD83, pt83(oHD83, oCD83, 0.34), pt83(oHI83, oCI83, 0.34));
+        g.beginFill(b.ropa);
+        g.moveTo(caderaI.x - 3, caderaI.y - 3); g.lineTo(caderaD.x + 3, caderaD.y - 3);
+        g.lineTo(caderaD.x + 3, caderaD.y + 6); g.lineTo(caderaI.x - 3, caderaI.y + 6);
+        g.closePath();
+    } else if (szTorso83 === "top") {
+        trap83(b.piel, pt83(oHI83, oCI83, 0.55), pt83(oHD83, oCD83, 0.55), oCD83, oCI83);
+        trap83(b.ropa, oHI83, oHD83, pt83(oHD83, oCD83, 0.55), pt83(oHI83, oCI83, 0.55));
+        trap83(b.ropaSombra, oHI83, oSH83, pt83(oSH83, oSC83, 0.55), pt83(oHI83, oCI83, 0.55));
+    } else {
+        trap83(b.ropa, oHI83, oHD83, oCD83, oCI83);
+        trap83(b.ropaSombra, oHI83, oSH83, oSC83, oCI83);
+        if (szTorso83 === "vestido") {
+            g.beginFill(b.ropa);
+            g.moveTo(caderaI.x - 2, caderaI.y);
+            g.lineTo(caderaD.x + 2, caderaD.y);
+            g.lineTo(oPelvis.x + b.cadera + 9, oPelvis.y + b.pierna1 * 0.6);
+            g.lineTo(oPelvis.x - b.cadera - 9, oPelvis.y + b.pierna1 * 0.6);
+            g.closePath();
+        }
+        if (szTorso83 === "elegante") {
+            g.beginFill("#FFFFFF");
+            g.moveTo(oPelvis.x + fIncl * 4 - 4, hombroI.y - 4);
+            g.lineTo(oPelvis.x + fIncl * 4 + 4, hombroI.y - 4);
+            g.lineTo(oPelvis.x + fIncl * 4, oPelvis.y - b.torso * 0.45);
+            g.closePath();
+        }
+    }
+    if (b.manchas) {
+        g.beginFill("#1A1A1E");
+        g.drawEllipse(oPelvis.x - 9, oPelvis.y - b.torso * 0.75, 11, 10);
+        g.drawEllipse(oPelvis.x + 1, oPelvis.y - b.torso * 0.35, 9, 9);
+    }
+
+    oRef.cabeza.x = oPelvis.x + fIncl * 5;
+    oRef.cabeza.y = oPelvis.y + ty - b.cabeza * 1.15;
+    oRef.cabeza.rotation = fGiro * 3;
+
+    if (oRef.melena) {
+        var m = oRef.melena.graphics;
+        m.clear();
+        m.beginFill(b.pelo);
+        m.moveTo(oRef.cabeza.x - b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.95, oRef.cabeza.y);
+        m.lineTo(oRef.cabeza.x + b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.lineTo(oRef.cabeza.x - b.cabeza * 0.8, oPelvis.y - b.torso * 0.12);
+        m.closePath();
+    }
+    if (oRef.cola) {
+        var t = oRef.cola.graphics;
+        t.clear();
+        t.setStrokeStyle(b.grosorBrazo * 0.7, "round").beginStroke(b.pielSombra);
+        t.moveTo(oPelvis.x, oPelvis.y + 2);
+        t.curveTo(oPelvis.x + 16 + fGiro * 5, oPelvis.y + 10, oPelvis.x + 10 + fGiro * 9, oPelvis.y + 24);
+    }
+}
+
+/* ===================================================================
+   V26: ACCESORIOS
+   Cada uno se ve en la mano del personaje mientras espera abajo, y
+   cada uno hace algo distinto dentro de la partida.
+   =================================================================== */
+var ACCESORIOS = {
+    ninguno: { nombre: "SIN NADA", precio: 0, efecto: "Ninguno", corto: "—" },
+    tabaco: {
+        nombre: "TABACO GIGANTE", precio: 350, humo: true,
+        efecto: "El bloque va 12% mas lento", corto: "BLOQUE MAS LENTO",
+        velocidad: 0.88
+    },
+    vape: {
+        nombre: "VAPE DESCOMUNAL", precio: 500, humo: true, humoGrande: true,
+        efecto: "+2 monedas por cada perfecto", corto: "+2 MON. POR PERFECTO",
+        monedasPerfecto: 2
+    },
+    paleta: {
+        nombre: "PALETA GIGANTE", precio: 300,
+        efecto: "Los combos suben de dos en dos", corto: "COMBOS DOBLES",
+        comboDoble: true
+    },
+    helado: {
+        nombre: "HELADO ENORME", precio: 450,
+        efecto: "El primer bloque de cada nivel llega lento", corto: "NIVEL EMPIEZA LENTO",
+        lentoNivel: true
+    },
+    cafe: {
+        nombre: "VASO DE CAFE", precio: 250,
+        efecto: "Si te resbalas, trepas al doble para recuperarte", corto: "TREPAS AL DOBLE",
+        trepaDoble: true
+    }
+};
+var ORDEN_ACCESORIOS = ["ninguno", "tabaco", "vape", "paleta", "helado", "cafe"];
+
+function getAccesorioActual() {
+    var sz = getItem("box_acc");
+    return (sz && ACCESORIOS[sz]) ? sz : "ninguno";
+}
+function getAccesorioDef() {
+    return ACCESORIOS[getAccesorioActual()];
+}
+
+// Dibuja el accesorio. Va en la mano, apuntando hacia arriba.
+function dibujarAccesorio(szId) {
+    var c = new createjs.Container();
+    var o = new createjs.Shape();
+    if (szId === "tabaco") {
+        o.graphics.beginFill("#6B4423").drawRoundRect(-3, -26, 6, 26, 3);
+        o.graphics.beginFill("#3E2714").drawRoundRect(-3, -8, 6, 8, 3);
+        o.graphics.beginFill("#FF8A3D").drawCircle(0, -26, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(0, -26, 1.6);
+    } else if (szId === "vape") {
+        o.graphics.beginFill("#2B2B33").drawRoundRect(-5, -30, 10, 30, 4);
+        o.graphics.beginFill("#4DD0E1").drawRoundRect(-3, -26, 6, 9, 2);
+        o.graphics.beginFill("#8E8E99").drawRoundRect(-4, -33, 8, 5, 2);
+    } else if (szId === "paleta") {
+        o.graphics.beginFill("#D9C7A3").drawRect(-1.5, -14, 3, 14);
+        o.graphics.beginFill("#FF5FA2").drawCircle(0, -22, 9);
+        o.graphics.beginFill("#FFFFFF").drawCircle(-3, -25, 3);
+        o.graphics.beginFill("#FFD54A").drawCircle(3, -19, 2.5);
+    } else if (szId === "helado") {
+        o.graphics.beginFill("#D9A05B").moveTo(-5, -12).lineTo(5, -12).lineTo(0, 0).closePath();
+        o.graphics.beginFill("#FFE3EC").drawCircle(0, -17, 7);
+        o.graphics.beginFill("#A8E6CF").drawCircle(-3, -24, 5.5);
+        o.graphics.beginFill("#FFD54A").drawCircle(2, -29, 4.5);
+        o.graphics.beginFill("#E8413F").drawCircle(3, -34, 2.2);
+    } else if (szId === "cafe") {
+        o.graphics.beginFill("#FFFFFF").drawRoundRect(-6, -20, 12, 20, 2);
+        o.graphics.beginFill("#8D5524").drawRoundRect(-7, -24, 14, 5, 2);
+        o.graphics.beginFill("#C94F3D").drawRect(-6, -14, 12, 4);
+    } else {
+        return c;
+    }
+    c.addChild(o);
+    return c;
+}
+
+function CShopPanel() {
+    var _oGroup;
+    var _oButClose;
+    var _oScroll = null, _iScrollMin = 0, _oFondoTienda = null, _oPanelTienda = null;
+
+    var ITEMS = [
+        { id: "neon", type: "skin", name: "NEÓN", price: 150, swatch: "#FF1744" },
+        { id: "oro", type: "skin", name: "ORO", price: 300, swatch: "#FFD94A" },
+        { id: "dulce", type: "skin", name: "DULCE", price: 200, swatch: "#FFB3D9" },
+        { id: "oceano", type: "skin", name: "OCÉANO", price: 250, swatch: "#00B4D8" },
+        { id: "clasico", type: "skin", name: "CLÁSICO", price: 0, swatch: "#FF8B58" },
+        { id: "aurora", type: "skin", name: "AURORA", price: 280, swatch: "#45B08A" },
+        { id: "lava", type: "skin", name: "LAVA", price: 320, swatch: "#D96120" },
+        { id: "selva", type: "skin", name: "SELVA", price: 240, swatch: "#4FA64F" },
+        { id: "cerezo", type: "skin", name: "CEREZO", price: 300, swatch: "#FF9CC0" },
+        { id: "acero", type: "skin", name: "ACERO", price: 260, swatch: "#C86B3A" },
+        { id: "vapor", type: "skin", name: "VAPOR", price: 340, swatch: "#C026D3" },
+        { id: "auroraviva", type: "skin", name: "AURORA VIVA", price: 700, swatch: "#6FD3A0", viva: true },
+        { id: "arcoirisvivo", type: "skin", name: "ARCOÍRIS VIVO", price: 900, swatch: "#F472B6", viva: true },
+        { id: "magmavivo", type: "skin", name: "MAGMA VIVO", price: 800, swatch: "#FF7043", viva: true },
+        { id: "edificio", type: "skin", name: "EDIFICIO REAL", price: 850, swatch: "#9C4A38" },
+        { id: "atardecer", type: "bg", name: "Fondo ATARDECER", price: 250, swatch: "#FF9E6B" },
+        { id: "noche", type: "bg", name: "Fondo CIUDAD NOCHE", price: 400, swatch: "#283593" },
+        { id: "ciudad", type: "bg", name: "Fondo CIUDAD DÍA", price: 300, swatch: "#7FB2E5" },
+        { id: "pradera", type: "bg", name: "Fondo ISLAS ÉPICAS", price: 0, swatch: "#7EC850" },
+        { id: "amanecer", type: "bg", name: "Fondo AMANECER", price: 280, swatch: "#FF9E60" },
+        { id: "tormenta", type: "bg", name: "Fondo TORMENTA", price: 350, swatch: "#18284E" },
+        { id: "nevado", type: "bg", name: "Fondo NEVADO", price: 320, swatch: "#BEE0FF" },
+        { id: "ocaso", type: "bg", name: "Fondo CIUDAD AL OCASO", price: 380, swatch: "#FF8436" },
+        { id: "neblina", type: "bg", name: "Fondo CIUDAD CON NIEBLA", price: 340, swatch: "#D6DBE4" },
+        { id: "eclipse", type: "bg", name: "Fondo ECLIPSE", price: 450, swatch: "#9E1C3E" },
+        { id: "dronrojo", type: "drone", name: "Dron ROJO", price: 200, swatch: "#E53935" },
+        { id: "drondorado", type: "drone", name: "Dron DORADO", price: 450, swatch: "#FFD94A" },
+        { id: "fxestrellas", type: "fx", name: "Corte ESTRELLAS", price: 150, swatch: "#FF9ECF" },
+        { id: "fxfuego", type: "fx", name: "Corte FUEGO", price: 250, swatch: "#FF7043" },
+        { id: "seguir", type: "extra", name: "+1 SEGUIR por partida", price: 120, swatch: "#FFC93C" }
+    ];
+
+    function makeText(szText, iSize, szColor, x, y, szAlign) {
+        var oT = new createjs.Text(szText, iSize + "px " + FONT_GAME, szColor);
+        oT.x = x;
+        oT.y = y;
+        oT.textAlign = szAlign || "left";
+        oT.textBaseline = "middle";
+        _oGroup.addChild(oT);
+        return oT;
+    }
+
+    function makeButton(x, y, szLabel, bEquipped, oItem) {
+        var iW = 218, iH = 58;
+        var oBtn = new createjs.Container();
+        oBtn.x = x;
+        oBtn.y = y;
+        var oBg = new createjs.Shape();
+        oBg.graphics.beginFill(bEquipped ? "#8D6E00" : "#43A047").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBg.graphics.setStrokeStyle(2).beginStroke(bEquipped ? "#FFD94A" : "#2E7D32").drawRoundRect(-iW / 2, -iH / 2, iW, iH, 12);
+        oBtn.addChild(oBg);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#FFFFFF").drawRect(-iW / 2, -iH / 2, iW, iH);
+        oBtn.hitArea = oHit;
+        var oT = new createjs.Text(szLabel, "27px " + FONT_GAME, "#FFFFFF");
+        oT.textAlign = "center";
+        oT.textBaseline = "middle";
+        oBtn.addChild(oT);
+        oBtn.cursor = "pointer";
+        oBtn.on("click", function() {
+            s_oShopPanel._onItemTap(oItem);
+        });
+        _oGroup.addChild(oBtn);
+        return oBtn;
+    }
+
+    this._init = function() {
+        _oGroup = new createjs.Container();
+        _oScroll = null; _iScrollMin = 0;
+        s_oStage.addChild(_oGroup);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.6;
+        _oFondoTienda = oFade;
+        _oGroup.addChild(oFade);
+        // la tienda se traga los toques: los botones del menu que quedan detras
+        // (JUGAR, TIENDA, COMPARTIR) no deben responder mientras esta abierta
+        oFade.on("mousedown", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+        oFade.on("pressup", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+        oFade.on("click", function(e) { if (e && e.stopPropagation) { e.stopPropagation(); } });
+
+        var oPanel = new createjs.Shape();
+        _oPanelTienda = oPanel;
+        oPanel.graphics.beginFill("#1F2430").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        oPanel.graphics.setStrokeStyle(3).beginStroke("#FFC93C").drawRoundRect(48, 48, CANVAS_WIDTH - 96, 1264, 26);
+        _oGroup.addChild(oPanel);
+
+        // cabecera fija: no viaja al deslizar
+        makeText("TIENDA", 48, "#FFD94A", CANVAS_WIDTH / 2, 100, "center").__fijo = true;
+        makeText("MONEDAS: " + getCoins(), 32, "#FFFFFF", CANVAS_WIDTH / 2, 146, "center").__fijo = true;
+        if (typeof s_szShopMsg !== "undefined" && s_szShopMsg) {
+            // V103: los mensajes largos (la confirmacion de compra) se parten
+            // en dos lineas con letra menor: en una sola linea a 27px se
+            // salian del panel y se cortaban por ambos bordes.
+            var iCorteMsg = s_szShopMsg.indexOf("? ");
+            if (iCorteMsg !== -1 && s_szShopMsg.length > 52) {
+                makeText(s_szShopMsg.substring(0, iCorteMsg + 1), 22, "#A8E6CF", CANVAS_WIDTH / 2, 167, "center").__fijo = true;
+                makeText(s_szShopMsg.substring(iCorteMsg + 2), 22, "#A8E6CF", CANVAS_WIDTH / 2, 193, "center").__fijo = true;
+            } else if (s_szShopMsg.length > 62) {
+                makeText(s_szShopMsg, 20, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+            } else {
+                makeText(s_szShopMsg, 27, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+            }
+            s_szShopMsg = "";
+        } else {
+            var oNvCab = getNivelTrep();
+            makeText("TREPADOR NV " + oNvCab.n + " \u00b7 " + oNvCab.titulo.toUpperCase() + " \u00b7 " + oNvCab.total + " PISOS DE CARRERA", 24, "#A8E6CF", CANVAS_WIDTH / 2, 180, "center").__fijo = true;
+        }
+
+        var oSpriteClose = s_oSpriteLibrary.getSprite("but_exit");
+        _oButClose = new CGfxButton(CANVAS_WIDTH - 108, 100, oSpriteClose, _oGroup);
+        _oButClose.addEventListener(ON_MOUSE_UP, this._onClose, this);
+
+        var aOwned = getOwnedItems();
+        var szSkin = getItem("box_skin") || "clasico";
+        var szBg = getItem("box_bg") || "pradera";
+        var szDrone = getItem("box_drone") || "";
+        var szFx = getItem("box_fx") || "";
+        var iExtra = getExtraContinues();
+
+        // Las secciones se colocan una tras otra calculando la altura, no con
+        // numeros fijos. Antes "FONDOS", "DRON Y EFECTOS" y "PERSONAJES" caian
+        // encima de la ultima fila de la seccion anterior.
+        var ALTO_FILA = 44, HUECO_SECCION = 50;
+        var iCur = 212;
+        var oTiendaSelf = this;
+
+        // ---- BLOQUES: tarjetas con la paleta de verdad a la vista ----
+        makeText("BLOQUES (toca para equipar)", 24, "#4DD0E1", 96, iCur, "left");
+        var aPieles = [], pi;
+        for (pi = 0; pi < ITEMS.length; pi++) {
+            if (ITEMS[pi].type === "skin") { aPieles.push(ITEMS[pi]); }
+        }
+        var iPW = 136, iPG = 8, iPX = 96, iPH = 124, iPorFila = 5;
+        var iPY0 = iCur + 16;
+        for (pi = 0; pi < aPieles.length; pi++) {
+            (function(oIt, iIdx) {
+                var bOwn = (oIt.price === 0) || (aOwned.indexOf(oIt.id) !== -1);
+                var bEq = (szSkin === oIt.id);
+                var oC = new createjs.Container();
+                oC.x = iPX + (iIdx % iPorFila) * (iPW + iPG);
+                oC.y = iPY0 + Math.floor(iIdx / iPorFila) * (iPH + 8);
+
+                var oBgP = new createjs.Shape();
+                oBgP.graphics.beginFill(bOwn ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iPW, iPH, 12);
+                oBgP.graphics.setStrokeStyle(bEq ? 4 : 2).beginStroke(bEq ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iPW, iPH, 12);
+                oC.addChild(oBgP);
+
+                // la paleta real, en barritas: se ve lo que compras
+                var aPal = SKIN_PALETTES[oIt.id];
+                if (!aPal && SKINS_VIVAS[oIt.id]) { aPal = paletaViva(SKINS_VIVAS[oIt.id], 0); }
+                if (!aPal) { aPal = COLOR_GRADIENTS_STACKS; }
+                var oTira = new createjs.Shape();
+                oTira.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iPW - 20, 64, 8).endFill();
+                dibujarTorreMini(oTira.graphics, aPal, iPW / 2, 20, 1.15, oIt.id === "edificio");
+                if (!bOwn) { oTira.alpha = 0.45; }
+                oC.addChild(oTira);
+
+                var oNmP = new createjs.Text(oIt.name, "17px " + FONT_GAME, bEq ? "#FFD94A" : "#FFFFFF");
+                oNmP.x = iPW / 2; oNmP.y = 84; oNmP.textAlign = "center"; oNmP.textBaseline = "middle";
+                oC.addChild(oNmP);
+
+                if (oIt.viva) {
+                    var oVv = new createjs.Text("● SE MUEVE", "12px " + FONT_GAME, "#7FE8C8");
+                    oVv.x = iPW / 2; oVv.y = 100; oVv.textAlign = "center"; oVv.textBaseline = "middle";
+                    oC.addChild(oVv);
+                }
+
+                var szEtP = bEq ? "EQUIPADO" : (bOwn ? "EQUIPAR" : ((s_szConfirmKey === "item:" + oIt.id) ? "¿COMPRAR?" : oIt.price + " MON."));
+                var oPrP = new createjs.Text(szEtP, "15px " + FONT_GAME,
+                    bEq ? "#FFD94A" : (bOwn ? "#A8E6CF" : "#FFC93C"));
+                oPrP.x = iPW / 2; oPrP.y = oIt.viva ? 114 : 105;
+                oPrP.textAlign = "center"; oPrP.textBaseline = "middle";
+                oC.addChild(oPrP);
+
+                var oHP = new createjs.Shape();
+                oHP.graphics.beginFill("#FFFFFF").drawRect(0, 0, iPW, iPH);
+                oHP.alpha = 0.01;
+                oC.addChild(oHP);
+                oC.on("click", function() { oTiendaSelf._onItemTap(oIt); });
+                _oGroup.addChild(oC);
+            })(aPieles[pi], pi);
+        }
+        iCur = iPY0 + Math.ceil(aPieles.length / iPorFila) * (iPH + 8) + 36;
+
+        // ---- el resto, en filas, filtrando por tipo ----
+        var aSections = [
+            { label: "FONDOS (asi se ve tu partida)", tipos: ["bg"] },
+            { label: "DRON Y EFECTOS", tipos: ["drone", "fx", "extra"] }
+        ];
+        for (var si = 0; si < aSections.length; si++) {
+            var oSec = aSections[si];
+            makeText(oSec.label, 24, "#4DD0E1", 96, iCur, "left");
+            var bFondos = (oSec.tipos[0] === "bg");
+            var iAltoF = bFondos ? 74 : ALTO_FILA;
+            var iRowY = iCur + (bFondos ? 56 : 40);
+            for (var ii = 0; ii < ITEMS.length; ii++) {
+                var oItem = ITEMS[ii];
+                if (oSec.tipos.indexOf(oItem.type) === -1) { continue; }
+                if (bFondos) {
+                    // Miniatura de la foto de verdad, con su tinte: asi se ve
+                    // a que sitio vas antes de pagar.
+                    (function(oIt, iY) {
+                        var oDf = fondoDef(oIt.id);
+                        var oSpr = oDf.escena ? null : s_oSpriteLibrary.getSprite(oDf.sprite);
+                        var iMW = 104, iMH = 60;
+                        var oMini = new createjs.Container();
+                        oMini.x = 96; oMini.y = iY - iMH / 2;
+                        if (oDf.escena) {
+                            escenaFondo(oDf.escena, oMini, iMW, iMH, false);
+                            var oMsE = new createjs.Shape();
+                            oMsE.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
+                            oMini.mask = oMsE;
+                            oMsE.x = oMini.x; oMsE.y = oMini.y;
+                        } else if (oSpr) {
+                            var oBmp = createBitmap(oSpr);
+                            var fEs = Math.max(iMW / oSpr.width, iMH / oSpr.height);
+                            oBmp.scaleX = oBmp.scaleY = fEs;
+                            oBmp.x = (iMW - oSpr.width * fEs) / 2;
+                            oBmp.y = (iMH - oSpr.height * fEs) / 2;
+                            oMini.addChild(oBmp);
+                            if (oDf.tinte) {
+                                var oTn = new createjs.Shape();
+                                oTn.graphics.beginFill(oDf.tinte).drawRect(0, 0, iMW, iMH).endFill();
+                                oMini.addChild(oTn);
+                            }
+                            var oMasc = new createjs.Shape();
+                            oMasc.graphics.beginFill("#000").drawRoundRect(0, 0, iMW, iMH, 8);
+                            oMini.mask = oMasc;
+                            oMasc.x = oMini.x; oMasc.y = oMini.y;
+                        } else {
+                            var oFb = new createjs.Shape();
+                            oFb.graphics.beginFill(oIt.swatch).drawRoundRect(0, 0, iMW, iMH, 8).endFill();
+                            oMini.addChild(oFb);
+                        }
+                        _oGroup.addChild(oMini);
+                        var oMarco = new createjs.Shape();
+                        oMarco.graphics.setStrokeStyle(2).beginStroke("#3A4252")
+                            .drawRoundRect(96, iY - iMH / 2, iMW, iMH, 8);
+                        _oGroup.addChild(oMarco);
+                    })(oItem, iRowY);
+                    makeText(oItem.name.replace("Fondo ", ""), 24, "#FFFFFF", 212, iRowY, "left");
+                } else {
+                    var oSw = new createjs.Shape();
+                    oSw.graphics.beginFill(oItem.swatch).drawRoundRect(96, iRowY - 14, 28, 28, 6);
+                    _oGroup.addChild(oSw);
+                    makeText(oItem.name, 25, "#FFFFFF", 146, iRowY, "left");
+                }
+
+                var szLabel;
+                var bEquipped = false;
+                var bOwned = aOwned.indexOf(oItem.id) !== -1;
+                if (oItem.type === "extra") {
+                    szLabel = iExtra >= 2 ? "MÁXIMO" : ((s_szConfirmKey === "item:" + oItem.id) ? "¿COMPRAR?" : (oItem.price + " MON."));
+                } else if (!bOwned) {
+                    szLabel = (s_szConfirmKey === "item:" + oItem.id) ? "¿COMPRAR?" : (oItem.price + " MON.");
+                } else if ((oItem.type === "bg" && szBg === oItem.id) || (oItem.type === "drone" && szDrone === oItem.id) || (oItem.type === "fx" && szFx === oItem.id)) {
+                    szLabel = "EQUIPADO";
+                    bEquipped = true;
+                } else {
+                    szLabel = "EQUIPAR";
+                }
+                makeButton(648, iRowY, szLabel, bEquipped, oItem);
+                iRowY += iAltoF;
+            }
+            iCur = iRowY - iAltoF + HUECO_SECCION;
+        }
+
+        // ---- PERSONAJES: retratos para tocar y cambiar el que trepa ----
+        var oPanelSelf = this;
+        makeText("PERSONAJES (el que trepa tu torre)", 26, "#4DD0E1", 96, iCur, "left");
+        var szChar = getPersonajeActual();
+        var iCellW = 128, iGapC = 8, iCellX = 96, iCellY = iCur + 16, iCellH = 156;
+        for (var ci = 0; ci < ORDEN_PERSONAJES.length; ci++) {
+            (function(szId, iIdx) {
+                var oDef = PERSONAJES[szId];
+                var bOwnC = (oDef.precio === 0) || (aOwned.indexOf("char_" + szId) !== -1);
+                var bEqC = (szChar === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iCellX + (iIdx % 5) * (iCellW + iGapC);
+                oCell.y = iCellY + Math.floor(iIdx / 5) * (iCellH + 8);
+
+                var oBgC = new createjs.Shape();
+                oBgC.graphics.beginFill(bOwnC ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oBgC.graphics.setStrokeStyle(bEqC ? 4 : 2).beginStroke(bEqC ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iCellW, iCellH, 12);
+                oCell.addChild(oBgC);
+
+                var oPanC = new createjs.Shape();
+                oPanC.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iCellW - 20, 96, 8).endFill();
+                oCell.addChild(oPanC);
+
+                var oMini = crearCuerpoPersonaje(szId, null);
+                oMini.x = iCellW / 2;
+                oMini.y = 100;
+                // El clasico se dibuja con vectores y sale chiquito; los demas
+                // con piezas y salen enormes. Hay que escalarlos distinto para
+                // que todos se vean del mismo tamano en la tarjeta.
+                // Cada dibujo viene con su tamano propio: el clasico es
+                // vectorial y diminuto, las personas de piezas son medianas y
+                // los animales enormes. Aqui se igualan a ojo.
+                var oEscPrev = { muneco: 0.30, nayi: 0.60, caja: 0.60, platano: 0.30, tiguere: 0.30, pollito: 0.30, jefe: 0.34 };
+                oMini.scaleX = oMini.scaleY = oEscPrev[szId] || 0.34;
+                if (!bOwnC) { oMini.alpha = 0.4; }
+                var oMascC = new createjs.Shape();      // por si alguno se pasa
+                oMascC.graphics.beginFill("#000").drawRoundRect(10, 8, iCellW - 20, 96, 8);
+                oMini.mask = oMascC;
+                oCell.addChild(oMini);
+                oCell.addChild(oMascC);
+                oMascC.visible = false;
+
+                var oNm = new createjs.Text(oDef.nombre, "16px " + FONT_GAME, bEqC ? "#FFD94A" : "#FFFFFF");
+                oNm.x = iCellW / 2; oNm.y = 120; oNm.textAlign = "center"; oNm.textBaseline = "middle";
+                oCell.addChild(oNm);
+
+                var szEt = bEqC ? "EQUIPADO" : (bOwnC ? "EQUIPAR" : ((s_szConfirmKey === "char:" + szId) ? "¿COMPRAR?" : oDef.precio + " MON."));
+                var oPr = new createjs.Text(szEt, "16px " + FONT_GAME, bEqC ? "#FFD94A" : (bOwnC ? "#A8E6CF" : "#FFC93C"));
+                oPr.x = iCellW / 2; oPr.y = 142; oPr.textAlign = "center"; oPr.textBaseline = "middle";
+                oCell.addChild(oPr);
+
+                var oHitC = new createjs.Shape();
+                oHitC.graphics.beginFill("#FFFFFF").drawRect(0, 0, iCellW, iCellH);
+                oHitC.alpha = 0.01;
+                oCell.addChild(oHitC);
+                oCell.on("click", function() { oPanelSelf._onCharTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_PERSONAJES[ci], ci);
+        }
+
+        // ---- TRAJES: colores para el que trepa, por monedas o por nivel ----
+        var iTrajeY = iCellY + Math.ceil(ORDEN_PERSONAJES.length / 5) * (iCellH + 8) - 8 + 26;
+        var oNvT = getNivelTrep();
+        makeText("TRAJES (eres NV " + oNvT.n + " \u00b7 " + oNvT.titulo + ")", 26, "#4DD0E1", 96, iTrajeY, "left");
+        var szTrajeEq = getTrajeActual();
+        var iTW = 128, iTG = 8, iTX = 96, iTY0 = iTrajeY + 16, iTH = 126;
+        for (var ti = 0; ti < ORDEN_TRAJES.length; ti++) {
+            (function(szId, iIdx) {
+                var oT = TRAJES[szId];
+                var bOwnT = (szId === "original") || (aOwned.indexOf("traje_" + szId) !== -1) || (oT.nivel && oNvT.n >= oT.nivel);
+                var bEqT = (szTrajeEq === szId);
+                var oCell = new createjs.Container();
+                oCell.x = iTX + (iIdx % 5) * (iTW + iTG);
+                oCell.y = iTY0 + Math.floor(iIdx / 5) * (iTH + 8);
+
+                var oBgT = new createjs.Shape();
+                oBgT.graphics.beginFill(bOwnT ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iTW, iTH, 12);
+                oBgT.graphics.setStrokeStyle(bEqT ? 4 : 2).beginStroke(bEqT ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iTW, iTH, 12);
+                oCell.addChild(oBgT);
+
+                var oBarras = new createjs.Shape();
+                oBarras.graphics.beginFill("#2A3146").drawRoundRect(10, 8, iTW - 20, 68, 8).endFill();
+                dibujarManiquiTraje(oBarras.graphics, oT, iTW / 2, 29, 1.17);
+                if (!bOwnT) { oBarras.alpha = 0.45; }
+                oCell.addChild(oBarras);
+
+                var oNmT = new createjs.Text(oT.nombre, "15px " + FONT_GAME, bEqT ? "#FFD94A" : "#FFFFFF");
+                oNmT.x = iTW / 2; oNmT.y = 84; oNmT.textAlign = "center"; oNmT.textBaseline = "middle";
+                oCell.addChild(oNmT);
+
+                var szEtT = bEqT ? "EQUIPADO" : (oT.nivel && !bOwnT ? "NV " + oT.nivel : (bOwnT ? "EQUIPAR" : ((s_szConfirmKey === "traje:" + szId) ? "¿COMPRAR?" : oT.precio + " MON.")));
+                var oPrT = new createjs.Text(szEtT, "15px " + FONT_GAME, bEqT ? "#FFD94A" : (bOwnT ? "#A8E6CF" : (oT.nivel ? "#B388FF" : "#FFC93C")));
+                oPrT.x = iTW / 2; oPrT.y = 106; oPrT.textAlign = "center"; oPrT.textBaseline = "middle";
+                oCell.addChild(oPrT);
+
+                var oHitT = new createjs.Shape();
+                oHitT.graphics.beginFill("#FFFFFF").drawRect(0, 0, iTW, iTH);
+                oHitT.alpha = 0.01;
+                oCell.addChild(oHitT);
+                oCell.on("click", function() { oPanelSelf._onTrajeTap(szId); });
+                _oGroup.addChild(oCell);
+            })(ORDEN_TRAJES[ti], ti);
+        }
+        var iTrajeFinY = iTY0 + Math.ceil(ORDEN_TRAJES.length / 5) * (iTH + 8) - 8;
+
+                // ---- ACCESORIOS: cada uno hace algo distinto ----
+        var szAcc = getAccesorioActual();
+        var iAccLbl = iTrajeFinY + 26;
+        makeText("ACCESORIOS - " + ACCESORIOS[szAcc].efecto, 25, "#FFC93C", 96, iAccLbl, "left");
+        var iAW = 104, iAG = 7, iAX = 96, iAY = iAccLbl + 16, iAH = 158;
+        for (var ai = 0; ai < ORDEN_ACCESORIOS.length; ai++) {
+            (function(szId, iIdx) {
+                var oA = ACCESORIOS[szId];
+                var bOwnA = (oA.precio === 0) || (aOwned.indexOf("acc_" + szId) !== -1);
+                var bEqA = (szAcc === szId);
+                var oCl = new createjs.Container();
+                oCl.x = iAX + iIdx * (iAW + iAG);
+                oCl.y = iAY;
+                var oBgA = new createjs.Shape();
+                oBgA.graphics.beginFill(bOwnA ? "#49536E" : "#333A4D").drawRoundRect(0, 0, iAW, iAH, 11);
+                oBgA.graphics.setStrokeStyle(bEqA ? 4 : 2).beginStroke(bEqA ? "#FFD94A" : "#3A4252").drawRoundRect(0, 0, iAW, iAH, 11);
+                oCl.addChild(oBgA);
+                var oPanA = new createjs.Shape();
+                oPanA.graphics.beginFill("#2A3146").drawRoundRect(8, 8, iAW - 16, 62, 8).endFill();
+                oCl.addChild(oPanA);
+                var oIc = dibujarAccesorio(szId);
+                oIc.x = iAW / 2; oIc.y = 52;
+                oIc.scaleX = oIc.scaleY = 1.15;
+                if (!bOwnA) { oIc.alpha = 0.4; }
+                oCl.addChild(oIc);
+                var oNa = new createjs.Text(oA.nombre.split(" ")[0], "15px " + FONT_GAME, bEqA ? "#FFD94A" : "#FFFFFF");
+                oNa.x = iAW / 2; oNa.y = 84; oNa.textAlign = "center"; oNa.textBaseline = "middle";
+                oCl.addChild(oNa);
+                // que hace, en la propia tarjeta: antes solo se veia el del equipado
+                var oEfA = new createjs.Text(oA.corto || "", "11px " + FONT_GAME, "#7FE8C8");
+                oEfA.x = iAW / 2; oEfA.y = 104; oEfA.textAlign = "center"; oEfA.textBaseline = "middle";
+                oEfA.lineWidth = iAW - 14; oEfA.lineHeight = 13;
+                oCl.addChild(oEfA);
+                var oPa = new createjs.Text(bEqA ? "EN USO" : (bOwnA ? "USAR" : ((s_szConfirmKey === "acc:" + szId) ? "¿COMPRAR?" : oA.precio + " M.")), "14px " + FONT_GAME,
+                                            bEqA ? "#FFD94A" : (bOwnA ? "#A8E6CF" : "#FFC93C"));
+                oPa.x = iAW / 2; oPa.y = 140; oPa.textAlign = "center"; oPa.textBaseline = "middle";
+                oCl.addChild(oPa);
+                var oHa = new createjs.Shape();
+                oHa.graphics.beginFill("#FFFFFF").drawRect(0, 0, iAW, iAH);
+                oHa.alpha = 0.01;
+                oCl.addChild(oHa);
+                oCl.on("click", function() { oPanelSelf._onAccTap(szId); });
+                _oGroup.addChild(oCl);
+            })(ORDEN_ACCESORIOS[ai], ai);
+        }
+
+        var iObjY = iAY + iAH + 26;
+        makeText("OBJETIVOS (recompensas en monedas)", 24, "#4DD0E1", 96, iObjY, "left");
+        var aDone = getObjDone();
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            var oObj = OBJECTIVES[oi];
+            var bDone = aDone.indexOf(oObj.id) !== -1;
+            makeText((bDone ? "✔ " : "○ ") + oObj.text + "  (+" + oObj.reward + ")", 22, bDone ? "#A8E6CF" : "#CFD8DC", 96, iObjY + 26 + oi * 21, "left");
+        }
+        var iAltoTotal = iObjY + 26 + OBJECTIVES.length * 21 + 30;
+        this._montarDeslizable(iAltoTotal);
+        this._ponerBotonCerrar();
+    };
+
+    // Un boton CERRAR grande y siempre a la vista. La X de la esquina es
+    // facil de no ver en un movil, y mas con la tienda deslizandose.
+    this._ponerBotonCerrar = function() {
+        var oSelfC = this;
+        var oC = new createjs.Container();
+        oC.x = CANVAS_WIDTH / 2 + 120;
+        oC.y = 48 + 1264 - 52;
+        var fAn = 250, fAl = 86, fR = 26;
+        var oSom = new createjs.Shape();
+        oSom.graphics.beginFill("#8C2F2F").drawRoundRect(-fAn / 2, -fAl / 2 + 7, fAn, fAl, fR);
+        var oCara = new createjs.Container();
+        var oF = new createjs.Shape();
+        oF.graphics.beginFill("#E05252").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl, fR);
+        var oLz = new createjs.Shape();
+        oLz.graphics.beginFill("rgba(255,255,255,0.24)")
+            .drawRoundRect(-fAn / 2 + 9, -fAl / 2 + 7, fAn - 18, fAl * 0.34, fR * 0.7);
+        var oTx = new createjs.Text("✕  CERRAR", "34px " + FONT_GAME, "#FFFFFF");
+        oTx.textAlign = "center"; oTx.textBaseline = "middle"; oTx.y = 1;
+        oCara.addChild(oF, oLz, oTx);
+        oC.addChild(oSom, oCara);
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("#000").drawRoundRect(-fAn / 2, -fAl / 2, fAn, fAl + 10, fR);
+        oC.hitArea = oHit;
+        oC.cursor = "pointer";
+        oC.on("mousedown", function() { oCara.y = 7; });
+        oC.on("pressup", function() { oCara.y = 0; oSelfC._onClose(); });
+        oC.__fijo = true;
+        _oGroup.addChild(oC);
+    };
+
+    // La tienda ya no cabe de una pantalla, asi que se arrastra con el dedo.
+    // El fondo, el panel y la X se quedan quietos; lo demas viaja.
+    // Se marca mientras se desliza, para que soltar el dedo no cuente como
+    // tocar la tarjeta que haya debajo. Antes se marcaba y no se miraba, asi
+    // que al bajar por la tienda se compraba o se equipaba sin querer.
+    var _bArrastrando = false;
+
+    this._montarDeslizable = function(iAltoTotal) {
+        var iTopeArriba = 202, iTopeAbajo = 48 + 1264 - 104;
+        var iVisible = iTopeAbajo - iTopeArriba;
+        _iScrollMin = Math.min(0, iVisible - (iAltoTotal - iTopeArriba));
+        if (_iScrollMin >= 0) { return; }          // cabe entero: nada que deslizar
+
+        _oScroll = new createjs.Container();
+        var oBtCerrar = (_oButClose && _oButClose.getButton) ? _oButClose.getButton() : null;
+        var aMover = [], i;
+        for (i = 0; i < _oGroup.numChildren; i++) {
+            var oH = _oGroup.getChildAt(i);
+            if (oH === _oFondoTienda || oH === _oPanelTienda || oH === oBtCerrar) { continue; }
+            if (oH.__fijo) { continue; }
+            aMover.push(oH);
+        }
+        for (i = 0; i < aMover.length; i++) {
+            _oGroup.removeChild(aMover[i]);
+            _oScroll.addChild(aMover[i]);
+        }
+        var oMasc = new createjs.Shape();
+        oMasc.graphics.beginFill("#000").drawRect(48, iTopeArriba, CANVAS_WIDTH - 96, iVisible);
+        _oScroll.mask = oMasc;
+        // V105: volver al punto donde estaba la lista antes de reconstruir
+        // el panel (armar/confirmar compra o equipar): sin salto hacia arriba
+        _oScroll.y = Math.max(_iScrollMin, Math.min(0, s_iShopScrollY || 0));
+        _oGroup.addChildAt(_oScroll, _oGroup.numChildren);
+
+        // la X siempre encima del contenido
+        if (_oButClose && _oButClose.getButton) {
+            var oBt = _oButClose.getButton();
+            if (oBt && oBt.parent === _oGroup) { _oGroup.setChildIndex(oBt, _oGroup.numChildren - 1); }
+        }
+
+        var fY0 = 0, fS0 = 0, bArr = false;
+        function alAgarrar(e) { fY0 = e.stageY; fS0 = _oScroll.y; bArr = false; }
+        function alSoltar() {
+            // el toque salta justo despues de soltar: se limpia un pelin mas tarde
+            if (bArr) { setTimeout(function() { _bArrastrando = false; }, 60); }
+            else { _bArrastrando = false; }
+        }
+        function alMover(e) {
+            var d = e.stageY - fY0;
+            if (Math.abs(d) > 6) { bArr = true; _bArrastrando = true; }
+            var y = fS0 + d;
+            if (y > 0) { y = 0; }
+            if (y < _iScrollMin) { y = _iScrollMin; }
+            _oScroll.y = y;
+            s_iShopScrollY = y;   // V105
+        }
+        _oScroll.on("mousedown", alAgarrar);
+        _oScroll.on("pressup", alSoltar);
+        _oScroll.on("pressmove", alMover);
+        // tambien se puede deslizar agarrando cualquier hueco del panel
+        if (_oFondoTienda) {
+            _oFondoTienda.on("mousedown", alAgarrar);
+            _oFondoTienda.on("pressup", alSoltar);
+            _oFondoTienda.on("pressmove", alMover);
+        }
+        var oSep = new createjs.Shape();
+        oSep.graphics.beginFill("rgba(255,201,60,0.28)").drawRect(70, iTopeAbajo + 6, CANVAS_WIDTH - 140, 2);
+        oSep.__fijo = true;
+        _oGroup.addChild(oSep);
+        var oPista = new createjs.Text("▼ desliza para ver más", "19px " + FONT_GAME, "#8FA3B8");
+        oPista.x = CANVAS_WIDTH / 2 - 160; oPista.y = iTopeAbajo + 52; oPista.textAlign = "center";
+        oPista.__fijo = true;
+        _oGroup.addChild(oPista);
+    };
+
+    this._onItemTap = function(oItem) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var aOwned = getOwnedItems();
+        var bOwned = aOwned.indexOf(oItem.id) !== -1;
+        // V102: comprar = 2 toques (el primero arma, el segundo confirma);
+        // equipar lo ya comprado sigue de 1 toque y desarma lo que hubiera.
+        var bCompraI = (oItem.type === "extra")
+            ? (getExtraContinues() < 2 && getCoins() >= oItem.price)
+            : (!bOwned && getCoins() >= oItem.price);
+        if (bCompraI) {
+            var szKeyI = "item:" + oItem.id;
+            if (s_szConfirmKey !== szKeyI) {
+                s_szConfirmKey = szKeyI;
+                s_szShopMsg = "¿Comprar " + oItem.name + " por " + oItem.price + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+        } else {
+            s_szConfirmKey = "";
+        }
+
+        if (oItem.type === "extra") {
+            var iExtra = getExtraContinues();
+            if (iExtra >= 2) {
+                s_szShopMsg = "Ya tienes el máximo de SEGUIR extra";
+            } else if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                saveItem("box_extra_cont", iExtra + 1);
+                s_szShopMsg = "¡Comprado! Ahora tienes " + (iExtra + 1) + " SEGUIR extra";
+            }
+        } else if (!bOwned) {
+            if (getCoins() < oItem.price) {
+                s_szShopMsg = "Te faltan monedas para eso";
+            } else {
+                setCoins(getCoins() - oItem.price);
+                aOwned.push(oItem.id);
+                setOwnedItems(aOwned);
+                this._equip(oItem);
+                s_szShopMsg = "¡Comprado y equipado!";
+            }
+        } else {
+            this._equip(oItem);
+            s_szShopMsg = "¡Equipado!";
+        }
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onAccTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oA = ACCESORIOS[szId];
+        var aOw = getOwnedItems();
+        var bOw = (oA.precio === 0) || (aOw.indexOf("acc_" + szId) !== -1);
+        // V102: confirmacion en 2 toques tambien en accesorios
+        if (!bOw && getCoins() >= oA.precio) {
+            var szKeyA = "acc:" + szId;
+            if (s_szConfirmKey !== szKeyA) {
+                s_szConfirmKey = szKeyA;
+                s_szShopMsg = "¿Comprar " + oA.nombre + " por " + oA.precio + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+        } else {
+            s_szConfirmKey = "";
+        }
+        if (!bOw) {
+            if (getCoins() < oA.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oA.nombre;
+                playSound("click", 1, false); this.unload(); s_oShopPanel = new CShopPanel(); return;
+            }
+            setCoins(getCoins() - oA.precio);
+            aOw.push("acc_" + szId);
+            setOwnedItems(aOw);
+            s_szShopMsg = "\u00a1" + oA.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = oA.efecto;
+        }
+        saveItem("box_acc", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onCharTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oDef = PERSONAJES[szId];
+        var aOwnedC = getOwnedItems();
+        var bOwnC = (oDef.precio === 0) || (aOwnedC.indexOf("char_" + szId) !== -1);
+        // V102: confirmacion en 2 toques tambien en personajes
+        if (!bOwnC && getCoins() >= oDef.precio) {
+            var szKeyC = "char:" + szId;
+            if (s_szConfirmKey !== szKeyC) {
+                s_szConfirmKey = szKeyC;
+                s_szShopMsg = "¿Comprar " + oDef.nombre + " por " + oDef.precio + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+        } else {
+            s_szConfirmKey = "";
+        }
+        if (!bOwnC) {
+            if (getCoins() < oDef.precio) {
+                s_szShopMsg = "Te faltan monedas para " + oDef.nombre;
+                playSound("click", 1, false);
+                this.unload();
+                s_oShopPanel = new CShopPanel();
+                return;
+            }
+            setCoins(getCoins() - oDef.precio);
+            aOwnedC.push("char_" + szId);
+            setOwnedItems(aOwnedC);
+            s_szShopMsg = "\u00a1" + oDef.nombre + " desbloqueado!";
+        } else {
+            s_szShopMsg = "\u00a1" + oDef.nombre + " a trepar!";
+        }
+        saveItem("box_char", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._onTrajeTap = function(szId) {
+        if (_bArrastrando) { return; }   // venia deslizando, no es un toque
+        var oT = TRAJES[szId];
+        if (!oT) { return; }
+        var aOwnedT = getOwnedItems();
+        var bOwnT = (szId === "original") || (aOwnedT.indexOf("traje_" + szId) !== -1);
+        if (!bOwnT && oT.nivel) {
+            if (getNivelTrep().n >= oT.nivel) {
+                aOwnedT.push("traje_" + szId); setOwnedItems(aOwnedT); bOwnT = true;
+                s_szShopMsg = "\u00a1Traje " + oT.nombre + " desbloqueado por tu nivel!";
+            } else {
+                s_szShopMsg = "El traje " + oT.nombre + " se desbloquea en el nivel " + oT.nivel;
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+        }
+        if (!bOwnT) {
+            if (getCoins() < oT.precio) {
+                s_szShopMsg = "Te faltan monedas para el traje " + oT.nombre;
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+            // V102: confirmacion en 2 toques tambien en trajes de monedas
+            var szKeyT = "traje:" + szId;
+            if (s_szConfirmKey !== szKeyT) {
+                s_szConfirmKey = szKeyT;
+                s_szShopMsg = "¿Comprar el traje " + oT.nombre + " por " + oT.precio + " monedas? Tócalo otra vez para confirmar";
+                playSound("click", 1, false);
+                this.unload(); s_oShopPanel = new CShopPanel();
+                return;
+            }
+            s_szConfirmKey = "";
+            setCoins(getCoins() - oT.precio);
+            aOwnedT.push("traje_" + szId); setOwnedItems(aOwnedT);
+            s_szShopMsg = "\u00a1Traje " + oT.nombre + " desbloqueado!";
+        } else if (!s_szShopMsg) {
+            s_szShopMsg = "Traje " + oT.nombre + " puesto";
+        }
+        if (szId === "bikini" && getPersonajeActual() !== "nayi") {
+            s_szShopMsg = "Ese traje es de Nayi: ponla a ella en Personajes";
+        }
+        s_szConfirmKey = "";
+        saveItem("box_traje", szId);
+        playSound("click", 1, false);
+        this.unload();
+        s_oShopPanel = new CShopPanel();
+    };
+
+    this._equip = function(oItem) {
+        if (oItem.type === "skin") {
+            saveItem("box_skin", oItem.id);
+            applyEquippedSkin();
+        } else if (oItem.type === "bg") {
+            saveItem("box_bg", oItem.id);
+        } else if (oItem.type === "drone") {
+            saveItem("box_drone", oItem.id);
+        } else if (oItem.type === "fx") {
+            saveItem("box_fx", oItem.id);
+        }
+    };
+
+    this._onClose = function() {
+        s_szConfirmKey = "";   // V102: salir de la tienda desarma la compra
+        playSound("click", 1, false);
+        this.unload();
+        s_iShopScrollY = 0;    // V105: al reabrir, la tienda empieza arriba
+    };
+
+    this.unload = function() {
+        if (_oScroll) { s_iShopScrollY = _oScroll.y; }   // V105
+        if (_oButClose) {
+            _oButClose.unload();
+            _oButClose = null;
+        }
+        if (_oGroup) {
+            s_oStage.removeChild(_oGroup);
+            _oGroup = null;
+        }
+        if (s_oMenu && s_oMenu.refreshMenuCoins) {
+            s_oMenu.refreshMenuCoins();
+        }
+        s_oShopPanel = null;
+    };
+
+    this._init();
+}
+
+var s_oShopPanel;
+var s_szShopMsg = "";
+var s_szConfirmKey = "";   // V102: tarjeta armada para confirmar compra (2 toques)
+var s_iShopScrollY = 0;    // V105: posicion del scroll de la tienda entre reconstrucciones
+
+/* ==== classes/CCreditsPanel.js ==== */
+function CCreditsPanel() {
+    var properties;
+    var table;
+    var module;
+    var lightPosition;
+    var cameraPosition;
+    var target;
+    var style;
+    var object;
+    var currentShadingPosition;
+    var doc;
+    var _0x3fc6xc = 0;
+    this._init = function() {
+        doc = new createjs.Container;
+        s_oStage["addChild"](doc);
+        var READY = new createjs.Shape;
+        READY["graphics"]["beginFill"]("black")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        READY["alpha"] = 0.6;
+        doc["addChild"](READY);
+        var props = s_oSpriteLibrary["getSprite"]("msg_box");
+        properties = createBitmap(props);
+        properties["x"] = CANVAS_WIDTH_HALF;
+        properties["y"] = CANVAS_HEIGHT_HALF;
+        properties["regX"] = props["width"] * 0.5;
+        properties["regY"] = props["height"] * 0.5;
+        doc["addChild"](properties);
+        target = new createjs.Shape;
+        target["graphics"]["beginFill"]("#0f0f0f")["drawRect"](0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        target["alpha"] = 0.01;
+        target["on"]("click", this._onLogoButRelease);
+        target["cursor"] = "pointer";
+        doc["addChild"](target);
+        var globals = new createjs.Shape;
+        globals["graphics"]["beginFill"]("#0f0f0f")["drawRect"](CANVAS_WIDTH - EDGEBOARD_X * 2, CANVAS_HEIGHT - EDGEBOARD_Y * 2, EDGEBOARD_X * 2, EDGEBOARD_Y * 2);
+        globals["alpha"] = 0.01;
+        globals["on"]("click", this["secret"]);
+        globals["cursor"] = "pointer";
+        doc["addChild"](globals);
+        var options = s_oSpriteLibrary["getSprite"]("but_exit");
+        currentShadingPosition = {
+            x: CANVAS_WIDTH * 0.5 + 330,
+            y: 510
+        };
+        module = new CGfxButton(currentShadingPosition["x"], currentShadingPosition["y"], options, doc);
+        module["addEventListener"](ON_MOUSE_UP, this["unload"], this);
+        cameraPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        cameraPosition["textAlign"] = "center";
+        cameraPosition["textBaseline"] = "alphabetic";
+        cameraPosition["x"] = CANVAS_WIDTH / 2;
+        cameraPosition["y"] = 560;
+        cameraPosition["outline"] = 1;
+        doc["addChild"](cameraPosition);
+        lightPosition = new createjs.Text(TEXT_CREDITS_DEVELOPED, "40px " + FONT_GAME, TEXT_COLOR);
+        lightPosition["textAlign"] = "center";
+        lightPosition["textBaseline"] = "alphabetic";
+        lightPosition["x"] = cameraPosition["x"];
+        lightPosition["y"] = cameraPosition["y"];
+        doc["addChild"](lightPosition);
+        options = s_oSpriteLibrary["getSprite"]("logo_ctl");
+        table = createBitmap(options);
+        table["regX"] = options["width"] / 2;
+        table["regY"] = options["height"] / 2;
+        table["x"] = CANVAS_WIDTH / 2;
+        table["y"] = cameraPosition["y"] + 100;
+        doc["addChild"](table);
+        object = new createjs.Text("www.institutjacon.com", "50px " + FONT_GAME, TEXT_COLOR_STROKE);
+        object["textAlign"] = "center";
+        object["textBaseline"] = "alphabetic";
+        object["x"] = CANVAS_WIDTH / 2;
+        object["y"] = cameraPosition["y"] + 240;
+        object["outline"] = 1;
+        doc["addChild"](object);
+        style = new createjs.Text("www.institutjacob.com", "50px " + FONT_GAME, TEXT_COLOR);
+        style["textAlign"] = "center";
+        style["textBaseline"] = "alphabetic";
+        style["x"] = object["x"];
+        style["y"] = object["y"];
+        doc["addChild"](style);
+    };
+    this["secret"] = function() {
+        if(_0x3fc6xc === 5) {
+            var style = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR);
+            style["textAlign"] = "center";
+            style["textBaseline"] = "alphabetic";
+            style["lineWidth"] = 500;
+            var font = new createjs.Text("CREATED BY Gradle Code", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+            font["textAlign"] = "center";
+            font["textBaseline"] = "alphabetic";
+            font["lineWidth"] = 500;
+            font["outline"] = 1;
+            var table = new createjs.Container;
+            table["addChild"](style);
+            table["addChild"](font);
+            table["x"] = CANVAS_WIDTH_HALF;
+            table["y"] = -style["getBounds"]()["height"];
+            doc["addChild"](table);
+            createjs["Tween"]["get"](table)["to"]({
+                y: CANVAS_HEIGHT_HALF + 300
+            }, 1000, createjs["Ease"]["bounceOut"])["wait"](3000)["to"]({
+                alpha: 0
+            }, 1000, createjs["Ease"]["cubicOut"])["call"](function() {
+                doc["removeChild"](style);
+                _0x3fc6xc = 0;
+            });
+        }
+        _0x3fc6xc++;
+    };
+    this["unload"] = function() {
+        target["off"]("click", this._onLogoButRelease);
+        module["unload"]();
+        module = null;
+        s_oStage["removeChild"](doc);
+    };
+    this["_onLogoButRelease"] = function() {
+        console.log("button_logo");
+    };
+    this._init();
+};
+/* ==== classes/CPause.js ==== */
+function CPause() {
+
+    var _oContainer;
+    var _oFade;
+
+    this._init = function() {
+        var oContainer = new createjs.Container();
+        oContainer.alpha = 0;
+
+        _oFade = new createjs.Shape();
+        _oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oFade.alpha = 0.5;
+
+        var oHitArea = new createjs.Shape();
+        oHitArea.graphics.beginFill("#0f0f0f").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        _oFade.hitArea = oHitArea;
+        _oFade.on("click", function() {});
+
+        oContainer.addChild(_oFade);
+
+        var oPauseTextStroke = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, "#000000");
+        oPauseTextStroke.x = CANVAS_WIDTH * 0.5;
+        oPauseTextStroke.y = CANVAS_HEIGHT * 0.5 - 130;
+        oPauseTextStroke.textAlign = "center";
+        oPauseTextStroke.outline = 5;
+        oContainer.addChild(oPauseTextStroke);
+
+        var oPauseText = new createjs.Text(TEXT_PAUSE, "50px " + FONT_GAME, TEXT_COLOR);
+        oPauseText.x = oPauseTextStroke.x;
+        oPauseText.y = oPauseTextStroke.y;
+        oPauseText.textAlign = "center";
+        oContainer.addChild(oPauseText);
+
+        var oSpriteContinue = s_oSpriteLibrary.getSprite("but_continue");
+        var oButContinue;
+        oButContinue = new CGfxButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 70, oSpriteContinue, oContainer);
+        oButContinue.addEventListenerWithParams(ON_MOUSE_UP, this._onLeavePause, this, oContainer);
+
+        s_oStage.addChild(oContainer);
+
+        createjs.Tween.get(oContainer).to({
+            alpha: 1
+        }, 300, createjs.quartOut);
+
+    };
+
+    this.unload = function() {
+        _oFade.off("click", function() {});
+        s_oStage.removeChild(_oContainer);
+    };
+
+    this._onLeavePause = function(oContainer) {
+        createjs.Tween.get(oContainer).to({
+            alpha: 0
+        }, 300, createjs.quartIn).call(function() {
+            s_oInterface.unloadPause();
+            s_oGame.unpause(true);
+        });
+    };
+
+    this._init();
+
+    return this;
+}
+/* ==== classes/CAreYouSurePanel.js ==== */
+function CAreYouSurePanel(oParentContainer) {
+    var _oMsgStroke;
+    var _oMsg;
+    var _oButYes;
+    var _oButNo;
+    var _oContainer;
+    var _oParentContainer;
+
+    this._init = function() {
+        _oContainer = new createjs.Container();
+        _oContainer.alpha = 0;
+        _oParentContainer.addChild(_oContainer);
+
+        var oFade = new createjs.Shape();
+        oFade.graphics.beginFill("black").drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        oFade.alpha = 0.5;
+        _oContainer.addChild(oFade);
+
+        var oSprite = s_oSpriteLibrary.getSprite('msg_box');
+
+        var oBg = createBitmap(oSprite);
+        oBg.x = CANVAS_WIDTH_HALF;
+        oBg.y = CANVAS_HEIGHT_HALF;
+        oBg.regX = oSprite.width * 0.5;
+        oBg.regY = oSprite.height * 0.5;
+        _oContainer.addChild(oBg);
+
+        _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oMsgStroke.x = CANVAS_WIDTH / 2;
+        _oMsgStroke.y = 550;
+        _oMsgStroke.textAlign = "center";
+        _oMsgStroke.textBaseline = "middle";
+        _oMsgStroke.outline = 1;
+        _oContainer.addChild(_oMsgStroke);
+
+        _oMsg = new createjs.Text(_oMsgStroke.text, "80px " + FONT_GAME, TEXT_COLOR);
+        _oMsg.x = _oMsgStroke.x;
+        _oMsg.y = _oMsgStroke.y;
+        _oMsg.textAlign = "center";
+        _oMsg.textBaseline = "middle";
+        _oContainer.addChild(_oMsg);
+
+        _oContainer.on("click", function() {});
+
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'
