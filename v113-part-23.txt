@@ -1,4 +1,22 @@
-sin(fAng) * fOrbX * fVelAngV;
+       var fDtV = Math.min(0.05, (iAhoraV - _oTrep.__angVueloT) / 1000);
+            _oTrep.__angVueloT = iAhoraV;
+            var fVelAngV = _oTrep.ritual ? 0.38 : 1.05;
+            _oTrep.__angVuelo += fDtV * fVelAngV;
+            var fAng = _oTrep.__angVuelo;
+            var fZoom107 = _oContainerStack.scaleX || 1;
+            var fEsc107 = Math.min(1 / fZoom107, 1.55);
+            var fOrbX = 188 * fEsc107, fOrbY = fOrbX * 0.38;
+            if (!_oTrep.__centroVuelo) { _oTrep.__centroVuelo = { x: _oTrep.tx, y: _oTrep.ty }; }
+            var oCentroV = _oTrep.__centroVuelo;
+            oCentroV.x += ((_oTrep.tx - 58 * fEsc107) - oCentroV.x) * 0.06;
+            oCentroV.y += (_oTrep.ty - oCentroV.y) * 0.06;
+            var fProfV = Math.sin(fAng);                 // -1 detras, +1 delante
+            _oTrep.x = oCentroV.x + Math.cos(fAng) * fOrbX;
+            _oTrep.y = oCentroV.y - 92 * fEsc107 + fProfV * fOrbY
+                     + Math.sin(fT107 * 1.7) * 5 * fEsc107;
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            var fVelVX = -Math.sin(fAng) * fOrbX * fVelAngV;
             var fVelVY = Math.cos(fAng) * fOrbY * fVelAngV + Math.cos(fT107 * 1.7) * 8.5 * fEsc107;
             var fDestRotV = Math.atan2(fVelVY, fVelVX) * 180 / Math.PI + 90
                           + Math.cos(fAng) * 15;         // banking en la curva
@@ -2303,22 +2321,4 @@ function CWinPanel(oSpriteBg, bEnd) {
 
         _oBestScoreText = new createjs.Text("", iSizeFontSecondaryText + "px " + FONT_GAME, TEXT_COLOR);
         _oBestScoreText.x = CANVAS_WIDTH / 2;
-        _oBestScoreText.y = _oBestScoreTextStroke.y;
-        _oBestScoreText.textAlign = "center";
-
-        _oGroup.addChild(_oBestScoreText);
-
-        var oSpriteButRestart = s_oSpriteLibrary.getSprite("but_restart");
-        /* V113: estaban a 290 del centro, medio fuera del recuadro verde
-           y pegados al borde de la pantalla. A 215 quedan dentro. */
-        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + 215, CANVAS_HEIGHT * 0.5 + 130, oSpriteButRestart, _oGroup);
-        _oButRestart.pulseAnimation();
-        _oButRestart.addEventListener(ON_MOUSE_DOWN, this._onRestart, this);
-
-        var oSpriteButHome = s_oSpriteLibrary.getSprite("but_home");
-        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - 215, CANVAS_HEIGHT * 0.5 + 130, oSpriteButHome, _oGroup);
-        _oButMenu.addEventListener(ON_MOUSE_DOWN, this._onExit, this);
-
-        var oSpriteButPlay = s_oSpriteLibrary.getSprite("but_play");
-        _oButContinue = new CTextButton(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5 + 130, oSpriteButPlay, TEXT_CONTINUE, FONT_GAME, TEXT_COLOR, 46, _oGroup);
-        _oButCon
+   

@@ -1,4 +1,43 @@
-       if(gradle.isMobile && typeof jacob != 'undefined'){
+     if(ev=='state_game_create'){
+			null != game && (game.sound.mute = !1, game.paused = !1);
+			//this.triggerEvent(document.getElementById('game'), 'click');
+		}
+		switch(ev){
+            case 'btn_more':
+                gradle.event_ext('show_more');
+                break;
+            case 'btn_privacy':
+                gradle.event_ext('show_privacy');
+                break;
+            case 'btn_share':
+                gradle.event_ext('show_share');
+                break;
+            case 'btn_profile':
+                gradle.event_ext('show_profile');
+                break;
+            case 'btn_exit_game':
+                gradle.event_ext('exit_game');
+                break;
+        }
+		gradle.old_ev = ev;
+		gradle.log(ev,msg);
+		return true;
+    },
+
+    showInter: function(){
+        if(!gradle.isMobile) return;
+        gradle.log('jacob|show_inter');
+    },
+
+    showReward: function(){
+        if(!gradle.isMobile) return;
+        gradle.log('jacob|show_reward');
+    },
+
+    rewardCallback: null,
+    requestReward: function(cb){
+        gradle.rewardCallback = cb;
+        if(gradle.isMobile && typeof jacob != 'undefined'){
             gradle.showReward();
         } else {
             // En navegador (pruebas) el anuncio se simula tras una breve espera
@@ -516,8 +555,7 @@ gradle.run();
             sC.start(t0); sC.stop(t0 + 0.04);
         } catch (e) {}
     }
-    var AK_B64 = "data:audio/wav;base64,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";
-    var akBuf = null;
+    /* V113: el WAV del disparo se quito; ahora se fabrica. */
     function fogonazoFx(c, x, y, ang, k) {
         c.save(); c.translate(x, y); c.rotate(ang);
         var L = 30 * k + 7;
@@ -532,6 +570,13 @@ gradle.run();
         c.beginPath(); c.arc(2, 0, 3.4 * k + 1, 0, 6.2832); c.fill();
         c.restore();
     }
+    /* V113: DISPARO DEL FUSIL FABRICADO.
+       Antes era un WAV de 5 KB incrustado (22 kHz mono, origen
+       desconocido) con un apaño de ruido mientras cargaba. Ahora se
+       construye en cuatro capas: chasquido seco, cuerpo, golpe grave y
+       un eco apagado que se va, como si rebotara entre los edificios.
+       Cada tiro sale un poco distinto para que una rafaga no suene a
+       la misma muestra repetida. */
     function disparoFx() {
         try {
             var ac = window.__actxTiro;
@@ -541,51 +586,46 @@ gradle.run();
                 ac = window.__actxTiro = new AC2();
             }
             if (ac.state === "suspended") { ac.resume(); }
-            if (akBuf) {
-                var srcA = ac.createBufferSource();
-                srcA.buffer = akBuf;
-                srcA.playbackRate.value = 0.96 + Math.random() * 0.08;
-                var gA = ac.createGain(); gA.gain.value = 0.9;
-                srcA.connect(gA); gA.connect(ac.destination);
-                srcA.start();
-                return;
-            }
-            if (!window.__akCargando) {
-                window.__akCargando = true;
-                fetch(AK_B64).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-                    ac.decodeAudioData(ab, function (b) { akBuf = b; });
-                }).catch(function () {});
-            }
             var t0 = ac.currentTime;
+            var fVar = 0.94 + Math.random() * 0.12;   // cada tiro, algo distinto
+
+            /* ruido reutilizable, se fabrica una sola vez */
             if (!window.__bufTiroCorto) {
-                var iLen = Math.floor(ac.sampleRate * 0.085);
+                var iLen = Math.floor(ac.sampleRate * 0.5);
                 var buf = ac.createBuffer(1, iLen, ac.sampleRate);
                 var d = buf.getChannelData(0);
                 for (var i = 0; i < iLen; i++) { d[i] = (Math.random() * 2 - 1) * (1 - i / iLen); }
                 window.__bufTiroCorto = buf;
             }
-            var src = ac.createBufferSource();
-            src.buffer = window.__bufTiroCorto;
-            var f = ac.createBiquadFilter();
-            f.type = "lowpass";
-            f.frequency.setValueAtTime(4600, t0);
-            f.frequency.exponentialRampToValueAtTime(600, t0 + 0.08);
-            var g = ac.createGain();
-            g.gain.setValueAtTime(0.5, t0);
-            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
-            src.connect(f); f.connect(g); g.connect(ac.destination);
-            src.start(t0); src.stop(t0 + 0.1);
-            var o = ac.createOscillator();
-            o.type = "triangle";
-            o.frequency.setValueAtTime(120, t0);
-            o.frequency.exponentialRampToValueAtTime(38, t0 + 0.07);
-            var g2 = ac.createGain();
-            g2.gain.setValueAtTime(0.3, t0);
-            g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+            function capa(t, dur, desde, hasta, vol, tipo) {
+                var src = ac.createBufferSource();
+                src.buffer = window.__bufTiroCorto;
+                src.playbackRate.value = fVar;
+                var f = ac.createBiquadFilter();
+                f.type = tipo; f.Q.value = 1.0;
+                f.frequency.setValueAtTime(desde, t);
+                f.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+                var g = ac.createGain();
+                g.gain.setValueAtTime(vol, t);
+                g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+                src.connect(f); f.connect(g); g.connect(ac.destination);
+                src.start(t); src.stop(t + dur);
+            }
+            capa(t0, 0.012, 9000 * fVar, 4000, 0.55, "highpass");   // chasquido
+            capa(t0, 0.07, 3200 * fVar, 380, 0.40, "bandpass");     // cuerpo
+            capa(t0 + 0.055, 0.34, 1500, 320, 0.085, "lowpass");    // eco de la ciudad
+
+            var o = ac.createOscillator(), g2 = ac.createGain();    // golpe grave
+            o.type = "sine";
+            o.frequency.setValueAtTime(95 * fVar, t0);
+            o.frequency.exponentialRampToValueAtTime(48, t0 + 0.09);
+            g2.gain.setValueAtTime(0.38, t0);
+            g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.1);
             o.connect(g2); g2.connect(ac.destination);
-            o.start(t0); o.stop(t0 + 0.09);
+            o.start(t0); o.stop(t0 + 0.12);
         } catch (e) {}
     }
+
     // LA CIUDAD del jugador: la calle con los edificios de sus partidas
     // terminadas, dibujada al pie del menu principal.
     var CIUDAD_COLORES = {
