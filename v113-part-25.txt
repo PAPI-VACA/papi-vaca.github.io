@@ -1,0 +1,2169 @@
+ar la pantalla y el trepador se
+    // para a descansar en un piso (a fumar y disparar), un ladron
+    // sale por la ventana de ESE piso a robarle: camina hacia el y
+    // el trepador se defiende a tiros hasta tumbarlo del techo.
+    // Pasa una vez en cada descanso. Si el ladron llega hasta el,
+    // le roba unas monedas y huye por la ventana.
+    function crearLadron() {
+        var oC = new createjs.Container();
+        // el saco del botin, a la espalda
+        var gSaco = new createjs.Shape();
+        gSaco.graphics.beginFill("#8A6D3B").drawCircle(8, -27, 7.4).endFill();
+        gSaco.graphics.beginFill("#6E5626").drawCircle(8, -33.4, 2.6).endFill();
+        gSaco.graphics.setStrokeStyle(1.6, "round").beginStroke("#5D4A20")
+            .moveTo(3.4, -30.6).lineTo(12.6, -24.4).endStroke();
+        oC.addChild(gSaco);
+        // piernas: pivotan en la cadera para caminar
+        function piernaLad(fDesf) {
+            var gP = new createjs.Shape();
+            gP.graphics.beginFill("#232A31").drawRect(-1.9, 0, 3.8, 13).endFill();
+            gP.graphics.beginFill("#14181C").drawRect(-2.6, 12.2, 5.6, 2.8).endFill();
+            gP.x = fDesf; gP.y = -15;
+            return gP;
+        }
+        var oPiernaA = piernaLad(-3), oPiernaB = piernaLad(3);
+        oC.addChild(oPiernaA, oPiernaB);
+        // brazo trasero
+        var gBrazoT = new createjs.Shape();
+        gBrazoT.graphics.beginFill("#26313A").drawRect(-1.7, 0, 3.4, 12.6).endFill();
+        gBrazoT.graphics.beginFill("#C68863").drawCircle(0, 13.4, 2.1).endFill();
+        gBrazoT.x = 3.4; gBrazoT.y = -31;
+        oC.addChild(gBrazoT);
+        // torso: sudadera oscura con capucha
+        var gTorso = new createjs.Shape();
+        gTorso.graphics.beginFill("#2E3A42").drawRoundRect(-6.6, -34, 13.2, 19.6, 5).endFill();
+        gTorso.graphics.beginFill("#222B31").drawRoundRect(-6.6, -19.8, 13.2, 5.2, 2).endFill();
+        gTorso.graphics.setStrokeStyle(1.3).beginStroke("rgba(0,0,0,0.35)")
+            .moveTo(0, -33).lineTo(0, -20.8).endStroke();
+        oC.addChild(gTorso);
+        // brazo delantero
+        var gBrazoD = new createjs.Shape();
+        gBrazoD.graphics.beginFill("#2E3A42").drawRect(-1.7, 0, 3.4, 12.6).endFill();
+        gBrazoD.graphics.beginFill("#C68863").drawCircle(0, 13.4, 2.1).endFill();
+        gBrazoD.x = -3.4; gBrazoD.y = -31;
+        oC.addChild(gBrazoD);
+        // cabeza: capucha, cara y antifaz de ladron
+        var gCabeza = new createjs.Shape();
+        gCabeza.graphics.beginFill("#2E3A42").drawCircle(-0.6, -39.4, 7.8).endFill();
+        gCabeza.graphics.beginFill("#C68863").drawCircle(-2.2, -38.6, 5.3).endFill();
+        gCabeza.graphics.beginFill("#10151A").drawRoundRect(-8.2, -41.6, 11.6, 4.6, 2).endFill();
+        gCabeza.graphics.beginFill("#FFFFFF").drawCircle(-5.4, -39.3, 1.05).drawCircle(-1.2, -39.3, 1.05).endFill();
+        oC.addChild(gCabeza);
+        var gEst = new createjs.Shape();
+        oC.addChild(gEst);
+        return { c: oC, est: gEst, piernaA: oPiernaA, piernaB: oPiernaB, brazoD: gBrazoD, brazoT: gBrazoT };
+    }
+
+    function dibujarEstrellasLadron(oVis, fAng) {
+        var g = oVis.est.graphics;
+        g.clear();
+        g.beginFill("#FFD94D");
+        for (var iE = 0; iE < 3; iE++) {
+            var fA = fAng + iE * 2.1;
+            var fX = -2 + Math.cos(fA) * 10;
+            var fY = -47 + Math.sin(fA) * 3.2;
+            g.moveTo(fX, fY - 3).lineTo(fX + 1.1, fY - 1).lineTo(fX + 3, fY - 0.8)
+             .lineTo(fX + 1.4, fY + 0.6).lineTo(fX + 1.9, fY + 2.8)
+             .lineTo(fX, fY + 1.6).lineTo(fX - 1.9, fY + 2.8)
+             .lineTo(fX - 1.4, fY + 0.6).lineTo(fX - 3, fY - 0.8)
+             .lineTo(fX - 1.1, fY - 1).lineTo(fX, fY - 3);
+        }
+        g.endFill();
+    }
+
+    function lanzarLadron() {
+        var oVis = crearLadron();
+        var oSalida = _oVentanaPiso || { x: _oTrep.x + ((_oTrep.x < 480) ? 95 : -95), y: _oTrep.y - 4 };
+        var fSuelo = _oTrep.y + 20;
+        var fDestinoX = oSalida.x;
+        if (Math.abs(fDestinoX - _oTrep.x) < 52) {
+            fDestinoX = _oTrep.x + ((oSalida.x >= _oTrep.x) ? 66 : -66);
+        }
+        _oContainerStack.addChild(oVis.c);
+        _oLadron = {
+            o: oVis, estado: "saliendo", t: 0, vida: 3, tiroT: 20,
+            x0: oSalida.x, y0: oSalida.y, x1: fDestinoX, y1: fSuelo,
+            x: oSalida.x, y: oSalida.y, suelo: fSuelo, vy: 0,
+            rafagaN: 0, rafagaT: 0
+        };
+        oVis.c.x = oSalida.x;
+        oVis.c.y = oSalida.y;
+        oVis.c.scaleX = (fDestinoX < oSalida.x) ? 1 : -1;
+    }
+
+    function dispararAlLadron(bDano) {
+        var oL = _oLadron;
+        if (!oL) { return; }
+        try { window.__tiroTigre = Date.now(); } catch (e) {}
+        if (!_oTiroFx) {
+            _oTiroFx = new createjs.Shape();
+            _oContainerStack.addChild(_oTiroFx);
+        }
+        /* V109: boca EXACTA del canon y trazadora completa hasta el
+           punto de impacto en el pecho del ladron */
+        var fTx = oL.x, fTy = oL.y - 24;
+        var fMx, fMy;
+        try {
+            var oBocaC = _oPistola.localToLocal(21.5, 0, _oContainerStack);
+            fMx = oBocaC.x; fMy = oBocaC.y;
+        } catch (eBocaC) {
+            fMx = _oTrep.x; fMy = _oTrep.y - 27;
+        }
+        /* V110: direccion EXACTA del canon (origen -> boca del arma);
+           destello y trazadora salen por ahi: arriba si apunta arriba,
+           abajo si apunta abajo. El impacto va sobre ese mismo rayo. */
+        var fAng2;
+        try {
+            var oOrigenC = _oPistola.localToLocal(0, 0, _oContainerStack);
+            fAng2 = Math.atan2(fMy - oOrigenC.y, fMx - oOrigenC.x);
+        } catch (eAngC) {
+            fAng2 = Math.atan2(fTy - fMy, fTx - fMx);
+        }
+        var fDist2 = (fTx - fMx) * Math.cos(fAng2) + (fTy - fMy) * Math.sin(fAng2);
+        if (fDist2 > 12) { fTx = fMx + Math.cos(fAng2) * fDist2; fTy = fMy + Math.sin(fAng2) * fDist2; }
+        var g = _oTiroFx.graphics;
+        g.clear();
+        g.setStrokeStyle(1.6, "round").beginStroke("rgba(255,230,150,0.55)")
+            .moveTo(fMx, fMy).lineTo(fTx, fTy).endStroke();
+        g.setStrokeStyle(2.6, "round").beginStroke("rgba(255,214,120,0.95)")
+            .moveTo(fTx - Math.cos(fAng2) * 26, fTy - Math.sin(fAng2) * 26).lineTo(fTx, fTy).endStroke();
+        /* impacto justo donde apunta */
+        g.beginFill("rgba(255,240,190,0.98)").drawCircle(fTx, fTy, 3.6).endFill();
+        g.setStrokeStyle(2, "round").beginStroke("rgba(255,180,60,0.95)");
+        for (var iImp = 0; iImp < 6; iImp++) {
+            var fAI = fAng2 + Math.PI + (iImp - 2.5) * 0.42;
+            g.moveTo(fTx, fTy).lineTo(fTx + Math.cos(fAI) * 9, fTy + Math.sin(fAI) * 9);
+        }
+        g.endStroke();
+        // fogonazo en LLAMA, como el del video del AK: 3 petalos + nucleo
+        var aPet = [[-0.38, 0.75], [0, 1], [0.38, 0.75]];
+        g.beginFill("rgba(255,120,25,0.9)");
+        for (var iPet = 0; iPet < 3; iPet++) {
+            var fAP = fAng2 + aPet[iPet][0], fLP = 26 * aPet[iPet][1];
+            var fPeX = Math.cos(fAP + Math.PI / 2), fPeY = Math.sin(fAP + Math.PI / 2);
+            g.moveTo(fMx - fPeX * 3.4, fMy - fPeY * 3.4);
+            g.lineTo(fMx + Math.cos(fAP) * fLP * 0.55 - fPeX * 1.8, fMy + Math.sin(fAP) * fLP * 0.55 - fPeY * 1.8);
+            g.lineTo(fMx + Math.cos(fAP) * fLP, fMy + Math.sin(fAP) * fLP);
+            g.lineTo(fMx + Math.cos(fAP) * fLP * 0.55 + fPeX * 1.8, fMy + Math.sin(fAP) * fLP * 0.55 + fPeY * 1.8);
+            g.lineTo(fMx + fPeX * 3.4, fMy + fPeY * 3.4);
+        }
+        g.endFill();
+        var fPeX2 = Math.cos(fAng2 + Math.PI / 2), fPeY2 = Math.sin(fAng2 + Math.PI / 2);
+        g.beginFill("rgba(255,205,80,0.95)");
+        g.moveTo(fMx - fPeX2 * 2.4, fMy - fPeY2 * 2.4);
+        g.lineTo(fMx + Math.cos(fAng2) * 17, fMy + Math.sin(fAng2) * 17);
+        g.lineTo(fMx + fPeX2 * 2.4, fMy + fPeY2 * 2.4);
+        g.endFill();
+        g.beginFill("rgba(255,255,245,1)");
+        g.drawCircle(fMx + Math.cos(fAng2) * 2, fMy + Math.sin(fAng2) * 2, 3.4);
+        g.endFill();
+        _oTiroFx.visible = true;
+        _oTiroFx.ocultarEn = Date.now() + 140;
+        /* V111: registro del tiro EN PARTIDA (ladron) */
+        try { window.__ultimoTiroPartida = { tipo: "ladron", x1: fMx, y1: fMy,
+              x2: fTx, y2: fTy, ang: fAng2, t: Date.now() }; } catch (eReg) {}
+        if (bDano === false) { return; }
+        oL.vida--;
+        if (oL.vida <= 0) {
+            oL.estado = "cayendo";
+            oL.t = 0;
+            oL.vy = -1.4;
+            oL.o.est.graphics.clear();
+        } else {
+            oL.estado = "aturdido";
+            oL.t = 0;
+            oL.x += (oL.x < _oTrep.x) ? -9 : 9;
+        }
+    }
+
+    this.moverLadron = function() {
+        if (_oTiroFx && _oTiroFx.visible && Date.now() > (_oTiroFx.ocultarEn || 0)) {
+            _oTiroFx.visible = false;
+        }
+        var bDePieL = !!(_oTrep && !_oTrep.cayendo && (_oTrep.estado === "enTecho" || _oTrep.estado === "esperando" || (_oTrepDef && _oTrepDef.vuela && _oTrep.ritual))); /* V112 ladron tambien en vuelo */
+        // Al tocar la pantalla o moverse de techo, el aviso se rearme:
+        // en el proximo descanso vuelve a salir otro ladron.
+        if (window.__skUltimoToque) { _iUltimoToque = window.__skUltimoToque; }
+        if (!bDePieL || Date.now() - _iUltimoToque <= 5000) { _bLadronYaVino = false; }
+        if (!_oLadron) {
+            if (bDePieL && _oTrep.ritual && _oTrep.ritualT0 && (Date.now() - _oTrep.ritualT0) > 2600 && !_bLadronYaVino) {
+                _bLadronYaVino = true;
+                lanzarLadron();
+            }
+            return;
+        }
+        var oL = _oLadron;
+        oL.t++;
+        var oC = oL.o.c;
+        if (oL.estado === "saliendo") {
+            var fP = Math.min(1, oL.t / 30);
+            oL.x = oL.x0 + (oL.x1 - oL.x0) * fP;
+            oL.y = oL.y0 + (oL.y1 - oL.y0) * fP - Math.sin(fP * Math.PI) * 40;
+            if (fP >= 1) { oL.estado = "caminando"; oL.t = 0; }
+        } else if (oL.estado === "caminando") {
+            oC.scaleX = (_oTrep.x < oL.x) ? 1 : -1;
+            var fDx = _oTrep.x - oL.x;
+            if (Math.abs(fDx) > 24) { oL.x += (fDx > 0 ? 0.7 : -0.7); }
+            else { oL.estado = "robando"; oL.t = 0; }
+            oL.y = oL.suelo - Math.abs(Math.sin(oL.t * 0.32)) * 1.7;
+            oL.o.piernaA.rotation = Math.sin(oL.t * 0.32) * 24;
+            oL.o.piernaB.rotation = -Math.sin(oL.t * 0.32) * 24;
+            oL.o.brazoD.rotation = -Math.sin(oL.t * 0.32) * 20;
+            oL.o.brazoT.rotation = Math.sin(oL.t * 0.32) * 20;
+        } else if (oL.estado === "robando") {
+            oC.scaleX = (_oTrep.x < oL.x) ? 1 : -1;
+            oC.x = oL.x + Math.sin(oL.t * 1.7) * 1.1;
+            oL.o.brazoD.rotation = -52 + Math.sin(oL.t * 1.7) * 10;
+            oL.o.brazoT.rotation = -40 - Math.sin(oL.t * 1.7) * 10;
+            if (oL.t > 42) {
+                try {
+                    var iRobo = Math.min(15, getCoins());
+                    if (iRobo > 0) { setCoins(getCoins() - iRobo); }
+                } catch (eRobo) {}
+                oL.estado = "huyendo"; oL.t = 0;
+                oL.o.piernaA.rotation = 0; oL.o.piernaB.rotation = 0;
+                oL.o.brazoD.rotation = 0; oL.o.brazoT.rotation = 0;
+            }
+        } else if (oL.estado === "huyendo") {
+            oC.scaleX = (oL.x0 < oL.x) ? 1 : -1;
+            var fDh = oL.x0 - oL.x;
+            if (Math.abs(fDh) > 6) { oL.x += (fDh > 0 ? 1.7 : -1.7); }
+            oL.y = oL.suelo - Math.abs(Math.sin(oL.t * 0.5)) * 2;
+            oL.o.piernaA.rotation = Math.sin(oL.t * 0.5) * 30;
+            oL.o.piernaB.rotation = -Math.sin(oL.t * 0.5) * 30;
+            if (Math.abs(fDh) <= 6) {
+                if (oC.parent) { oC.parent.removeChild(oC); }
+                _oLadron = null;
+                return;
+            }
+        } else if (oL.estado === "aturdido") {
+            dibujarEstrellasLadron(oL.o, oL.t * 0.35);
+            if (oL.t > 14) {
+                oL.o.est.graphics.clear();
+                oL.estado = "caminando"; oL.t = 0;
+            }
+        } else if (oL.estado === "cayendo") {
+            oL.vy += 0.55;
+            oL.y += oL.vy;
+            oL.x += (oL.x < _oTrep.x) ? -0.7 : 0.7;
+            oC.rotation += (oL.x < _oTrep.x) ? -4.5 : 4.5;
+            if (oL.y > oL.suelo + 60) { oC.alpha = Math.max(0, 1 - (oL.y - oL.suelo - 60) / 130); }
+            if (oL.y > oL.suelo + 300) {
+                if (oC.parent) { oC.parent.removeChild(oC); }
+                _oLadron = null;
+                return;
+            }
+        }
+        if (oL.estado !== "robando") { oC.x = oL.x; }
+        oC.y = oL.y;
+        // El trepador se defiende: rafagas de fusil contra el ladron
+        // mientras se acerca o le esta robando.
+        if (bDePieL && (oL.estado === "caminando" || oL.estado === "robando")) {
+            if (oL.rafagaN > 0) {
+                oL.rafagaT--;
+                if (oL.rafagaT <= 0) {
+                    oL.rafagaT = 5;
+                    oL.rafagaN--;
+                    dispararAlLadron(false);
+                }
+            } else {
+                oL.tiroT--;
+                if (oL.tiroT <= 0) {
+                    oL.tiroT = 26;
+                    dispararAlLadron(true);
+                    if (_oLadron === oL && oL.estado !== "cayendo") { oL.rafagaN = 2; oL.rafagaT = 5; }
+                }
+            }
+        }
+    };
+
+    this.moverTrepador = function() {
+        if (!_oTrepador || !_oTrep.activo || !_oRefEsc) {
+            return;
+        }
+        var oDef = _oTrepDef || PERSONAJES.muneco;
+        var b = _oRefEsc.b;
+        alejarHelicoptero();
+        if (_oTrep.estado === "rescate") {
+            moverRescate(b);
+            return;
+        }
+        /* V110: PAPI VACA no trepa; da VUELTAS EN CIRCULO alrededor de
+           la estructura, sobrevolando estilo Superman. Orbita cerrada
+           con profundidad (detras mas pequeno, delante mas grande),
+           banking inclinado hacia el centro en la curva, y sube/baja
+           suave con la torre. El centro de la orbita sigue al agarre
+           con suavizado; el circulo en si no se deforma. */
+        if (oDef.vuela && _oTrep.estado !== "esperando") {
+            /* V112: PAPI VACA va VOLANDO en circulo; si no se toca la
+               pantalla por 5 s, en pleno vuelo prende su tabaco
+               (encendedor + llama + humo) y empieza a disparar a
+               aves / jefe / ladron con el destello en la direccion
+               exacta del apunte. Al tocar, vuelve al vuelo Superman. */
+            var iAhoraV = Date.now();
+            var fT107 = iAhoraV / 1000;
+            var bIdleV = (iAhoraV - _iUltimoToque > 5000);
+            if (bIdleV && !_oTrep.ritual) { _oTrep.ritual = 1; _oTrep.ritualT0 = iAhoraV; }
+            if (!bIdleV) { _oTrep.ritual = 0; }
+            var fRitV = _oTrep.ritual ? (iAhoraV - _oTrep.ritualT0) / 1000 : 99;
+            var bDescV = iAhoraV < (window.__cazaDescansoHasta || 0);
+            if (bDescV && _oTrep.descansoVisto !== window.__cazaDescansoHasta) {
+                _oTrep.descansoVisto = window.__cazaDescansoHasta;
+                _oTrep.recargaT0 = iAhoraV;
+            }
+            var bRecV = bDescV && !!_oTrep.ritual && (iAhoraV - (_oTrep.recargaT0 || 0)) < 1700;
+            var bCazaV = !!_oTrep.ritual && fRitV >= 2.4 && !bDescV;
+            var bPeleaV = !!(_oLadron && _oTrep.ritual);
+            window.__v112DescansoVuelo = { ritual: !!_oTrep.ritual, fRit: fRitV,
+                cazando: bCazaV, peleando: bPeleaV, ladron: !!_oLadron, t: iAhoraV };
+            /* angulo acumulado: en descanso la orbita se frena suave
+               pero sigue dando vueltas, nunca se para en el aire */
+            if (_oTrep.__angVuelo == null) { _oTrep.__angVuelo = fT107 * 1.05; _oTrep.__angVueloT = iAhoraV; }
+            var fDtV = Math.min(0.05, (iAhoraV - _oTrep.__angVueloT) / 1000);
+            _oTrep.__angVueloT = iAhoraV;
+            var fVelAngV = _oTrep.ritual ? 0.38 : 1.05;
+            _oTrep.__angVuelo += fDtV * fVelAngV;
+            var fAng = _oTrep.__angVuelo;
+            var fZoom107 = _oContainerStack.scaleX || 1;
+            var fEsc107 = Math.min(1 / fZoom107, 1.55);
+            var fOrbX = 188 * fEsc107, fOrbY = fOrbX * 0.38;
+            if (!_oTrep.__centroVuelo) { _oTrep.__centroVuelo = { x: _oTrep.tx, y: _oTrep.ty }; }
+            var oCentroV = _oTrep.__centroVuelo;
+            oCentroV.x += ((_oTrep.tx - 58 * fEsc107) - oCentroV.x) * 0.06;
+            oCentroV.y += (_oTrep.ty - oCentroV.y) * 0.06;
+            var fProfV = Math.sin(fAng);                 // -1 detras, +1 delante
+            _oTrep.x = oCentroV.x + Math.cos(fAng) * fOrbX;
+            _oTrep.y = oCentroV.y - 92 * fEsc107 + fProfV * fOrbY
+                     + Math.sin(fT107 * 1.7) * 5 * fEsc107;
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            var fVelVX = -Math.sin(fAng) * fOrbX * fVelAngV;
+            var fVelVY = Math.cos(fAng) * fOrbY * fVelAngV + Math.cos(fT107 * 1.7) * 8.5 * fEsc107;
+            var fDestRotV = Math.atan2(fVelVY, fVelVX) * 180 / Math.PI + 90
+                          + Math.cos(fAng) * 15;         // banking en la curva
+            if (_oTrep.ritual) {
+                /* en descanso se pone DE FRENTE flotando (sigue en su
+                   circulo) para que se vean tabaco, encendedor y fusil */
+                _oTrepador.rotation = anguloSuave(_oTrepador.rotation || 0, Math.sin(fT107 * 1.7) * 4, 0.10);
+                _oTrepador.skewX += (0 - _oTrepador.skewX) * 0.10;
+            } else {
+                _oTrepador.rotation = anguloSuave(_oTrepador.rotation || 90, fDestRotV, 0.18);
+                _oTrepador.skewX = Math.cos(fAng) * -8;
+            }
+            _oRefEsc.__rotVuelo = _oTrepador.rotation;
+            _oRefEsc.__velVueloX = fVelVX * 0.05; _oRefEsc.__velVueloY = fVelVY * 0.05;
+            _oTrepador.scaleX = _oTrepador.scaleY =
+                oDef.escala * fEsc107 * 1.08 * (0.93 + 0.14 * fProfV);
+            if (_oContainerStack.getChildIndex(_oTrepador) !== _oContainerStack.numChildren - 1) {
+                _oContainerStack.addChild(_oTrepador);
+            }
+            var fFlot = Math.sin(fT107 * 3.2) * 1.6;
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            if (!_oTrep.ritual) {
+                if (_oPistola) { _oPistola.visible = false; }
+                if (_oCargador) { _oCargador.visible = false; }
+                if (_oTabaco) { _oTabaco.visible = false; }
+                if (_oEncendedor) { _oEncendedor.visible = false; }
+                if (_oLlama) { _oLlama.visible = false; }
+                if (_oBrasa) { _oBrasa.visible = false; }
+                if (window.__cazaTrep) { window.__cazaTrep.on = false; }
+                posarEscalador(_oRefEsc, { x: 0, y: fFlot * 0.4 },
+                    poseSuperman(b, fFlot), Math.sin(fAng) * 0.5);
+            } else if (fRitV < 1.8) {
+                /* PRENDE EL TABACO en vuelo: mano con tabaco a la boca,
+                   otra mano sube el encendedor y sale la llama */
+                var oPrV = posePrenderTrep(b, fRitV);
+                posarEscalador(_oRefEsc, { x: 0, y: oPrV.bob + fFlot * 0.3 }, oPrV.ag, 0.12);
+                if (_oTabaco) { _oTabaco.visible = true; ponerTabacoEnMano(oPrV.ag.manoI); }
+                if (_oEncendedor) { _oEncendedor.visible = true; }
+                if (_oLlama) {
+                    _oLlama.visible = fRitV >= 0.9;
+                    if (_oLlama.visible) {
+                        var oPuntaLV = _oTrep.puntaTabaco || { x: 12, y: -30 };
+                        _oLlama.x = oPuntaLV.x; _oLlama.y = oPuntaLV.y;
+                        _oLlama.scaleY = 0.95 + Math.random() * 0.4;
+                        _oLlama.scaleX = 0.95 + Math.random() * 0.25;
+                    }
+                }
+                if (_oBrasa) {
+                    _oBrasa.visible = fRitV >= 0.9;
+                    if (_oBrasa.visible && _oTrep.puntaTabaco) {
+                        _oBrasa.x = _oTrep.puntaTabaco.x; _oBrasa.y = _oTrep.puntaTabaco.y;
+                        _oBrasa.scaleX = _oBrasa.scaleY = 1.15 + Math.random() * 0.3;
+                        _oBrasa.alpha = 0.95;
+                    }
+                }
+                if (_oPistola) { _oPistola.visible = false; }
+                if (_oCargador) { _oCargador.visible = false; }
+                if (window.__cazaTrep) { window.__cazaTrep.on = false; }
+                s_oGame.moverHumo({ humo: true, humoGrande: true }, null);
+            } else {
+                /* YA PRENDIDO: fuma y DISPARA (aves/jefe por la capa FX,
+                   ladron por moverLadron) sin dejar de volar en circulo */
+                if (_oEncendedor) { _oEncendedor.visible = false; }
+                if (_oLlama) { _oLlama.visible = false; }
+                if (_oTabaco) { _oTabaco.visible = true; }
+                var oAgV2;
+                if (bCazaV || bPeleaV) {
+                    oAgV2 = poseCazaTrep(b);
+                    posarEscalador(_oRefEsc, { x: 0, y: fFlot * 0.3 }, oAgV2, 0);
+                    ponerTabacoEnMano(oAgV2.manoI);
+                } else if (bRecV) {
+                    oAgV2 = poseRecargaTrep(b, (iAhoraV - _oTrep.recargaT0) / 1000);
+                    posarEscalador(_oRefEsc, { x: 0, y: fFlot * 0.3 }, oAgV2, 0.15);
+                    ponerTabacoEnMano(oAgV2.manoI);
+                } else {
+                    var oManoFumaV = { x: b.cabeza * 0.55, y: -(b.torso + b.cabeza * 0.42) };
+                    oAgV2 = {
+                        manoI: oManoFumaV,
+                        manoD: { x: b.hombro + 6, y: b.torso * 0.25 + fFlot },
+                        pieI:  { x: -b.cadera - 4, y: b.pierna1 + b.pierna2 - 3 },
+                        pieD:  { x:  b.cadera + 4, y: b.pierna1 + b.pierna2 - 3 }
+                    };
+                    posarEscalador(_oRefEsc, { x: 0, y: fFlot * 0.3 }, oAgV2, 0.12);
+                    ponerTabacoEnMano(oAgV2.manoI);
+                    if (_oPistola) { _oPistola.visible = false; }
+                    if (_oCargador) { _oCargador.visible = false; }
+                }
+                if (_oBrasa && _oTrep.puntaTabaco) {
+                    _oBrasa.visible = true;
+                    _oBrasa.x = _oTrep.puntaTabaco.x; _oBrasa.y = _oTrep.puntaTabaco.y;
+                    _oBrasa.scaleX = _oBrasa.scaleY = 0.85 + 0.35 * Math.sin(fT107 * 5);
+                    _oBrasa.alpha = 0.9;
+                }
+                if (bCazaV) {
+                    var oPtCazaV = _oContainerStack.localToGlobal(_oTrep.x, _oTrep.y);
+                    window.__cazaTrep = { on: true, t: iAhoraV,
+                        x: oPtCazaV.x / CANVAS_WIDTH,
+                        y: (oPtCazaV.y - s_oGame.altoTrepador() * 0.55) / CANVAS_HEIGHT };
+                } else if (window.__cazaTrep) {
+                    window.__cazaTrep.on = false;
+                }
+                s_oGame.moverHumo({ humo: true, humoGrande: true }, null);
+            }
+            if (!_oTrepador.__jet) {
+                _oTrepador.__jet = new createjs.Shape();
+                _oTrepador.addChildAt(_oTrepador.__jet, 0);
+            }
+            var gJet = _oTrepador.__jet.graphics;
+            gJet.clear();
+            /* V111: sin rayitas blancas; solo destellos de diamante. */
+            for (var iS = 0; iS < 3; iS++) {
+                var fSx = (Math.random() - 0.5) * 34, fSy = -b.torso + Math.random() * b.torso;
+                gJet.beginFill("rgba(255,250,210,0.95)")
+                    .moveTo(fSx, fSy - 3).lineTo(fSx + 1, fSy - 1).lineTo(fSx + 3, fSy)
+                    .lineTo(fSx + 1, fSy + 1).lineTo(fSx, fSy + 3).lineTo(fSx - 1, fSy + 1)
+                    .lineTo(fSx - 3, fSy).lineTo(fSx - 1, fSy - 1).closePath().endFill();
+            }
+            return;
+        }
+        if (_oTrepador.__jet) { _oTrepador.__jet.graphics.clear(); }
+        _oTrepador.rotation = 0; _oTrepador.skewX = 0;
+        if (_oRefEsc) { _oRefEsc.__rotVuelo = 0; _oRefEsc.__velVueloX = 0; _oRefEsc.__velVueloY = 0; }
+        var oAcc = getAccesorioDef();
+
+        // Sin tocar la pantalla por 5 s y estando de pie, se pone a cazar
+        // los pajaros del cielo a tiros. El pone la pose y publica su
+        // posicion; la capa del cielo pone aves, trazadoras y caidas.
+        var bDePie = !_oTrep.cayendo && (_oTrep.estado === "enTecho" || _oTrep.estado === "esperando");
+        // El ritual del descanso: a los 5 s sin tocar, saca el encendedor,
+        // prende el tabaco, fuma un poco y entonces saca la pistola.
+        var bIdlePie = bDePie && (Date.now() - _iUltimoToque > 5000);
+        if (bIdlePie && !_oTrep.ritual) {
+            _oTrep.ritual = 1;
+            _oTrep.ritualT0 = Date.now();
+        }
+        if (!bIdlePie) { _oTrep.ritual = 0; }
+        var fRit = _oTrep.ritual ? (Date.now() - _oTrep.ritualT0) / 1000 : 99;
+        var bDescanso = Date.now() < (window.__cazaDescansoHasta || 0);
+        if (bDescanso && _oTrep.descansoVisto !== window.__cazaDescansoHasta) {
+            _oTrep.descansoVisto = window.__cazaDescansoHasta;
+            _oTrep.recargaT0 = Date.now();
+        }
+        var bRecargando = bDescanso && bDePie && (Date.now() - (_oTrep.recargaT0 || 0)) < 1700;
+        /* V113: si hay un jefe delante, el trepador le dispara en cuanto
+           esta de pie, sin esperar los 5 s de inactividad ni el ritual del
+           tabaco. Contra los pajaros sigue como siempre. */
+        var bJefeDelante = !!window.__skJefeActivo;
+        /* V113: con un jefe delante dispara de pie en el techo y tambien
+           mientras corre por el techo, que va erguido y le queda natural.
+           MIENTRAS TREPA LA PARED NO DISPARA: se probo y no gustaba. */
+        var bTrepaTiro = bJefeDelante && !bDescanso && !_oTrep.cayendo &&
+                         (_oTrep.estado === "corriendo");
+        _bCazando = (bIdlePie && fRit >= 2.4 && !bDescanso)
+                 || (bJefeDelante && bDePie && !bDescanso)
+                 || bTrepaTiro;
+        _bPeleando = !!(_oLadron && (_oTrep.estado === "enTecho" || _oTrep.estado === "esperando"));
+        if (_oPistola && !_bCazando && !_bPeleando && !bRecargando) { _oPistola.visible = false; if (_oCargador) { _oCargador.visible = false; } }
+        if (_oTabaco) {
+            // el tabaco va en la mano libre; las poses de pie lo colocan
+            _oTabaco.visible = (_oTrep.estado === "enTecho") || !!_oTrep.ritual;
+        }
+        if (_oEncendedor) {
+            _oEncendedor.visible = !!_oTrep.ritual && fRit < 1.8;
+        }
+        if (_oLlama) {
+            _oLlama.visible = !!_oTrep.ritual && fRit >= 0.9 && fRit < 1.8;
+            if (_oLlama.visible) {
+                var oPuntaL = _oTrep.puntaTabaco || { x: 12, y: -30 };
+                _oLlama.x = oPuntaL.x;
+                _oLlama.y = oPuntaL.y;
+                _oLlama.scaleY = 0.85 + Math.random() * 0.35;
+                _oLlama.scaleX = 0.9 + Math.random() * 0.2;
+            }
+        }
+        // LA BRASA PRENDE POR RATOS: se aviva al prender el tabaco y
+        // con cada inhalacion del ciclo de fumar; el resto del tiempo
+        // queda un rescoldo tenue.
+        var fPrende = 0;
+        if (_oTrep.ritual && fRit >= 0.9 && fRit < 1.8) { fPrende = 0.75 + Math.random() * 0.25; }
+        else if (_oTrep.ritual && fRit >= 1.8) {
+            var fFuma2 = _oTrep.fumaT0 ? ((Date.now() - _oTrep.fumaT0) / 1000) % 4.6 : 0;
+            if (fFuma2 >= 0.45 && fFuma2 < 1.15) { fPrende = 0.45 + 0.55 * Math.sin((fFuma2 - 0.45) / 0.7 * Math.PI * 0.5); }
+            else if (fFuma2 >= 1.15 && fFuma2 < 1.9) { fPrende = 0.45 * (1 - (fFuma2 - 1.15) / 0.75); }
+            else { fPrende = 0.14; }
+        }
+        if (_oBrasa) {
+            var bBrasaOn = fPrende > 0.03 && _oTabaco && _oTabaco.visible;
+            _oBrasa.visible = !!bBrasaOn;
+            if (bBrasaOn) {
+                var oPuntaB = _oTrep.puntaTabaco || { x: 12, y: -30 };
+                _oBrasa.x = oPuntaB.x;
+                _oBrasa.y = oPuntaB.y;
+                _oBrasa.scaleX = _oBrasa.scaleY = 0.55 + fPrende * 0.75;
+                _oBrasa.alpha = 0.35 + fPrende * 0.65;
+            }
+        }
+        // Fumar como una persona: ya prendido, sube la mano con el
+        // tabaco a la boca, inhala, la baja normal y SOLO al exhalar
+        // bota la bocanada. Sin humo continuo.
+        _oTrep.manoFuma = null;
+        if (_oTrep.ritual && fRit >= 1.8 && !_bCazando && !_bPeleando && b) {
+            if (!_oTrep.fumaT0) { _oTrep.fumaT0 = Date.now(); }
+            var fFuma = ((Date.now() - _oTrep.fumaT0) / 1000) % 4.6;
+            var oBocaF = { x: b.cabeza * 0.55, y: -(b.torso + b.cabeza * 0.42) };
+            var oReposoF = { x: -b.hombro - 5, y: b.torso * 0.08 };
+            var fSube = 0;
+            if (fFuma < 0.6) { fSube = fFuma / 0.6; }
+            else if (fFuma < 1.15) { fSube = 1; }
+            else if (fFuma < 1.75) { fSube = 1 - (fFuma - 1.15) / 0.6; }
+            fSube = fSube * fSube * (3 - 2 * fSube);
+            if (fSube > 0.01) {
+                _oTrep.manoFuma = {
+                    x: oReposoF.x + (oBocaF.x - oReposoF.x) * fSube,
+                    y: oReposoF.y + (oBocaF.y - oReposoF.y) * fSube
+                };
+            }
+            if (fFuma >= 1.15 && fFuma < 1.5) {
+                for (var iExh = 0; iExh < 2; iExh++) {
+                    s_oGame.moverHumo({ humo: true, humoGrande: true },
+                        { x: b.cabeza * 0.62 + 7, y: -(b.torso + b.cabeza * 0.5) });
+                }
+            }
+        } else {
+            _oTrep.fumaT0 = 0;
+        }
+        if (_bCazando) {
+            var oPtCaza = _oContainerStack.localToGlobal(_oTrep.x, _oTrep.y);
+            window.__cazaTrep = { on: true, t: Date.now(),
+                x: oPtCaza.x / CANVAS_WIDTH,
+                y: (oPtCaza.y - s_oGame.altoTrepador() * 0.55) / CANVAS_HEIGHT };
+        } else if (window.__cazaTrep) {
+            window.__cazaTrep.on = false;
+        }
+
+        /* ---------- ESPERANDO ABAJO, DE PIE ---------- */
+        if (_oTrep.estado === "esperando") {
+            _oTrep.respira += 0.045;
+            var fResp = Math.sin(_oTrep.respira) * 1.3;
+            var oAgQ = {
+                manoI: { x: -b.hombro - 5, y: fResp + b.torso * 0.02 },
+                manoD: { x:  b.hombro - 2, y: fResp - b.torso * 0.72 },
+                pieI:  { x: -b.cadera - 4, y: b.pierna1 + b.pierna2 - 3 },
+                pieD:  { x:  b.cadera + 4, y: b.pierna1 + b.pierna2 - 3 }
+            };
+            if (_bCazando) {
+                var oAgC2 = poseCazaTrep(b);
+                posarEscalador(_oRefEsc, { x: 0, y: 1 }, oAgC2, 0);
+                ponerTabacoEnMano(oAgC2.manoI);
+            } else if (bRecargando) {
+                var oAgR = poseRecargaTrep(b, (Date.now() - _oTrep.recargaT0) / 1000);
+                posarEscalador(_oRefEsc, { x: 0, y: fResp }, oAgR, 0.15);
+                ponerTabacoEnMano(oAgR.manoI);
+            } else if (_oTrep.ritual && fRit < 1.8) {
+                var oPrE = posePrenderTrep(b, fRit);
+                posarEscalador(_oRefEsc, { x: 0, y: oPrE.bob }, oPrE.ag, 0.12);
+                ponerTabacoEnMano(oPrE.ag.manoI);
+            } else {
+                if (_oTrep.manoFuma) { oAgQ.manoI = _oTrep.manoFuma; }
+                posarEscalador(_oRefEsc, { x: 0, y: fResp }, oAgQ, 0.15);
+                ponerTabacoEnMano(oAgQ.manoI);
+            }
+            // que no se lo tape la torre mientras espera
+            if (_oContainerStack.getChildIndex(_oTrepador) !== _oContainerStack.numChildren - 1) {
+                _oContainerStack.addChild(_oTrepador);
+            }
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation = 0;
+            var fZoomQ = _oContainerStack.scaleX || 1;
+            _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoomQ, 1.55);
+            if (_bCazando || _oTrep.ritual) {
+                if (_oAccesorio) { _oAccesorio.visible = false; }
+            } else if (_oAccesorio) {
+                _oAccesorio.visible = true;
+                _oAccesorio.x = oAgQ.manoD.x;
+                _oAccesorio.y = oAgQ.manoD.y;
+                _oAccesorio.rotation = -12;
+            }
+            if (!_bCazando && !_oTrep.ritual) {
+                s_oGame.moverHumo(oAcc, oAgQ.manoD);
+            }
+            return;
+        }
+
+        /* ---------- CAYENDO ---------- */
+        if (_oTrep.cayendo) {
+            _oTrep.vy += 0.95;
+            _oTrep.vx *= 0.96;
+            _oTrep.x += _oTrep.vx;
+            _oTrep.y += _oTrep.vy;
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation += (24 - _oTrepador.rotation) * 0.12;
+            var oAgC = {
+                manoI: { x: -b.hombro - 10, y: -b.torso * 0.9 },
+                manoD: { x:  b.hombro + 10, y: -b.torso * 0.9 },
+                pieI:  { x: -b.cadera - 12, y: b.pierna1 + b.pierna2 - 10 },
+                pieD:  { x:  b.cadera + 12, y: b.pierna1 + b.pierna2 - 10 }
+            };
+            posarEscalador(_oRefEsc, { x: 0, y: 0 }, oAgC, 0);
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            if (_oTrep.y >= _oTrep.agarreY) {
+                _oTrep.cayendo = false;
+                _oTrep.y = _oTrep.agarreY;
+                _oTrep.vy = 0;
+                _oTrepador.rotation = 0;
+                var oPt = _oContainerStack.localToGlobal(_oTrep.x, _oTrep.y);
+                if (oPt.y > CANVAS_HEIGHT - 40) {
+                    // se salio de la pantalla: no hay trepada que valga, viene el helicoptero
+                    _oTrep.estado = "rescate";
+                    _oTrep.faseR = 0;
+                    _oTrep.rt = 0;
+                    _oTrep.recuperando = false;
+                } else {
+                    _oTrep.estado = "trepando";
+                    _oTrep.recuperando = true;
+                    _oTrep.tyActual = _oTrep.y;
+                }
+            }
+            return;
+        }
+
+        /* ---------- CORRIENDO POR EL TECHO ---------- */
+        if (_oTrep.estado === "corriendo") {
+            var fDxC = _oTrep.tx - _oTrep.x;
+            var fVelObj = Math.max(-4.6, Math.min(4.6, fDxC * 0.16));
+            _oTrep.vx += (fVelObj - _oTrep.vx) * 0.30;
+            _oTrep.x += _oTrep.vx;
+            _oTrep.y += (_oTrep.yTecho - _oTrep.y) * 0.35;
+            _oTrep.fase += Math.abs(_oTrep.vx) * 0.055 + 0.02;
+            var fDirC = _oTrep.vx >= 0 ? 1 : -1;
+            var fS1 = Math.sin(_oTrep.fase), fS2 = Math.sin(_oTrep.fase + Math.PI);
+            var fAlcPieC = b.pierna1 + b.pierna2 - 5;
+            var oAgR = {
+                manoI: { x: -b.hombro - 2 - fS1 * 8, y: b.torso * 0.18 + Math.cos(_oTrep.fase) * 2.5 },
+                manoD: { x:  b.hombro + 2 - fS2 * 8, y: b.torso * 0.18 + Math.cos(_oTrep.fase + Math.PI) * 2.5 },
+                pieI:  { x: fS1 * 13, y: fAlcPieC - Math.max(0, -Math.cos(_oTrep.fase)) * 6 },
+                pieD:  { x: fS2 * 13, y: fAlcPieC - Math.max(0, -Math.cos(_oTrep.fase + Math.PI)) * 6 }
+            };
+            var fBob = -Math.abs(Math.cos(_oTrep.fase)) * 1.7;
+            /* V113: tambien dispara mientras corre por el techo */
+            var bApuntaCorre = false;
+            if (bTrepaTiro) {
+                var oMfC = poseApunteUnaMano(b);
+                if (oMfC) { oAgR.manoD = oMfC; bApuntaCorre = true; }
+            }
+            if (!bApuntaCorre && _oPistola && !_bPeleando) { _oPistola.visible = false; if (_oCargador) { _oCargador.visible = false; } }
+            posarEscalador(_oRefEsc, { x: fDirC * 1.6, y: fBob }, oAgR, fDirC * 0.55);
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation = 0;
+            var fZoomC = _oContainerStack.scaleX || 1;
+            _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoomC, 1.55);
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            if (Math.abs(fDxC) < 9) {
+                _oTrep.vx = 0;
+                if (_oTrep.agarreVentana) {
+                    _oTrep.estado = "saltando";
+                    _oTrep.vy = -6.8;
+                    _oTrep.vx = Math.max(-3, Math.min(3, (_oTrep.agarreVentana.x - _oTrep.x) * 0.05));
+                } else {
+                    _oTrep.estado = "trepando";
+                    _oTrep.ag = null;
+                }
+            }
+            return;
+        }
+
+        /* ---------- SALTANDO A ENGANCHARSE DE LA VENTANA ---------- */
+        if (_oTrep.estado === "saltando") {
+            var fEscJ = _oTrepador.scaleY || 1;
+            var fAlcManoJ = (b.torso + b.brazo1 + b.brazo2 - 9) * fEscJ;
+            var oMetaJ = _oTrep.agarreVentana
+                ? { x: _oTrep.agarreVentana.x, y: _oTrep.agarreVentana.y + fAlcManoJ * 0.80 }
+                : { x: _oTrep.tx, y: _oTrep.ty };
+            _oTrep.vy += 0.55;
+            _oTrep.vx += (oMetaJ.x - _oTrep.x) * 0.014;
+            _oTrep.vx *= 0.96;
+            _oTrep.x += _oTrep.vx;
+            _oTrep.y += _oTrep.vy;
+            var fDxJ = oMetaJ.x - _oTrep.x, fDyJ = oMetaJ.y - _oTrep.y;
+            var fDistJ = Math.sqrt(fDxJ * fDxJ + fDyJ * fDyJ);
+            var bEngancha = (_oTrep.vy > -1.5 && _oTrep.y <= oMetaJ.y + 6) || fDistJ < 10 || _oTrep.y > oMetaJ.y + 30;
+            if (bEngancha || _oTrep.y > _oTrep.yTecho + 46) {
+                if (bEngancha) {
+                    _oTrep.x = oMetaJ.x;
+                    _oTrep.y = oMetaJ.y;
+                } else {
+                    // se le fue el salto: se agarra de la pared mas abajo
+                    _oTrep.y = _oTrep.yTecho + 10;
+                }
+                _oTrep.vx = 0;
+                _oTrep.vy = 0;
+                _oTrep.estado = "trepando";
+                _oTrep.ag = null;
+                _oTrep.ini = null;
+                _oTrep.ultTiempo = -1;
+                _oTrepador.x = _oTrep.x;
+                _oTrepador.y = _oTrep.y;
+                return;
+            }
+            // brazos estirados hacia el agarre; piernas recogidas al subir
+            // y sueltas al bajar, como en un salto de verdad
+            var fManoJX = Math.max(-(b.hombro + 9), Math.min(b.hombro + 9, (oMetaJ.x - _oTrep.x) / fEscJ));
+            var fManoJY = Math.max(-(b.torso + b.brazo1 + b.brazo2 - 9), Math.min(6, (oMetaJ.y - _oTrep.y) / fEscJ));
+            var bSube = _oTrep.vy < 0;
+            var oAgJ = {
+                manoI: { x: fManoJX - 3, y: fManoJY },
+                manoD: { x: fManoJX + 3, y: fManoJY },
+                pieI:  { x: -b.cadera - 2, y: (b.pierna1 + b.pierna2 - 5) * (bSube ? 0.45 : 0.85) },
+                pieD:  { x:  b.cadera + 5, y: (b.pierna1 + b.pierna2 - 5) * (bSube ? 0.70 : 0.95) }
+            };
+            posarEscalador(_oRefEsc, { x: 0, y: 0 }, oAgJ, _oTrep.vx * 0.05);
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation = 0;
+            var fZoomJ = _oContainerStack.scaleX || 1;
+            _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoomJ, 1.55);
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            return;
+        }
+
+        /* ---------- SE IMPULSA Y SE MONTA EN EL TECHO ---------- */
+        if (_oTrep.estado === "subiendo") {
+            _oTrep.subT = (_oTrep.subT || 0) + 1;
+            var fP = Math.min(1, _oTrep.subT / 15);
+            var fE = 1 - Math.pow(1 - fP, 2);
+            _oTrep.x = _oTrep.subX0 + (_oTrep.techoX - _oTrep.subX0) * fE;
+            _oTrep.y = _oTrep.subY0 + (_oTrep.techoY - _oTrep.subY0) * fE;
+            var fEscM = _oTrepador.scaleY || 1;
+            // las manos quedan plantadas en el borde mientras el cuerpo pasa
+            var fManoMX = (_oTrep.bordeX - _oTrep.x) / fEscM;
+            var fManoMY = (_oTrep.bordeY - _oTrep.y) / fEscM;
+            var oAgM = {
+                manoI: { x: fManoMX - 4, y: fManoMY },
+                manoD: { x: fManoMX + 4, y: fManoMY },
+                pieI:  { x: -b.cadera - 3, y: (b.pierna1 + b.pierna2 - 5) * (1 - fP * 0.35) },
+                pieD:  { x:  b.cadera + 4 + _oTrep.dirTecho * 6 * Math.sin(fP * Math.PI),
+                         y: (b.pierna1 + b.pierna2 - 5) * (1 - Math.sin(fP * Math.PI) * 0.85) }
+            };
+            posarEscalador(_oRefEsc, { x: 0, y: 0 }, oAgM, _oTrep.dirTecho * 0.3 * (1 - fP));
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation = 0;
+            var fZoomM = _oContainerStack.scaleX || 1;
+            _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoomM, 1.55);
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            if (fP >= 1) {
+                _oTrep.estado = "enTecho";
+                _oTrep.ag = null;
+            }
+            return;
+        }
+
+        /* ---------- PARADO EN EL TECHO, RESPIRANDO ---------- */
+        if (_oTrep.estado === "enTecho") {
+            _oTrep.respira += 0.045;
+            var fRespT = Math.sin(_oTrep.respira) * 1.2;
+            var oAgT = {
+                manoI: { x: -b.hombro - 5, y: fRespT + b.torso * 0.05 },
+                manoD: { x:  b.hombro + 5, y: fRespT + b.torso * 0.05 },
+                pieI:  { x: -b.cadera - 4, y: b.pierna1 + b.pierna2 - 3 },
+                pieD:  { x:  b.cadera + 4, y: b.pierna1 + b.pierna2 - 3 }
+            };
+            if (_bCazando || _bPeleando) {
+                var oAgC = poseCazaTrep(b);
+                posarEscalador(_oRefEsc, { x: 0, y: 1 }, oAgC, 0);
+                ponerTabacoEnMano(oAgC.manoI);
+            } else if (bRecargando) {
+                var oAgRT = poseRecargaTrep(b, (Date.now() - _oTrep.recargaT0) / 1000);
+                posarEscalador(_oRefEsc, { x: 0, y: fRespT }, oAgRT, 0.1);
+                ponerTabacoEnMano(oAgRT.manoI);
+            } else if (_oTrep.ritual && fRit < 1.8) {
+                var oPrT = posePrenderTrep(b, fRit);
+                posarEscalador(_oRefEsc, { x: 0, y: oPrT.bob }, oPrT.ag, 0.12);
+                ponerTabacoEnMano(oPrT.ag.manoI);
+            } else {
+                if (_oTrep.manoFuma) { oAgT.manoI = _oTrep.manoFuma; }
+                posarEscalador(_oRefEsc, { x: 0, y: fRespT }, oAgT, 0.1);
+                ponerTabacoEnMano(oAgT.manoI);
+            }
+            if (_oContainerStack.getChildIndex(_oTrepador) !== _oContainerStack.numChildren - 1) {
+                _oContainerStack.addChild(_oTrepador);
+            }
+            _oTrepador.x = _oTrep.x;
+            _oTrepador.y = _oTrep.y;
+            _oTrepador.rotation = 0;
+            var fZoomT = _oContainerStack.scaleX || 1;
+            _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoomT, 1.55);
+            if (_oAccesorio) { _oAccesorio.visible = false; }
+            if (!(_oTabaco && _oTabaco.visible)) {
+                s_oGame.moverHumo(oAcc, null);
+            }
+            return;
+        }
+
+        /* ---------- TREPANDO ----------
+           Tres puntos de apoyo: los agarres se quedan donde estan y solo
+           el miembro del tiempo actual se suelta y busca uno mas arriba.
+           El cuerpo sube y los agarres van quedando atras.              */
+        var fAlcanceMano = b.torso + b.brazo1 + b.brazo2 - 9;
+        var fAlcancePie = b.pierna1 + b.pierna2 - 5;
+        var fAnchoMano = b.hombro + 4;
+        var fAnchoPie = b.cadera + 5;
+
+        if (!_oTrep.ag) {
+            _oTrep.ag = {
+                manoI: { x: -fAnchoMano, y: -fAlcanceMano },
+                manoD: { x:  fAnchoMano, y: -fAlcanceMano },
+                pieI:  { x: -fAnchoPie,  y:  fAlcancePie },
+                pieD:  { x:  fAnchoPie,  y:  fAlcancePie }
+            };
+        }
+
+        var fDist = Math.sqrt((_oTrep.tx - _oTrep.x) * (_oTrep.tx - _oTrep.x) +
+                              ((_oTrep.recuperando ? _oTrep.tyActual : _oTrep.ty) - _oTrep.y) *
+                              ((_oTrep.recuperando ? _oTrep.tyActual : _oTrep.ty) - _oTrep.y));
+        var fActivo = _oTrep.recuperando ? 1 : Math.min(1, fDist / 14);
+        var fRitmo = _oTrep.recuperando ? 0.17 : Math.min(0.30, 0.03 + fDist * 0.011);
+        _oTrep.fase += fRitmo;
+
+        var fCiclo = (_oTrep.fase / (Math.PI * 2)) % 1;
+        if (fCiclo < 0) { fCiclo += 1; }
+        var iTiempo = Math.floor(fCiclo * 4) % 4;
+        /* V113: si va disparando, la mano del fusil no entra en el ciclo de
+           agarres: le toca el turno a la pierna izquierda en su lugar. */
+        if (bTrepaTiro && iTiempo === 0) { iTiempo = 1; }
+        if (_oTrep.ultTiempo !== iTiempo || !_oTrep.ini) {
+            _oTrep.ultTiempo = iTiempo;
+            var oSuelta = _oTrep.ag[["manoD", "pieI", "manoI", "pieD"][iTiempo]];
+            _oTrep.ini = { x: oSuelta.x, y: oSuelta.y };
+        }
+        var fPaso = (fCiclo * 4) % 1;
+        var fArco = Math.sin(fPaso * Math.PI) * fActivo;
+        var bPie = (iTiempo === 1 || iTiempo === 3);
+
+        // avance: lo empujan las piernas
+        var fMetaY = _oTrep.ty;
+        if (_oTrep.recuperando) {
+            var fTrepa = oDef.trepa * (oAcc.trepaDoble ? 2 : 1);
+            _oTrep.tyActual -= fTrepa * (bPie ? (0.5 + fArco * 1.6) : 0.25);
+            if (_oTrep.tyActual <= _oTrep.ty) {
+                _oTrep.tyActual = _oTrep.ty;
+                _oTrep.recuperando = false;
+            }
+            fMetaY = _oTrep.tyActual;
+        }
+
+        var dx = _oTrep.tx - _oTrep.x;
+        var dy = fMetaY - _oTrep.y;
+        _oTrep.vx += dx * oDef.fuerza;
+        _oTrep.vy += dy * oDef.fuerza + oDef.gravedad;
+        _oTrep.vx *= oDef.roce;
+        _oTrep.vy *= oDef.roce;
+        _oTrep.x += _oTrep.vx;
+        _oTrep.y += _oTrep.vy;
+
+        // los tres apoyos se quedan quietos: al subir el cuerpo, bajan solos
+        var fSubida = -_oTrep.vy;
+        var aNom = ["manoD", "pieI", "manoI", "pieD"];
+        for (var k = 0; k < 4; k++) {
+            var oA = _oTrep.ag[aNom[k]];
+            oA.y += fSubida;
+            if (k === iTiempo && _oTrep.ini) { _oTrep.ini.y += fSubida; }
+            var bEsManoK = (k === 0 || k === 2);
+            var fTope = bEsManoK ? -fAlcanceMano : fAlcancePie;
+            if (k === iTiempo) {
+                // este se solto: va buscando su agarre nuevo, mas arriba.
+                // Arranca despacio, acelera y frena al llegar (como una persona),
+                // y de paso despega de la pared y vuelve, en arco.
+                var fDestX = (aNom[k] === "manoI" ? -fAnchoMano : (aNom[k] === "manoD" ? fAnchoMano :
+                              (aNom[k] === "pieI" ? -fAnchoPie : fAnchoPie)));
+                var fS = fPaso * fPaso * (3 - 2 * fPaso);
+                var fVuelo = Math.sin(fPaso * Math.PI) * fActivo;
+                oA.x = _oTrep.ini.x + (fDestX - _oTrep.ini.x) * fS
+                       + (fDestX < 0 ? -1 : 1) * (bEsManoK ? 5.5 : 4.5) * fVuelo;
+                oA.y = _oTrep.ini.y + (fTope - _oTrep.ini.y) * fS
+                       - (bEsManoK ? 4 : 6.5) * fVuelo;
+            } else {
+                // los que aguantan no se despegan, pero no se quedan atras del todo
+                if (bEsManoK && oA.y > fTope + 26) { oA.y = fTope + 26; }
+                if (!bEsManoK && oA.y > fTope + 20) { oA.y = fTope + 20; }
+                if (!bEsManoK && oA.y < fTope - 22) { oA.y = fTope - 22; }
+            }
+        }
+
+        // el peso se va al lado contrario del miembro que esta suelto
+        var szLibre = aNom[iTiempo];
+        var iLadoLibre = (szLibre === "manoI" || szLibre === "pieI") ? 1 : -1;
+        var fCadera = iLadoLibre * 3.4 * fArco + Math.sin(_oTrep.fase * 0.5) * 1.0 * fActivo;
+        /* V113: aqui se sustituye la mano derecha por la del fusil. El resto
+           del cuerpo sigue trepando igual, con los otros tres apoyos. */
+        var bApuntando = false;
+        if (bTrepaTiro) {
+            var oManoFusil = poseApunteUnaMano(b);
+            if (oManoFusil) {
+                _oTrep.ag.manoD.x = oManoFusil.x;
+                _oTrep.ag.manoD.y = oManoFusil.y;
+                bApuntando = true;
+            }
+        }
+        if (!bApuntando && _oPistola && !_bPeleando) { _oPistola.visible = false; if (_oCargador) { _oCargador.visible = false; } }
+        posarEscalador(_oRefEsc, { x: fCadera, y: 0 }, _oTrep.ag,
+                       (iTiempo === 0 ? 1.0 : (iTiempo === 2 ? -1.0 : 0)) * fArco);
+
+        _oTrepador.x = _oTrep.x;
+        _oTrepador.y = _oTrep.y;
+        var fZoom = _oContainerStack.scaleX || 1;
+        _oTrepador.scaleX = _oTrepador.scaleY = oDef.escala * Math.min(1 / fZoom, 1.55);
+        _oTrepador.rotation += (0 - _oTrepador.rotation) * 0.2;
+
+        // llego al borde: se impulsa y se monta en el techo
+        if (!_oTrep.recuperando && fDist < 7) {
+            _oTrep.quieto = (_oTrep.quieto || 0) + 1;
+        } else {
+            _oTrep.quieto = 0;
+        }
+        if (_oTrep.quieto >= 6) {
+            _oTrep.quieto = 0;
+            _oTrep.estado = "subiendo";
+            _oTrep.subT = 0;
+            _oTrep.subX0 = _oTrep.x;
+            _oTrep.subY0 = _oTrep.y;
+            _oTrep.bordeX = _oTrep.tx;
+            _oTrep.bordeY = _oTrep.ty - s_oGame.altoTrepador() * 0.86;
+            _oTrep.techoX = _oTrep.tx + (_oTrep.techoDX || 0);
+            _oTrep.techoY = _oTrep.bordeY + 2;
+            _oTrep.yTecho = _oTrep.techoY;
+        }
+
+        if (_oAccesorio) { _oAccesorio.visible = false; }
+        s_oGame.moverHumo(oAcc, null);
+    };
+
+    // Humo del tabaco: la bocanada que bota al exhalar y el hilito
+    // que sube de la punta prendida. Todo el humo SE MUEVE: sube, se
+    // enrosca con el aire, crece y se disipa poco a poco.
+    this.moverHumo = function(oAcc, oBoca) {
+        if (!_oHumo) {
+            return;
+        }
+        var fAhoraH = Date.now();
+        // la bocanada al exhalar (sale de la boca)
+        if (oBoca && oAcc && oAcc.humo && _aHumo.length < 30 && Math.random() < 0.30) {
+            _aHumo.push({ tipo: "bocanada", x: oBoca.x + 2, y: oBoca.y - 24,
+                r: oAcc.humoGrande ? 4 : 2.6, vida: 1, crece: oAcc.humoGrande ? 0.17 : 0.12,
+                vx: 0.3 + Math.random() * 0.5, vy: -(0.35 + Math.random() * 0.35),
+                sem: Math.random() * 6.28 });
+        }
+        // el hilito de la punta prendida, mientras dura el descanso
+        if (_oTrep && _oTrep.ritual && _oTrep.puntaTabaco && _oTrep.ritualT0
+            && (fAhoraH - _oTrep.ritualT0) > 900 && _aHumo.length < 36 && Math.random() < 0.4) {
+            var oPuntaH = _oTrep.puntaTabaco;
+            _aHumo.push({ tipo: "hilo", x: oPuntaH.x, y: oPuntaH.y, r: 0.9, vida: 0.9,
+                crece: 0.05, vx: 0, vy: -(0.5 + Math.random() * 0.2),
+                sem: Math.random() * 6.28, y0: oPuntaH.y });
+        }
+        var g = _oHumo.graphics;
+        g.clear();
+        for (var i = _aHumo.length - 1; i >= 0; i--) {
+            var h = _aHumo[i];
+            if (h.tipo === "hilo") {
+                // sube recto y se ondula como un hilo de humo de verdad
+                h.y += h.vy;
+                h.x += Math.sin((h.y0 - h.y) / 8 + h.sem) * 0.16;
+                h.vida -= 0.010;
+            } else {
+                // la bocanada flota hacia arriba, el aire la enrosca
+                // de lado y se va abriendo hasta disiparse
+                h.vy -= 0.006;
+                h.vx = h.vx * 0.99 + Math.sin(fAhoraH / 320 + h.sem) * 0.012;
+                h.x += h.vx; h.y += h.vy;
+                h.vida -= 0.0075;
+            }
+            h.r += h.crece;
+            if (h.vida <= 0) { _aHumo.splice(i, 1); continue; }
+            var fAlfaH = h.vida * (h.tipo === "hilo" ? 0.30 : 0.45);
+            g.beginFill("rgba(228,231,238," + fAlfaH.toFixed(3) + ")").drawCircle(h.x, h.y, h.r);
+        }
+    };
+    this.createStartStacks = function() {
+        var aEdge = new Array();
+        for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            aEdge.push(new CEdge(START_EDGES_POSITION[i].startX, START_EDGES_POSITION[i].startY,
+                START_EDGES_POSITION[i].endX, START_EDGES_POSITION[i].endY));
+        }
+
+        _oPrevStack = new CStack({
+            x: CANVAS_WIDTH_HALF,
+            y: CANVAS_HEIGHT_HALF + 150,
+            dir: NO_DIR
+        }, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aEdge, _oContainerStack);
+        _oPrevStack.setID(0);
+        _aStacks.push(_oPrevStack);
+        this.crearTrepador();
+        this.plantarTrepadorAbajo(_oPrevStack);
+        this.nextColorGradient();
+
+        var oInfo = {
+            x: STACKS_START_POSITION[_iStartPos].x,
+            y: STACKS_START_POSITION[_iStartPos].y - STACK_DEPTH_SIZE,
+            dir: STACKS_START_POSITION[_iStartPos].dir
+        };
+
+        _oCurrentStack = new CStack(oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        }, aEdge, _oContainerStack);
+        _oCurrentStack.setID(1);
+
+        var oPos = _oPrevStack.getPos();
+        oPos.y -= STACK_DEPTH_SIZE;
+        _oCurrentStack.setLimitPosition(this.getLimitPos(oPos));
+        _oCurrentStack.setPosition(_oCurrentStack.getLimitPosition(3 - _iStartPos).x, _oCurrentStack.getLimitPosition(3 - _iStartPos).y);
+        this.nextColorGradient();
+
+        _aStacks.push(_oCurrentStack);
+    };
+
+    this.zoomOutContainerStacks = function() {
+        var fZoom = 1 / (_iScore * 0.06);
+        if (fZoom > 1) {
+            fZoom = 1;
+        }
+        var fPosY = _oContainerStack.y + (_aStacks[Math.floor(_aStacks.length - 1)].getPos().y - _aStacks[0].getPos().y);
+
+        createjs.Tween.get(_oContainerStack).to({
+            scaleX: fZoom,
+            scaleY: fZoom,
+            y: fPosY
+        }, MS_TIME_ZOOM_OUT, createjs.Ease.quartOut);
+    };
+
+    this.gameOver = function() {
+        _iGameState = STATE_FINISH;
+        _oCurrentStack.fallEffect();
+        this.zoomOutContainerStacks();
+        this.visibleAllStacks();
+
+        if (_iScore > s_iBestScore) {
+            s_iBestScore = _iScore;
+            saveItem("box_best_score", _iScore);
+        }
+
+        // LA CIUDAD: cada torre de 5+ pisos se queda como un edificio
+        // mas en la ciudad del jugador (se ve en el menu principal).
+        try {
+            if (_iStacksPlaced >= 5) {
+                var aCiudad = [];
+                try { aCiudad = JSON.parse(getItem("box_ciudad") || "[]"); } catch (eCiu) { aCiudad = []; }
+                if (!Array.isArray(aCiudad)) { aCiudad = []; }
+                aCiudad.push({ p: _iStacksPlaced, s: getItem("box_skin") || "clasico", t: Date.now() });
+                while (aCiudad.length > 30) { aCiudad.shift(); }
+                saveItem("box_ciudad", JSON.stringify(aCiudad));
+            }
+        } catch (eCiu2) {}
+        // NIVEL DEL TREPADOR: los pisos de la partida se suman a su carrera
+        try {
+            var iTotTr = parseInt(getItem("box_trep_total") || "0", 10); if (isNaN(iTotTr)) iTotTr = 0;
+            saveItem("box_trep_total", String(iTotTr + _iStacksPlaced));
+        } catch (eTr) {}
+        try { window.__enPartida = false; } catch (e) {}
+
+        // V3: cada punto de la partida se convierte en monedas
+        var iEarn = _iScore - _iCoinsBanked;
+        if (iEarn > 0) {
+            addCoins(iEarn);
+            _iCoinsBanked = _iScore;
+        }
+        var aObjDone = getObjDone();
+        var iObjBonus = 0;
+        for (var oi = 0; oi < OBJECTIVES.length; oi++) {
+            if (aObjDone.indexOf(OBJECTIVES[oi].id) === -1 && OBJECTIVES[oi].test(_iScore, _iLevel)) {
+                aObjDone.push(OBJECTIVES[oi].id);
+                iObjBonus += OBJECTIVES[oi].reward;
+            }
+        }
+        if (iObjBonus > 0) {
+            saveItem("box_obj_done", JSON.stringify(aObjDone));
+            addCoins(iObjBonus);
+        }
+        _oInterface.refreshCoinsHud(getCoins());
+        if (_oDroneFx) {
+            _oDroneFx.visible = false;
+        }
+
+        playSound("game_over", 1, false);
+        _oInterface.createWinPanel(_iScore);
+		gradle.event('game_over');
+    };
+
+    this.onMouseDown = function() {
+        if (_iGameState !== STATE_PLAY || Date.now() < _iReanudarEn) {
+            return;
+        }
+        var oPlacedStack = _oCurrentStack;
+        _oCurrentStack.updateEdgesPosition();
+        var oResult = s_oGame.intersectionPointsStacks(_oPrevStack, _oCurrentStack);
+        if (oResult.result === false) {
+            s_oGame.gameOver();
+            return;
+        }
+
+        s_oGame.nextColorGradient();
+        s_oGame.moveContainerStack();
+        _oCurrentStack.updateSize();
+        _oCurrentStack.cacheStack();
+        s_oGame.changeDirStack();
+        s_oGame.createNewStack(_oCurrentStack.getEdges(), oResult.point, oResult.cut);
+        s_oGame.addScore(1);
+        _iStacksPlaced++;
+
+        if (!oResult.cut) {
+            _iPerfectCombo++;
+            if (_iPerfectCombo >= 2) {
+                s_oGame.addScore(_iPerfectCombo - 1);
+            }
+            if (oPlacedStack && oPlacedStack.setPerfectFloor) {
+                oPlacedStack.setPerfectFloor();
+                if (oPlacedStack.celebrarPerfecto) {
+                    try { oPlacedStack.celebrarPerfecto(); } catch (e) {}
+                }
+                if (window.onPerfectWindowCelebration) {
+                    try { window.onPerfectWindowCelebration(oPlacedStack); } catch (e) {}
+                }
+            }
+            var oAccP = getAccesorioDef();
+            if (oAccP.monedasPerfecto) {
+                setCoins(getCoins() + oAccP.monedasPerfecto);
+            }
+            if (oAccP.comboDoble) {
+                _iPerfectCombo++;
+            }
+            _bLentoNivel = false;
+        } else {
+            _iPerfectCombo = 0;
+            // cortaste feo: hay chance de que se le resbale y caiga unos pisos
+            if (_iStacksPlaced > 3 && Math.random() < 0.5) {
+                s_oGame.resbalarTrepador();
+            }
+        }
+        if (oPlacedStack && oPlacedStack.golpeAterrizar) {
+            oPlacedStack.golpeAterrizar(oResult.cut ? 0.6 : 1);
+        }
+        s_oGame.pasarAzotea(oPlacedStack);
+        s_oGame.subirTrepador(oPlacedStack, !oResult.cut);
+        s_oGame.animPerfectText(oResult.cut);
+
+        if (_iStacksPlaced % STACKS_PER_LEVEL === 0) {
+            if (getAccesorioDef().lentoNivel) { _bLentoNivel = true; }
+            _iLevel++;
+            var iBonus = _iLevel * LEVEL_BONUS_PER_LEVEL;
+            addCoins(iBonus);
+        }
+        _oInterface.refreshLevelHud(_iLevel, _iStacksPlaced % STACKS_PER_LEVEL);
+        _oInterface.refreshCoinsHud(getCoins() + (_iScore - _iCoinsBanked));
+        s_oGame.checkVisibleStack();
+    };
+
+    this.animPerfectText = function(bVal) {
+        if (!bVal) {
+            if (_iPerfectCombo >= 2) {
+                _oInterface.animPerfectText(TEXT_COMBO + _iPerfectCombo);
+            } else {
+                _oInterface.animPerfectText();
+            }
+        }
+    };
+
+    this.getContinuesLeft = function() {
+        return MAX_CONTINUES_PER_GAME + getExtraContinues() - _iContinuesUsed;
+    };
+
+    this.onContinue = function() {
+        if (_iGameState !== STATE_FINISH || this.getContinuesLeft() <= 0) {
+            return;
+        }
+        _iContinuesUsed++;
+
+        if (_aStacks.length > 0 && _aStacks[_aStacks.length - 1] === _oCurrentStack) {
+            _aStacks.pop();
+        }
+
+        // El bloque de reemplazo nace por EXACTAMENTE el mismo camino que usa
+        // una jugada normal, con corte cero. Antes se armaba aqui a mano, con
+        // otra convencion de bordes, y el sitio donde encajaba de verdad no
+        // coincidia con donde se veia: parecia encima y perdias igual.
+        _oCurrentStack = _oPrevStack;
+        _oOffset.x = 0;
+        _oOffset.y = 0;
+        this.nextColorGradient();
+        this.createNewStack(_oPrevStack.getEdges(), { x: 0, y: 0 }, true, true);
+
+        createjs.Tween.get(_oContainerStack, {
+            override: true
+        }).to({
+            scaleX: 1,
+            scaleY: 1,
+            y: _iContainerY
+        }, MS_TIME_ZOOM_OUT, createjs.Ease.quartOut);
+
+        _iPerfectCombo = 0;
+        _iGameState = STATE_PLAY;
+        _iReanudarEn = Date.now() + MS_PAUSA_TRAS_SEGUIR;
+    };
+
+    this.nextColorGradient = function() {
+        _iColorPos++;
+        _iBgColorPos++;
+        if (_iColorPos === COLOR_GRADIENTS_STACKS.length) {
+            _iColorPos = 0;
+        }
+        if (_iBgColorPos === COLOR_GRADIENTS_STACKS.length) {
+            _iBgColorPos = 0;
+        }
+        _oBg.graphics.clear();
+        _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[_iBgColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).endFill();
+        _oBg.updateCache();
+    };
+
+    this.checkVisibleStack = function() {
+        for (var i = _iStartCheckStack; i < _aStacks.length; i++) {
+            if (_aStacks[i].isVisible()) {
+                var oPosLocal = _aStacks[i].getPosLocal();
+                if (oPosLocal.y > CANVAS_HEIGHT) {
+                    _aStacks[i].setVisible(false);
+                    _iStartCheckStack = i;
+                    break;
+                }
+            }
+        }
+    };
+
+    this.visibleAllStacks = function() {
+        for (var i = 0; i < _aStacks.length; i++) {
+            _aStacks[i].setVisible(true);
+        }
+    };
+
+    this.addScore = function(iVal) {
+        _iScore += iVal;
+        _oInterface.refreshScoreText(_iScore);
+        _oInterface.floatScore(iVal);
+        _oInterface.refreshCoinsHud(getCoins() + (_iScore - _iCoinsBanked));
+        if (_iScore > s_iBestScore) {
+            _oInterface.refreshBestScore(_iScore, true);
+        }
+    };
+
+    this.intersectionPointsStacks = function(oPrevStack, oCurrentStack) {
+        var iSidesEdges = 1;
+        if (oCurrentStack.getDirID() === LEFT_UP || oCurrentStack.getDirID() === RIGHT_DOWN) {
+            iSidesEdges = 0;
+        }
+        var aPrevStackEdges;
+        var aCurrentStackEdges;
+        var aCurrentStackSpecularEdges;
+        var oResultRight;
+        var oResultLeft;
+
+        if (iSidesEdges === 0) {
+            aPrevStackEdges = oPrevStack.getLeftDownAndRightUpEdges();
+            aCurrentStackEdges = oCurrentStack.getLeftDownAndRightUpEdges();
+            aCurrentStackSpecularEdges = oCurrentStack.getLeftUpAndRightDownEdges();
+            oResultRight = this.checkIntersectionPoint(aPrevStackEdges[0], aCurrentStackEdges[0]);
+            oResultLeft = this.checkIntersectionPoint(aPrevStackEdges[1], aCurrentStackEdges[1]);
+        } else {
+            aPrevStackEdges = oPrevStack.getLeftUpAndRightDownEdges();
+            aCurrentStackEdges = oCurrentStack.getLeftUpAndRightDownEdges();
+            aCurrentStackSpecularEdges = oCurrentStack.getLeftDownAndRightUpEdges();
+            oResultRight = this.checkIntersectionPoint(aPrevStackEdges[0], aCurrentStackEdges[0]);
+            oResultLeft = this.checkIntersectionPoint(aPrevStackEdges[1], aCurrentStackEdges[1]);
+        }
+
+        if (oResultLeft.result === 0 || oResultLeft.result === 1 || oResultRight.result === 0 || oResultRight.result === 1) {
+            return {
+                result: false
+            };
+        }
+
+        var iCutDimRightPointAX = aCurrentStackEdges[0].getPointA().getX() - oResultRight.vec1.getX();
+        var iCutDimLeftPointAX = aCurrentStackEdges[1].getPointA().getX() - oResultLeft.vec1.getX();
+        var iCutDimRightPointAY = aCurrentStackEdges[0].getPointA().getY() - oResultRight.vec1.getY();
+        var iCutDimLeftPointAY = aCurrentStackEdges[1].getPointA().getY() - oResultLeft.vec1.getY();
+
+        var iCutDimRightPointBX = aCurrentStackEdges[0].getPointB().getX() - oResultRight.vec2.getX();
+        var iCutDimLeftPointBX = aCurrentStackEdges[1].getPointB().getX() - oResultLeft.vec2.getX();
+        var iCutDimRightPointBY = aCurrentStackEdges[0].getPointB().getY() - oResultRight.vec2.getY();
+        var iCutDimLeftPointBY = aCurrentStackEdges[1].getPointB().getY() - oResultLeft.vec2.getY();
+
+        var oPointOffset = {
+            x: 0,
+            y: 0
+        };
+        var bCut = false;
+        var oStartCut;
+        var oPointCut;
+        var bRightEdgeCollision = false;
+
+        if (iSidesEdges === 0) {
+            if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) { //RIGHT
+                oPointOffset = {
+                    x: iCutDimRightPointAX,
+                    y: iCutDimRightPointAY
+                };
+                if (Math.abs(iCutDimRightPointAX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointBX) > PERFECT_RANGE) { //RIGHT
+                    bRightEdgeCollision = true;
+
+                    oStartCut = aCurrentStackSpecularEdges[1];
+
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[1].getPointB().getX(), aCurrentStackSpecularEdges[1].getPointB().getY(),
+                        aCurrentStackSpecularEdges[1].getPointA().getX(), aCurrentStackSpecularEdges[1].getPointA().getY(), aCurrentStackSpecularEdges[1].getInfo());
+
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[0],
+                        left: aCurrentStackEdges[1],
+                        distance: aCurrentStackSpecularEdges[1],
+                        point1: {
+                            x: iCutDimRightPointAX,
+                            y: iCutDimRightPointAY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointBX,
+                            y: iCutDimLeftPointBY
+                        }
+                    });
+                    bCut = true;
+                }
+
+            } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+
+                oPointOffset = {
+                    x: iCutDimLeftPointAX,
+                    y: iCutDimLeftPointAY
+                };
+                if (Math.abs(iCutDimRightPointBX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointAX) > PERFECT_RANGE) {
+                    oStartCut = aCurrentStackSpecularEdges[0];
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[0].getPointB().getX(), aCurrentStackSpecularEdges[0].getPointB().getY(),
+                        aCurrentStackSpecularEdges[0].getPointA().getX(), aCurrentStackSpecularEdges[0].getPointA().getY(), aCurrentStackSpecularEdges[0].getInfo());
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[1],
+                        left: aCurrentStackEdges[0],
+                        distance: aCurrentStackSpecularEdges[0],
+                        point1: {
+                            x: iCutDimRightPointBX,
+                            y: iCutDimRightPointBY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointAX,
+                            y: iCutDimLeftPointAY
+                        }
+                    });
+                    bCut = true;
+                }
+            }
+        } else {
+            if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) { //LEFT
+                oPointOffset = {
+                    x: iCutDimLeftPointBX,
+                    y: iCutDimLeftPointBY
+                };
+                if (Math.abs(iCutDimRightPointAX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointBX) > PERFECT_RANGE) {
+                    oStartCut = aCurrentStackSpecularEdges[0];
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[0].getPointB().getX(), aCurrentStackSpecularEdges[0].getPointB().getY(),
+                        aCurrentStackSpecularEdges[0].getPointA().getX(), aCurrentStackSpecularEdges[0].getPointA().getY(), aCurrentStackSpecularEdges[0].getInfo());
+
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[0],
+                        left: aCurrentStackEdges[1],
+                        distance: aCurrentStackSpecularEdges[0],
+                        point1: {
+                            x: iCutDimRightPointAX,
+                            y: iCutDimRightPointAY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointBX,
+                            y: iCutDimLeftPointBY
+                        }
+                    });
+
+                    bCut = true;
+                }
+            } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+                bRightEdgeCollision = true;
+                oPointOffset = {
+                    x: iCutDimRightPointBX,
+                    y: iCutDimRightPointBY
+                };
+                if (Math.abs(iCutDimRightPointBX) > PERFECT_RANGE && Math.abs(iCutDimLeftPointAX) > PERFECT_RANGE) {
+                    oPointCut = new CEdge(aCurrentStackSpecularEdges[1].getPointB().getX(), aCurrentStackSpecularEdges[1].getPointB().getY(),
+                        aCurrentStackSpecularEdges[1].getPointA().getX(), aCurrentStackSpecularEdges[1].getPointA().getY(), aCurrentStackSpecularEdges[1].getInfo());
+
+                    oStartCut = aCurrentStackSpecularEdges[1];
+                    this.newEdgesPosition({
+                        right: aCurrentStackEdges[1],
+                        left: aCurrentStackEdges[0],
+                        distance: aCurrentStackSpecularEdges[1],
+                        point1: {
+                            x: iCutDimRightPointBX,
+                            y: iCutDimRightPointBY
+                        },
+                        point2: {
+                            x: iCutDimLeftPointAX,
+                            y: iCutDimLeftPointAY
+                        }
+                    });
+
+                    bCut = true;
+                }
+            }
+        }
+
+        if (bCut) {
+            this.cutStack(oStartCut, oPointCut, oPointOffset, bRightEdgeCollision);
+        }
+
+
+        return {
+            result: true,
+            point: oPointOffset,
+            cut: bCut
+        };
+    };
+
+    this.cutStack = function(oStartEdge, oPointsCut, oPointOffset, bRightCol) {
+        var aEdges = new Array();
+
+        switch (_oCurrentStack.getDirID()) {
+            case 0:
+            case 3:
+                if (bRightCol) {
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                } else {
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                }
+                break;
+            case 1:
+            case 2:
+                if (bRightCol) {
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                } else {
+
+                    aEdges.push(new CEdge(oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY(), oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY()));
+                    aEdges.push(new CEdge(oPointsCut.getPointA().getX(), oPointsCut.getPointA().getY(), oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointB().getX(), oStartEdge.getPointB().getY(), oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY()));
+                    aEdges.push(new CEdge(oStartEdge.getPointA().getX(), oStartEdge.getPointA().getY(), oPointsCut.getPointB().getX(), oPointsCut.getPointB().getY()));
+                }
+                break;
+        }
+
+        var oInfo = {
+            x: _oCurrentStack.getPos().x,
+            y: _oCurrentStack.getPos().y,
+            dir: NO_DIR
+        };
+        if (SHOW_CUT_EDGES) {
+            for (var i = 0; i < aEdges.length; i++) {
+                var oLineDraw = new createjs.Shape();
+                oLineDraw.graphics.beginStroke(DEFAULT_COLOR[i]);
+                oLineDraw.graphics.setStrokeStyle(LINES_WIDTH);
+                oLineDraw.graphics.moveTo(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY());
+                oLineDraw.graphics.lineTo(aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY());
+
+                var oCircle1 = new createjs.Shape();
+                oCircle1.graphics.beginFill("#fff").drawCircle(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), 10);
+
+                var oCircle2 = new createjs.Shape();
+                oCircle2.graphics.beginFill("#000").drawCircle(aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(), 10);
+
+                _oContainerStack.addChild(oLineDraw, oCircle2, oCircle1);
+
+            }
+        }
+
+        var oCutStack = this.createStack(aEdges, {
+            x: 0,
+            y: 0
+        }, oInfo, _oCurrentStack.getColor());
+
+        if (oPointOffset.x < 0 && oPointOffset.y < 0) {
+            oCutStack.setChildIndex(0);
+        } else if (oPointOffset.x > 0 && oPointOffset.y < 0) {
+            oCutStack.setChildIndex(0);
+        }
+        oCutStack.fallEffect();
+    };
+
+    this.newEdgesPosition = function(oEdgesMod) {
+        oEdgesMod.right.set(oEdgesMod.right.getPointA().getX() - oEdgesMod.point1.x,
+            oEdgesMod.right.getPointA().getY() - oEdgesMod.point1.y, oEdgesMod.right.getPointB().getX(),
+            oEdgesMod.right.getPointB().getY());
+
+        oEdgesMod.left.set(oEdgesMod.left.getPointA().getX(), oEdgesMod.left.getPointA().getY(),
+            oEdgesMod.left.getPointB().getX() - oEdgesMod.point2.x, oEdgesMod.left.getPointB().getY() - oEdgesMod.point2.y);
+
+        oEdgesMod.distance.set(oEdgesMod.left.getPointB().getX(), oEdgesMod.left.getPointB().getY(),
+            oEdgesMod.right.getPointA().getX(), oEdgesMod.right.getPointA().getY());
+    };
+
+    this.checkIntersectionPoint = function(oPrevEdge, oCurentEdge) {
+        var iRegOffsetHalf = 0;
+        var oVec1 = new CVector2(0, 0);
+        var oVec2 = new CVector2(0, 0);
+        var oPrevEdgeOffset = new CEdge(oPrevEdge.getPointA().getX() + iRegOffsetHalf, oPrevEdge.getPointA().getY() + iRegOffsetHalf,
+            oPrevEdge.getPointB().getX() + iRegOffsetHalf, oPrevEdge.getPointB().getY() + iRegOffsetHalf);
+
+        var iResult = intersect2D_Segments(oPrevEdgeOffset, oCurentEdge, oVec1, oVec2);
+
+        return {
+            vec1: oVec1,
+            vec2: oVec2,
+            result: iResult
+        };
+    };
+
+    this.createNewStack = function(aEdges, oOffset, bCut, bSilencio) {
+        var oInfo;
+        if (!bCut) {
+            playSound("perfect", 1, false);
+            _oCurrentStack.perfectPosition();
+            _oCurrentStack.setPosition(_oPrevStack.getPos().x - _oOffset.x, (_oPrevStack.getPos().y - _oOffset.y) - STACK_DEPTH_SIZE);
+            _oCurrentStack.updateEdgesPosition();
+            oInfo = {
+                x: _oCurrentStack.getPos().x + _oOffset.x - oOffset.x,
+                y: _oCurrentStack.getPos().y - STACK_DEPTH_SIZE + _oOffset.y - oOffset.y,
+                dir: STACKS_START_POSITION[_iStartPos].dir
+            };
+        } else {
+            if (!bSilencio) { playSound("cut", 1, false); }
+            oInfo = {
+                x: _oCurrentStack.getPos().x - oOffset.x,
+                y: _oCurrentStack.getPos().y - STACK_DEPTH_SIZE - oOffset.y,
+                dir: STACKS_START_POSITION[_iStartPos].dir
+            };
+        }
+        _oOffset.x = oOffset.x;
+        _oOffset.y = oOffset.y;
+
+        var oCurrentStack = this.createStack(aEdges, oOffset, oInfo, {
+            line: COLOR_GRADIENTS_STACKS[_iColorPos],
+            plane: COLOR_GRADIENTS_STACKS[_iColorPos],
+            width: LINES_WIDTH,
+            depth: null
+        });
+
+        oCurrentStack.setLimitPosition(this.getLimitPos(oInfo));
+
+        oCurrentStack.setPosition(oCurrentStack.getLimitPosition(3 - _iStartPos).x, oCurrentStack.getLimitPosition(3 - _iStartPos).y);
+        _aStacks.push(oCurrentStack);
+
+        _oPrevStack = _oCurrentStack;
+        _oCurrentStack = oCurrentStack;
+    };
+
+    this.createStack = function(aEdges, oOffset, oInfo, oColor) {
+        var oStackPos = _oCurrentStack.getPos();
+        var aLocalEdges = new Array();
+        for (var i = 0; i < aEdges.length; i++) {
+            aLocalEdges[i] = new CEdge(aEdges[i].getPointA().getX() - oStackPos.x + oOffset.x, aEdges[i].getPointA().getY() - oStackPos.y + oOffset.y,
+                aEdges[i].getPointB().getX() - oStackPos.x + oOffset.x, aEdges[i].getPointB().getY() - oStackPos.y + oOffset.y, START_EDGES_POSITION[i].type);
+        }
+
+        var oStack = new CStack(oInfo, oColor, aLocalEdges, _oContainerStack);
+
+        return oStack;
+    };
+
+    this.changeDirStack = function() {
+        if (_iStartPos === 1) {
+            _iStartPos = 0;
+        } else {
+            _iStartPos++;
+        }
+    };
+
+    this.moveContainerStack = function() {
+        _iContainerY += STACK_DEPTH_SIZE;
+        createjs.Tween.get(_oContainerStack, {
+            override: true
+        }).to({
+            y: _iContainerY
+        }, MS_SCROLL_CONTAINER_STACK, createjs.Ease.cubicOut).call(function() {
+
+        }, null, this);
+    };
+
+    this.getLimitPos = function(oPos) {
+        var aLimitPosition = new Array();
+        for (var i = 0; i < STACKS_LIMIT_POSITION.length; i++) {
+            aLimitPosition.push({
+                x: oPos.x + (DIRECTION_STACKS[i].x * STACKS_DISTANCE_OFFSET),
+                y: oPos.y + (DIRECTION_STACKS[i].y * STACKS_DISTANCE_OFFSET)
+            });
+        }
+        return aLimitPosition;
+    };
+
+
+    this.unload = function() {
+        _bStartGame = false;
+
+        s_oGame.pararVidaVecinos();
+        pararNieveFondo();
+
+        _oInterface.unload();
+
+        s_oStage.removeAllChildren();
+
+        createjs.Tween.removeAllTweens();
+    };
+
+    this.onExit = function() {
+        // V102: al salir a mitad de partida las monedas de los puntos ya
+        // hechos SI se quedan: antes solo se sumaban en gameOver, asi que
+        // el contador de la partida las ensenaba pero al salir se perdian.
+        var iEarnExit = _iScore - _iCoinsBanked;
+        if (iEarnExit > 0) {
+            addCoins(iEarnExit);
+            _iCoinsBanked = _iScore;
+        }
+        $(s_oMain).trigger("end_session");
+        $(s_oMain).trigger("end_level", 1);
+        var oParent = this;
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            $(s_oMain).trigger("show_interlevel_ad");
+            oParent.unload();
+            setVolume("soundtrack", 1);
+            s_oMain.gotoMenu();
+        });
+    };
+
+    this._onStart = function() {
+        _iGameState = STATE_PLAY;
+        setVolume("soundtrack", 0.3);
+    };
+
+    /* V113: el panel de ayuda llama a s_oGame._onExitHelp() al cerrarse y
+       esta funcion NO EXISTIA: el dia que se encendiera el tutorial, el
+       juego se quedaba congelado para siempre. Ahora existe y arranca la
+       partida igual que el boton de empezar. */
+    this._onExitHelp = function() {
+        if (_oInterface && _oInterface.unloadHelpPanel) {
+            try { _oInterface.unloadHelpPanel(); } catch (e) {}
+        }
+        _iGameState = STATE_PLAY;
+        setVolume("soundtrack", 0.3);
+    };
+
+    this.restartGame = function() {
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            ignoreGlobalPause: true,
+            override: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            for (var i = 0; i < _aStacks.length; i++) {
+                _aStacks[i].unload();
+            }
+            _aStacks = new Array();
+            s_oGame.resetContainerStacks();
+            _oPrevStack = null;
+            _oOffset = {
+                x: 0,
+                y: 0
+            };
+            // V102: reiniciar tampoco borra las monedas ya ganadas: se
+            // suman antes de poner el marcador a cero.
+            var iEarnRe = _iScore - _iCoinsBanked;
+            if (iEarnRe > 0) {
+                addCoins(iEarnRe);
+            }
+            _iScore = 0;
+            _iPerfectCombo = 0;
+            _iStacksPlaced = 0;
+            _iContinuesUsed = 0;
+            _iCoinsBanked = 0;
+            _iLevel = 1;
+            /* V113: sin esto, el contador se quedaba en el numero de pisos
+               de la partida anterior y el juego dejaba de ocultar los pisos
+               que ya no se ven: cada reinicio lo ponia mas lento. */
+            _iStartCheckStack = 0;
+            _bLentoNivel = false;
+            _bLadronYaVino = false;
+            _oInterface.refreshScoreText(_iScore);
+            s_oGame.restartColorGrandients();
+            _oAzoteaActual = null;
+            s_oGame.createStartStacks();
+            s_oGame.pasarAzotea(_oPrevStack);
+            s_oGame.startFade();
+            _oInterface.refreshBestScore(s_iBestScore, false);
+            _iGameState = STATE_PLAY;
+        });
+    };
+
+    this.unpause = function(bVal) {
+        _bStartGame = bVal;
+        if (bVal === true) {
+
+        } else {
+
+        }
+    };
+
+    this._onEnd = function() {
+        _oFade.visible = true;
+        createjs.Tween.get(_oFade, {
+            ignoreGlobalPause: true
+        }).to({
+            alpha: 1
+        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+            s_oGame.unload();
+            $(s_oMain).trigger("end_level", 1);
+            $(s_oMain).trigger("end_session");
+            setVolume("soundtrack", 1);
+            s_oMain.gotoMenu();
+        });
+    };
+
+    this._updatePlay = function() {
+        this.moverTrepador();
+        this.moverLadron();
+        if (_bStartGame) {
+            if (Date.now() < _iReanudarEn) {
+                this.updateDroneFx();
+                return;
+            }
+            var iSpeedBonus = Math.floor(_iStacksPlaced / SPEED_UP_EVERY_STACKS);
+            if (iSpeedBonus > SPEED_UP_MAX_BONUS) {
+                iSpeedBonus = SPEED_UP_MAX_BONUS;
+            }
+            // el accesorio puede frenar la pieza (tabaco), y el helado la frena
+            // tambien durante el primer bloque de cada nivel
+            var fMod = (getAccesorioDef().velocidad || 1) * (_bLentoNivel ? 0.75 : 1);
+            _oCurrentStack.update((STACK_VELOCITY + iSpeedBonus) * (window.__v6Speed || 1) * fMod);
+            this.updateDroneFx();
+        }
+    };
+
+
+    this.createDroneFx = function() {
+        // ---- Operador con el control remoto (esquina inferior izquierda) ----
+        _oOperator = new createjs.Container();
+        _oOperator.x = 86;
+        _oOperator.y = CANVAS_HEIGHT - 6;
+        var oOp = new createjs.Shape();
+        var g = oOp.graphics;
+        var _bOperArt = false;
+        // El operario es el personaje que el jugador tenga elegido.
+        // Si ese personaje trae pixel art propio, se usa su imagen;
+        // si no, se dibuja el operario de siempre.
+        var szOpId = getPersonajeActual();
+        var oArtOp = (window.OPER_ART || {})[szOpId];
+        var oTrOp = TRAJES[getTrajeActual()];
+        var bOpTraje = !!(oArtOp && !PIEZAS2T[szOpId] && CUERPOS[szOpId] && oTrOp && getTrajeActual() !== "original"
+            && !(oTrOp.soloNayi && szOpId !== "nayi"));
+        if (PIEZAS2T[szOpId]) {
+            // El operario es el personaje con SU cuerpo de piezas (su
+            // cara y su pelo), posado de pie a la altura del arte (150).
+            var oRefOp2 = {};
+            var oOpImg = crearEscaladorImg(szOpId, oRefOp2);
+            var bOp2 = oRefOp2.b;
+            if (bOp2) {
+                posarEscalador(oRefOp2, { x: 0, y: 0 }, {
+                    manoI: { x: -bOp2.hombro - 3, y: -bOp2.torso + bOp2.brazo1 + bOp2.brazo2 },
+                    manoD: { x: bOp2.hombro + 5, y: -bOp2.torso - bOp2.brazo1 - bOp2.brazo2 + 4 },
+                    pieI:  { x: -bOp2.cadera - 1, y: bOp2.pierna1 + bOp2.pierna2 },
+                    pieD:  { x: bOp2.cadera + 1, y: bOp2.pierna1 + bOp2.pierna2 }
+                }, 0);
+            }
+            if (bOp2) {
+                // Altura calculada del rig (sin medir bitmaps: sus
+                // medidas llegan mal si la imagen aun no ha cargado).
+                var fPiernaOp = bOp2.pierna1 + bOp2.pierna2;
+                var fAltoOp = bOp2.torso + (oRefOp2.P.headH || 37) * (oRefOp2.fK || 1) + fPiernaOp + 4;
+                var fEscOp9 = 150 / fAltoOp;
+                oOpImg.scaleX = oOpImg.scaleY = fEscOp9;
+                oOpImg.x = 0;
+                oOpImg.y = -fPiernaOp * fEscOp9;
+            }
+            _oOperator.addChild(oOpImg);
+            _bOperArt = true;
+        } else if (bOpTraje) {
+            // Con traje puesto, el operario se dibuja con el cuerpo de
+            // vectores y SU ropa: el arte de imagen no admite prendas.
+            var oRefOp = {};
+            var oOpVec = crearEscalador(szOpId, oRefOp);
+            var bOp = oRefOp.b;
+            if (bOp) {
+                // Pose de pie (mano derecha arriba, como con el control):
+                // sin posar, las piezas quedan amontonadas en el origen.
+                posarEscalador(oRefOp, { x: 0, y: 0 }, {
+                    manoI: { x: -bOp.hombro - 3, y: -bOp.torso + bOp.brazo1 + bOp.brazo2 },
+                    manoD: { x: bOp.hombro + 5, y: -bOp.torso - bOp.brazo1 - bOp.brazo2 + 4 },
+                    pieI:  { x: -bOp.cadera - 1, y: bOp.pierna1 + bOp.pierna2 },
+                    pieD:  { x: bOp.cadera + 1, y: bOp.pierna1 + bOp.pierna2 }
+                }, 0);
+            }
+            try {
+                var oBdOp = oOpVec.getBounds();
+                if (!oBdOp || !oBdOp.height) { throw new Error("sin medidas"); }
+                var fEscOp = 150 / oBdOp.height;
+                oOpVec.scaleX = oOpVec.scaleY = fEscOp;
+                oOpVec.x = -(oBdOp.x + oBdOp.width / 2) * fEscOp;
+                oOpVec.y = -(oBdOp.y + oBdOp.height) * fEscOp;
+            } catch (eOpVec) { oOpVec.scaleX = oOpVec.scaleY = 2.6; oOpVec.y = -150; }
+            _oOperator.addChild(oOpVec);
+            _bOperArt = true;
+        } else if (oArtOp) {
+            var imOp = (function(){var _im=new Image();_im.decoding="async";return _im;})();
+            imOp.src = "data:image/png;base64," + oArtOp.b64;
+            var bmOp = new createjs.Bitmap(imOp);
+            bmOp.regX = oArtOp.w * 0.5;
+            bmOp.regY = oArtOp.h;
+            _oOperator.addChild(bmOp);
+            // ya lleva algo en la mano levantada: no le pintamos otro control
+            _bOperArt = true;
+        } else {
+        g.beginFill("#263238").drawRect(-19, -50, 14, 50).drawRect(5, -50, 14, 50); // piernas
+        g.beginFill("#111111").drawRect(-23, -8, 20, 8).drawRect(3, -8, 20, 8); // zapatos
+        g.beginFill("#00ACC1").drawRoundRect(-23, -106, 46, 58, 9); // camisa
+        g.beginFill("#F2C79B").drawRect(16, -98, 27, 11); // brazo
+        g.beginFill("#263238").drawRoundRect(38, -106, 22, 15, 3); // control remoto
+        g.beginFill("#F2C79B").drawCircle(0, -122, 17); // cabeza
+        g.beginFill("#E53935").drawCircle(0, -128, 17); // gorra
+        g.beginFill("#B71C1C").drawRect(0, -132, 30, 7); // visera
+        g.beginFill("#263238").drawRect(-17, -116, 34, 5); // parte baja de la gorra
+        }
+        _oOperator.addChild(oOp);
+        // las ondas salen de la mano que lleva el mando
+        var fSgX = _bOperArt ? 20 : 66, fSgY = _bOperArt ? -126 : -112;
+        var oSig1 = new createjs.Shape();
+        oSig1.graphics.setStrokeStyle(3).beginStroke("#FFFFFF").arc(fSgX, fSgY, 9, -0.9, 0.9);
+        var oSig2 = new createjs.Shape();
+        oSig2.graphics.setStrokeStyle(3).beginStroke("#FFFFFF").arc(fSgX, fSgY, 17, -0.9, 0.9);
+        oSig2.alpha = 0.5;
+        _oOperator.addChild(oSig1, oSig2);
+        createjs.Tween.get(oSig1, { loop: true }).to({ alpha: 0.15 }, 600).to({ alpha: 1 }, 600);
+        createjs.Tween.get(oSig2, { loop: true }).to({ alpha: 1 }, 600).to({ alpha: 0.15 }, 600);
+        createjs.Tween.get(_oOperator, { loop: true }).to({ y: CANVAS_HEIGHT - 12 }, 1400, createjs.Ease.sineInOut).to({ y: CANVAS_HEIGHT - 6 }, 1400, createjs.Ease.sineInOut);
+        s_oStage.addChild(_oOperator);
+
+        // ---- Gancho con UNA sola cuerda (v10: simple y ligero) ----
+        _oDroneFx = new createjs.Container();
+        _oDroneCables = new createjs.Shape();
+        _oDroneFx.addChild(_oDroneCables);
+        _oDrone = new createjs.Container();
+        _oDrone.x = CANVAS_WIDTH / 2;
+        _oDrone.y = -24;
+        _oDroneFx.addChild(_oDrone);
+        s_oStage.addChild(_oDroneFx);
+    };
+
+    this.updateDroneFx = function() {
+        if (!_oDroneFx || !_oCurrentStack) {
+            return;
+        }
+        _oDroneFx.visible = false;   /* V113: sin grua a la vista */
+        // V9: ataque de invisibilidad del jefe (la capa fija __bossHideUntil)
+        if (window.__bossHideUntil) {
+            try { var bHide9 = Date.now() < window.__bossHideUntil; _oCurrentStack.setVisible(!bHide9); if (!bHide9) window.__bossHideUntil = 0; } catch (eHide9) {}
+        }
+        var oPos = _oCurrentStack.getPosLocal();
+        // Geometria real de la pieza (los cortes la achican y la desplazan)
+        var oBlk = null;
+        try {
+            var aLE = _oCurrentStack.getLocalEdges();
+            var aPts = [];
+            for (var ei = 0; ei < aLE.length; ei++) { aPts.push(aLE[ei].getPointA()); aPts.push(aLE[ei].getPointB()); }
+            var pT = aPts[0], pB = aPts[0], pL = aPts[0], pR = aPts[0];
+            for (var pi = 1; pi < aPts.length; pi++) { var pp = aPts[pi]; if (pp.getY() < pT.getY()) pT = pp; if (pp.getY() > pB.getY()) pB = pp; if (pp.getX() < pL.getX()) pL = pp; if (pp.getX() > pR.getX()) pR = pp; }
+            var cX10 = oPos.x + (pT.getX() + pB.getX()) / 2, cY10 = oPos.y + (pT.getY() + pB.getY()) / 2;
+            var mkP10 = function (lx, ly) { return { x: cX10 + (oPos.x + lx - cX10) * 0.88, y: cY10 + (oPos.y + ly - cY10) * 0.88 }; };
+            oBlk = { cx: cX10, cy: cY10, topX: oPos.x + pT.getX(), topY: oPos.y + pT.getY(), w: Math.abs(pR.getX() - pL.getX()),
+                pts: [ mkP10(pL.getX(), pL.getY()), mkP10((pT.getX() + pL.getX()) / 2, (pT.getY() + pL.getY()) / 2), mkP10((pT.getX() + pR.getX()) / 2, (pT.getY() + pR.getY()) / 2), mkP10(pR.getX(), pR.getY()) ] };
+        } catch (eBlk) { oBlk = null; }
+        window.__v10Geom = oBlk;
+        window.__v9Geom = oBlk;
+        /* V113: GANCHO Y CABLE DE LA GRUA RETIRADOS (a peticion).
+           Se dibujaban con la posicion ya convertida a pixeles de pantalla
+           pero DENTRO del escenario, que vuelve a aplicar su zoom: en
+           GRAFICOS MEDIO el gancho salia 30 px a la izquierda y 95 px
+           arriba del bloque, y en BAJO 49 px y 149 px. Quedaba colgando.
+           La geometria del bloque se sigue publicando arriba porque la
+           usan los efectos del jefe; aqui solo se deja de dibujar. */
+        _oDroneCables.graphics.clear();
+    };
+
+    this.update = function() {
+
+        switch (_iGameState) {
+            case STATE_INIT:
+
+                break;
+            case STATE_PLAY:
+                this._updatePlay();
+                break;
+            case STATE_FINISH:
+
+                break;
+            case STATE_PAUSE:
+
+                break;
+        }
+    };
+
+    s_oGame = this;
+
+    STACK_VELOCITY = oData.stack_velocity;
+    NUM_LEVEL_FOR_ADS = oData.num_levels_for_ads;
+
+
+    this._init();
+}
+
+var s_oGame;
+/* ==== classes/CInterface.js ==== */
+
+/* ==== V104b: boton cristal compacto a juego con el HUD ====
+   Baldosa redondeada semitransparente, borde claro, icono vectorial
+   con acento de color y etiqueta pequena. API compatible con
+   CGfxButton/CToggle: addEventListener, setPosition, setActive,
+   unload, getButton. */
+function CBotonCristal(iXPos, iYPos, szTipo, szEtiqueta, szAcento, bActivo, oParentContainer) {
+    var _aCbCompleted = new Array();
+    var _aCbOwner = new Array();
+    var _oButton = null;
+    var _oIcono = null;
+    var _bActivo = (bActivo !== false);
+    var ANCHO = 92, ALTO = 104;
+
+    function dibujarIcono() {
+        var g = _oIcono.graphics;
+        g.clear();
+        var c = szAcento;
+        if (szTipo === "sonido") {
+            var col = _bActivo ? c : "rgba(255,255,255,0.45)";
+            // bocina
+            g.beginFill(col)
+                .moveTo(-22, -26).lineTo(-12, -26).lineTo(2, -38)
+                .lineTo(2, -2).lineTo(-12, -14).lineTo(-22, -14)
+                .closePath().endFill();
+            if (_bActivo) {
+                g.setStrokeStyle(4.5, "round")
+                    .beginStroke(col)
+                    .arc(6, -20, 11, -0.9, 0.9)
+                    .endStroke();
+                g.setStrokeStyle(4.5, "round")
+                    .beginStroke(col)
+                    .arc(6, -20, 19, -0.9, 0.9)
+                    .endStroke();
+            } else {
+                g.setStrokeStyle(5, "round")
+                    .beginStroke("#FF8A7A")
+                    .moveTo(10, -32).lineTo(26, -8)
+                    .moveTo(26, -32).lineTo(10, -8)
+                    .endStroke();
+            }
+        } else if (szTipo === "repetir") {
+            // flecha circular
+            g.setStrokeStyle(7, "round")
+                .beginStroke(c)
+                .arc(0, -20, 17, -2.35, 1.15)
+                .endStroke();
+            g.beginFill(c)
+                .moveTo(-19, -42).lineTo(-4, -40).lineTo(-13, -27)
+                .closePath().endFill();
+        } else { // salir (X)
+            g.setStrokeStyle(8, "round")
+                .beginStroke(c)
+                .moveTo(-14, -34).lineTo(14, -6)
+                .moveTo(14, -34).lineTo(-14, -6)
+                .endStroke();
+        }
+    }
+
+    this._init = function() {
+        _oButton = new createjs.Container();
+        _oButton.x = iXPos;
+        _oButton.y = iYPos;
+        if (!s_bMobile) { _oButton.cursor = "pointer"; }
+
+        var oTile = new createjs.Shape();
+        oTile.graphics.beginFill("rgba(10,32,52,0.48)")
+            .drawRoundRect(-ANCHO / 2, -ALTO / 2, ANCHO, ALTO, 26).endFill();
+        oTile.graphics.setStrokeStyle(2)
+            .beginStroke("rgba(255,255,255,0.38)")
+            .drawRoundRect(-ANCHO / 2, -ALTO / 2, ANCHO, ALTO, 26).endStroke();
+        oTile.graphics.beginFill("rgba(255,255,255,0.10)")
+            .drawRoundRect(-ANCHO / 2 + 7, -ALTO / 2 + 6, ANCHO - 14, 34, 18).endFill();
+        _oButton.addChild(oTile);
+
+        _oIcono = new createjs.Shape();
+        _oButton.addChild(_oIcono);
+        dibujarIcono();
+
+        var oSombra = new createjs.Text(szEtiqueta, "16px " + FONT_GAME, "rgba(6,24,40,0.9)");
+        oSombra.textAlign = "center";
+        oSombra.textBaseline = "middle";
+        oSombra.outline = 3;
+        oSombra.y = 32;
+        _oButton.addChild(oSombra);
+        var oTexto = new createjs.Text(szEtiqueta, "16px " + FONT_GAME, "#FFFFFF");
+        oTexto.textAlign = "center";
+        oTexto.textBaseline = "middle";
+        oTexto.y = 32;
+        _oButton.addChild(oTexto);
+
+        // area tactil comoda en movil (toda la baldosa)
+        var oHit = new createjs.Shape();
+        oHit.graphics.beginFill("rgba(0,0,0,0.01)")
+            .drawRoundRect(-ANCHO / 2 - 4, -ALTO / 2 - 4, ANCHO + 8, ALTO + 8, 28);
+        _oButton.hitArea = oHit;
+
+        var oSelf = this;
+        _oButton.on("mousedown", function() { oSelf.buttonDown(); });
+        _oButton.on("pressup", function() { oSelf.buttonRelease(); });
+        oParentContainer.addChild(_oButton);
+    };
+
+    this.addEventListener = function(iEvent, cbCompleted, cbOwner) {
+        _aCbCompleted[iEvent] = cbCompleted;
+        _aCbOwner[iEvent] = cbOwner;
+    };
+    this.setPosition = function(iX, iY) { _oButton.x = iX; _oButton.y = iY; };
+    this.setVisible = function(b) { _oButton.visible = b; };
+    this.getButton = function() { return _oButton; };
+    this.getButtonImage = function() { return _oButton; };
+    this.setActive = function(bActivo) { _bActivo = !!bActivo; dibujarIcono(); };
+    this.buttonDown = function() {
+        _oButton.scaleX = 0.92;
+        _oButton.scaleY = 0.92;
+        if (_aCbCompleted[ON_MOUSE_DOWN]) {
+            _aCbCompleted[ON_MOUSE_DOWN].call(_aCbOwner[ON_MOUSE_DOWN]);
+        }
+    };
+    this.buttonRelease = function() {
+        _oButton.scaleX = 1;
+        _oButton.scaleY = 1;
+        playSound("click", 1, false);
+        if (szTipo === "sonido") {
+            _bActivo = !_bActivo;
+            dibujarIcono();
+        }
+        if (_aCbCompleted[ON_MOUSE_UP]) {
+            _aCbCompleted[ON_MOUSE_UP].call(_aCbOwner[ON_MOUSE_UP], _bActivo);
+        }
+    };
+    this.unload = function() {
+        _oButton.removeAllEventListeners();
+        if (_oButton.parent) { _oButton.parent.removeChild(_oButton); }
+    };
+
+    this._init();
+    return this;
+}
+
+function CInterface(iPlayerTeam, iOpponentTeam) {
+    var _pStartPosAudio;
+    var _pStartPosExit;
+    var _pStartPosRestart;
+    var _pStartPosFullscreen;
+
+    var _oButExit;
+    var _oButRestart;
+    var _oButStart;
+    var _oHitArea;
+    var _oHelpPanel;
+    var _oAudioToggle;
+    var _oLosePanel;
+    var _oWinPanel;
+    var _oScoreBoard;
+    var _oController;
+    var _oPerfectText;
+    var _oPause;
+    var _oTxtStart;   /* V113 */
+    var _oLevelBoard;
+    var _oCoinText;
+    var _oCoinTextStroke;
+    var _oLevelText;
+    var _oLevelTextStroke;
+    var _oButFullscreen;
+    var _fRequestFullScreen = null;
+    var _fCancelFullScreen = null;
+
+    this._init = function() {
+
+        // V104b: botones cristal compactos a juego con el HUD
+        // (sonido / repetir / salir), a la derecha de la barra.
+        _pStartPosAudio = { x: 568, y: 64 };
+        _pStartPosRestart = { x: 672, y: 64 };
+        _pStartPosExit = { x: 776, y: 64 };
+
+        _oButExit = new CBotonCristal(_pStartPosExit.x, _pStartPosExit.y,
+            "salir", "SALIR", "#FF9A8A", true, s_oStage);
+        _oButExit.addEventListener(ON_MOUSE_UP, this._onExit, this);
+
+        _oButRestart = new CBotonCristal(_pStartPosRestart.x, _pStartPosRestart.y,
+            "repetir", "REPETIR", "#57E389", true, s_oStage);
+        _oButRestart.addEventListener(ON_MOUSE_UP, this._onRestart, this);
+
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            _oAudioToggle = new CBotonCristal(_pStartPosAudio.x, _pStartPosAudio.y,
+                "sonido", "SONIDO", "#FFD94A", s_bAudioActive, s_oStage);
+            _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
+        }
+
+       
