@@ -1,0 +1,34 @@
+{
+ "wasm": {
+  "parts": [
+   "wasm-00.txt",
+   "wasm-01.txt",
+   "wasm-02.txt",
+   "wasm-03.txt"
+  ],
+  "gzip": true,
+  "size": 43699190
+ },
+ "pck": {
+  "parts": [
+   "pck-00.txt",
+   "pck-01.txt",
+   "pck-02.txt",
+   "pck-03.txt",
+   "pck-04.txt",
+   "pck-05.txt",
+   "pck-06.txt",
+   "pck-07.txt",
+   "pck-08.txt",
+   "pck-09.txt",
+   "pck-10.txt",
+   "pck-11.txt",
+   "pck-12.txt",
+   "pck-13.txt",
+   "pck-14.txt",
+   "pck-15.txt"
+  ],
+  "gzip": true,
+  "size": 48587440
+ }
+}
