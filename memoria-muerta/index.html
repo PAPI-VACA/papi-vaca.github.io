@@ -120,18 +120,35 @@ body {
     for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
     return bytes;
   }
+  async function assembleOnce(kind, attempt){
+    const info = MANIFEST[kind];
+    const suffix = attempt === 0 ? '?v=230ca0211c' : '?v=230ca0211c&r=' + attempt + '-' + Date.now();
+    const texts = await Promise.all(info.parts.map(async p=>{
+      const r = await fetch(p + suffix, attempt === 0 ? undefined : {cache:'no-store'});
+      if(!r.ok) throw new Error('No cargo '+p);
+      return r.text();
+    }));
+    const gz = b64ToBytes(texts.join(''));
+    let buf;
+    if(!info.gzip) buf = gz.buffer;
+    else {
+      const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+      buf = await new Response(stream).arrayBuffer();
+    }
+    if(info.size && buf.byteLength !== info.size)
+      throw new Error(kind+' tamano '+buf.byteLength+' != '+info.size);
+    return buf;
+  }
   async function assemble(kind){
     if(cache[kind]) return cache[kind];
     cache[kind] = (async()=>{
-      const info = MANIFEST[kind];
-      const texts = await Promise.all(info.parts.map(async p=>{
-        const r = await fetch(p + '?v=230ca0211c'); if(!r.ok) throw new Error('No cargo '+p);
-        return r.text();
-      }));
-      const gz = b64ToBytes(texts.join(''));
-      if(!info.gzip) return gz.buffer;
-      const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
-      return await new Response(stream).arrayBuffer();
+      let lastErr;
+      for(let attempt=0; attempt<4; attempt++){
+        try { return await assembleOnce(kind, attempt); }
+        catch(e){ lastErr = e; await new Promise(r=>setTimeout(r, 1500*(attempt+1))); }
+      }
+      delete cache[kind];
+      throw lastErr;
     })();
     return cache[kind];
   }
