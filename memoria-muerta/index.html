@@ -113,7 +113,7 @@ body {
 <script>
 // Memoria Muerta en GitHub Pages: wasm/pck en trozos base64 (gzip); se reensamblan en memoria.
 (function(){
-  const MANIFEST = {"wasm": {"parts": ["wasm-00.txt", "wasm-01.txt", "wasm-02.txt", "wasm-03.txt"], "gzip": true, "size": 43699190}, "pck": {"parts": ["pck-00.txt", "pck-01.txt", "pck-02.txt", "pck-03.txt", "pck-04.txt", "pck-05.txt", "pck-06.txt", "pck-07.txt", "pck-08.txt", "pck-09.txt", "pck-10.txt", "pck-11.txt", "pck-12.txt", "pck-13.txt", "pck-14.txt", "pck-15.txt"], "gzip": true, "size": 48625120}};
+  const MANIFEST = {"wasm": {"parts": ["wasm-00.txt", "wasm-01.txt", "wasm-02.txt", "wasm-03.txt"], "gzip": true, "size": 43699190}, "pck": {"parts": ["pck-00.txt", "pck-01.txt", "pck-02.txt", "pck-03.txt", "pck-04.txt", "pck-05.txt", "pck-06.txt", "pck-07.txt", "pck-08.txt", "pck-09.txt", "pck-10.txt", "pck-11.txt", "pck-12.txt", "pck-13.txt", "pck-14.txt", "pck-15.txt"], "gzip": true, "size": 48630464}};
   const cache = {};
   function b64ToBytes(b64){
     const bin = atob(b64); const bytes = new Uint8Array(bin.length);
@@ -125,7 +125,7 @@ body {
     // Reintentos con cache-busting: si Pages/CDN aun propaga y mezcla trozos
     // de dos versiones, el gzip no decodifica (Safari: "Failed to Decode
     // Data."). Re-descargar sin cache suele traer ya la version nueva.
-    const suffix = attempt === 0 ? '?v=76d0e85986' : '?v=76d0e85986&r=' + attempt + '-' + Date.now();
+    const suffix = attempt === 0 ? '?v=e3068af7a7' : '?v=e3068af7a7&r=' + attempt + '-' + Date.now();
     const texts = await Promise.all(info.parts.map(async p=>{
       const r = await fetch(p + suffix, attempt === 0 ? undefined : {cache:'no-store'});
       if(!r.ok) throw new Error('No cargo '+p);
@@ -171,9 +171,9 @@ body {
 })();
 </script>
 
-		<script src="index.js?v=76d0e85986"></script>
+		<script src="index.js?v=e3068af7a7"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48625120,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48630464,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
