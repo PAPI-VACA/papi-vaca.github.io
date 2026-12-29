@@ -150,7 +150,7 @@ body {
   }
   for(const ev of ['pointerup','touchend','click','keydown'])
     window.addEventListener(ev, unlockAudio, {capture:true, passive:true});
-  const MANIFEST = {"wasm": {"parts": ["wasm-00.txt", "wasm-01.txt", "wasm-02.txt", "wasm-03.txt"], "gzip": true, "size": 43699190}, "pck": {"parts": ["pck-00.txt", "pck-01.txt", "pck-02.txt", "pck-03.txt", "pck-04.txt", "pck-05.txt", "pck-06.txt", "pck-07.txt", "pck-08.txt", "pck-09.txt", "pck-10.txt", "pck-11.txt", "pck-12.txt", "pck-13.txt", "pck-14.txt", "pck-15.txt", "pck-16.txt", "pck-17.txt", "pck-18.txt"], "gzip": true, "size": 56486864}};
+  const MANIFEST = {"wasm": {"parts": ["wasm-00.txt", "wasm-01.txt", "wasm-02.txt", "wasm-03.txt"], "gzip": true, "size": 43699190}, "pck": {"parts": ["pck-00.txt", "pck-01.txt", "pck-02.txt", "pck-03.txt", "pck-04.txt", "pck-05.txt", "pck-06.txt", "pck-07.txt", "pck-08.txt", "pck-09.txt", "pck-10.txt", "pck-11.txt", "pck-12.txt", "pck-13.txt", "pck-14.txt", "pck-15.txt", "pck-16.txt", "pck-17.txt", "pck-18.txt"], "gzip": true, "size": 56491280}};
   const cache = {};
   let queue = Promise.resolve();
   function b64Chunk(text){
@@ -160,7 +160,7 @@ body {
   }
   async function assembleOnce(kind, attempt){
     const info = MANIFEST[kind];
-    const suffix = attempt === 0 ? '?v=1db77a491d' : '?v=1db77a491d&r=' + attempt + '-' + Date.now();
+    const suffix = attempt === 0 ? '?v=419c6e7ea1' : '?v=419c6e7ea1&r=' + attempt + '-' + Date.now();
     const opts = attempt === 0 ? undefined : {cache:'no-store'};
     // Prefetch limitado (3 trozos) consumido en orden: memoria acotada.
     const pending = new Map();
@@ -228,9 +228,9 @@ body {
 })();
 </script>
 
-		<script src="index.js?v=1db77a491d"></script>
+		<script src="index.js?v=419c6e7ea1"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":56486864,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":56491280,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
