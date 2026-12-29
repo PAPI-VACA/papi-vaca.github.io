@@ -29,12 +29,9 @@
    "pck-15.txt",
    "pck-16.txt",
    "pck-17.txt",
-   "pck-18.txt",
-   "pck-19.txt",
-   "pck-20.txt",
-   "pck-21.txt"
+   "pck-18.txt"
   ],
   "gzip": true,
-  "size": 64889440
+  "size": 56482144
  }
 }
