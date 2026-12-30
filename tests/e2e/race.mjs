@@ -45,20 +45,23 @@ try {
     tick();
   });
 
-  await page.waitForFunction(() => window.__game.race.racers[0].laps >= 1, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__game.race.racers.find((r) => r.isPlayer).laps >= 1, null, { timeout: 90000 });
   await page.screenshot({ path: 'tmp/race-vuelta.png' });
   await page.waitForFunction(() => window.__game.race.state === 'final', null, { timeout: 180000 });
 
   const final = await page.evaluate(() => {
     const r = window.__game.race;
-    const yo = r.racers[0];
-    return { state: r.state, laps: yo.laps, best: yo.bestLap, tiempos: yo.lapTimes.length, puesto: yo.position };
+    const yo = r.racers.find((x) => x.isPlayer);
+    return { state: r.state, laps: yo.laps, best: yo.bestLap, tiempos: yo.lapTimes.length, puesto: yo.position, corredores: r.racers.length };
   });
   assert.equal(final.state, 'final');
   assert.equal(final.laps, 3);
   assert.equal(final.tiempos, 3);
   assert.ok(final.best > 0, 'no guardó la vuelta rápida');
-  assert.equal(final.puesto, 1);
+  // El puesto depende de cómo le vaya al piloto de pruebas contra los rivales:
+  // lo que se comprueba es que haya carrera y que el puesto sea de los seis.
+  assert.equal(final.corredores, 6);
+  assert.ok(final.puesto >= 1 && final.puesto <= 6, `puesto raro: ${final.puesto}`);
   await page.screenshot({ path: 'tmp/race-final.png' });
   assert.deepEqual(problems, [], 'la consola se quejó');
   console.log(`carrera completa: 3 vueltas, mejor ${final.best.toFixed(2)} s`);
