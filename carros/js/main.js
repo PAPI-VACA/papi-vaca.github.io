@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import { createPerfMonitor } from './perf.js';
 import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
 import { createInput, defaultMap } from './input.js';
-import { buildCar, applyLook, setDetail, CARS, PAINTS } from './carmesh.js';
+import { buildCar, applyLook, setDetail, loadModels, CARS, PAINTS } from './carmesh.js';
 import { BONAO, pointAt, hitWall, nearest } from './track.js';
 import { BONAO_STREETS, BONAO_PLACES } from './bonao.js';
 import { buildCity, buildSky } from './city.js';
@@ -63,6 +63,12 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0x9fc4ff, 0.6);
 fill.position.set(40, 20, -50);
 scene.add(fill);
+
+// Los coches vienen modelados: hay que tenerlos antes de montar la parrilla.
+await loadModels().catch((e) => {
+  document.getElementById('msg').textContent = 'No se pudieron cargar los coches. Revisa la conexión y vuelve a abrir.';
+  throw e;
+});
 
 // La parrilla: cinco rivales y el jugador, que sale el último.
 const RIVAL_LOOKS = [

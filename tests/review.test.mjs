@@ -7,6 +7,7 @@ import { createRace, updateRace, standings } from '../carros/js/race.js';
 import { useItem, tickEffects } from '../carros/js/items.js';
 import { createAudio } from '../carros/js/audio.js';
 import { createPerfMonitor } from '../carros/js/perf.js';
+import './models.mjs';
 import { buildCar, CARS } from '../carros/js/carmesh.js';
 import { buy } from '../carros/js/garage.js';
 import { emptyProfile, loadProfile, SAVE_KEY } from '../carros/js/save.js';
