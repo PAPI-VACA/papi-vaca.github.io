@@ -1,6 +1,8 @@
 // Arranque del juego: escena, bucle y el estado que publican las pruebas.
 import * as THREE from '../vendor/three.module.js';
 import { createPerfMonitor } from './perf.js';
+import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
+import { createInput } from './input.js';
 
 const canvas = document.getElementById('canvas');
 const loadBox = document.getElementById('load');
@@ -25,6 +27,14 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
+// Coche de pega hasta que la Tarea 4 monte el de verdad.
+const placeholder = new THREE.Mesh(
+  new THREE.BoxGeometry(1.8, 0.9, 3.8),
+  new THREE.MeshStandardMaterial({ color: 0xff2e6b, roughness: 0.4, metalness: 0.3 })
+);
+placeholder.position.y = 0.45;
+scene.add(placeholder);
+
 scene.add(new THREE.HemisphereLight(0x2a3550, 0x05070a, 1.1));
 const key = new THREE.DirectionalLight(0xfff0e0, 1.0);
 key.position.set(12, 22, 8);
@@ -40,9 +50,15 @@ function resize() {
 addEventListener('mm-placed', resize);
 resize();
 
+const car = createCar(DEFAULT_SPEC);
+const input = createInput(canvas, {});
+input.attach();
+
 const game = {
-  state: 'menu',
+  state: 'carrera',
   perf,
+  car,
+  input,
   frames: 0,
   version: 1,
   THREE,
@@ -60,6 +76,20 @@ function loop(now) {
   last = now;
   perf.frame(dtMs);
   if (perf.scale !== appliedScale) { appliedScale = perf.scale; resize(); }
+
+  // El coche se mueve con lo que digan los dedos (o el teclado en el PC).
+  stepCar(car, input.read(), DEFAULT_SPEC, dtMs / 1000);
+  placeholder.position.set(car.x, 0.45, car.z);
+  placeholder.rotation.y = car.heading;
+
+  // Cámara detrás y por encima, con retraso; la de verdad llega en la Tarea 5.
+  const back = 11, up = 5.2;
+  const tx = car.x - Math.sin(car.heading) * back;
+  const tz = car.z - Math.cos(car.heading) * back;
+  camera.position.x += (tx - camera.position.x) * Math.min(1, dtMs / 1000 * 6);
+  camera.position.z += (tz - camera.position.z) * Math.min(1, dtMs / 1000 * 6);
+  camera.position.y = up;
+  camera.lookAt(car.x + Math.sin(car.heading) * 6, 1.2, car.z + Math.cos(car.heading) * 6);
 
   game.frames++;
   if (game.frames === 1) loadBox.style.display = 'none';
