@@ -1,6 +1,6 @@
 // La pista en 3D, a partir de la misma línea central por la que se rueda.
 // Todo sale de geometría y de texturas dibujadas aquí: ni un archivo.
-import { pointAt, trackLength } from './track.js';
+import { pointAt, trackLength, inShortcut } from './track.js';
 
 const KERB = 0.95;
 
@@ -34,7 +34,7 @@ export function ribbon(THREE, track, fromLat, toLat, y, { step = 7, uRepeat = 1,
 function wall(THREE, track, lat, height, y = 0) {
   const total = trackLength(track);
   const cuts = Math.max(8, Math.round(total / 7));
-  const pos = [], uv = [], idx = [];
+  const pos = [], uv = [], idx = [], pts = [];
   for (let i = 0; i <= cuts; i++) {
     const along = (i / cuts) * total;
     const p = pointAt(track, along);
@@ -43,7 +43,13 @@ function wall(THREE, track, lat, height, y = 0) {
     pos.push(p.x + rx * l, y, p.z + rz * l);
     pos.push(p.x + rx * l, y + height, p.z + rz * l);
     uv.push(along * 0.08, 0, along * 0.08, 1);
-    if (i < cuts) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    pts.push([p.x + rx * l, p.z + rz * l]);
+  }
+  // Donde sale o entra un atajo no hay barrera.
+  for (let i = 0; i < cuts; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    const abierto = [0, 0.25, 0.5, 0.75, 1].some((t) => inShortcut(track, ax + (bx - ax) * t, az + (bz - az) * t));
+    if (!abierto) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -113,10 +119,12 @@ export function buildTrack(THREE, track, effects = {}) {
     ctx.fillStyle = '#8d8a84'; ctx.fillRect(0, 0, 3, h);
   }, 64, 64, [3, 1]);
   for (const side of [-1, 1]) {
-    group.add(new THREE.Mesh(
+    const barrier = new THREE.Mesh(
       wall(THREE, track, (p) => side * (p.w / 2 + KERB + 0.1), 0.75, 0),
       new THREE.MeshLambertMaterial({ map: wallTex, side: THREE.DoubleSide })
-    ));
+    );
+    barrier.userData.barrier = true;
+    group.add(barrier);
   }
 
   // Atajos: mismo asfalto, con la raya amarilla de "por aquí se puede".
@@ -126,13 +134,13 @@ export function buildTrack(THREE, track, effects = {}) {
     const geo = new THREE.PlaneGeometry(s.w, len);
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.6, metalness: 0.2, color: 0xb9c2d0 }));
     mesh.rotation.x = -Math.PI / 2;
-    mesh.rotation.z = -Math.atan2(dx, dz);
+    mesh.rotation.z = Math.atan2(dx, dz);
     mesh.position.set((s.a.x + s.b.x) / 2, 0.025, (s.a.z + s.b.z) / 2);
     group.add(mesh);
     for (const side of [-1, 1]) {
       const line = new THREE.Mesh(new THREE.PlaneGeometry(0.25, len), new THREE.MeshBasicMaterial({ color: 0xffd21e }));
       line.rotation.x = -Math.PI / 2;
-      line.rotation.z = -Math.atan2(dx, dz);
+      line.rotation.z = Math.atan2(dx, dz);
       const nx = dz / len, nz = -dx / len;
       line.position.set((s.a.x + s.b.x) / 2 + nx * side * s.w / 2, 0.035, (s.a.z + s.b.z) / 2 + nz * side * s.w / 2);
       group.add(line);
@@ -148,8 +156,8 @@ export function buildTrack(THREE, track, effects = {}) {
     }, 128, 32, [6, 1]) })
   );
   grid.rotation.x = -Math.PI / 2;
-  grid.rotation.z = -start.heading;
-  grid.position.set(start.x, 0.045, start.z);
+  grid.rotation.z = start.heading;
+  grid.position.set(start.x, 0.06, start.z);
   group.add(grid);
 
   // Farolas y carteles: lo primero que se apaga cuando el móvil no da más.

@@ -48,6 +48,34 @@ try {
     assert.equal(verdes, 0, `en ${name} el suelo tapa la pista en ${verdes} puntos`);
   }
 
+  // La meta cruza la pista de lado a lado, el atajo tiene asfalto por donde se
+  // rueda y ninguna barrera le tapa las bocas.
+  const pintado = await page.evaluate(async () => {
+    const g = window.__game, T = g.THREE;
+    const { inShortcut } = await import('./js/track.js');
+    g.scene.updateMatrixWorld(true);
+    const ray = new T.Raycaster(); ray.camera = g.camera;
+    const hay = (x, z, y) => { ray.set(new T.Vector3(x, 40, z), new T.Vector3(0, -1, 0)); return ray.intersectObjects(g.scene.children, true).some((h) => Math.abs(h.point.y - y) < 0.004); };
+    const p = g.trackPointAt(0);
+    const meta = [-6, -3, 0, 3, 6].filter((l) => !hay(p.x + Math.cos(p.heading) * l, p.z - Math.sin(p.heading) * l, 0.06));
+    const s = g.track.shortcuts[0];
+    const atajo = [0.1, 0.3, 0.5, 0.7, 0.9].filter((t) => !hay(s.a.x + (s.b.x - s.a.x) * t, s.a.z + (s.b.z - s.a.z) * t, 0.025));
+    let tapado = 0;
+    g.scene.traverse((o) => {
+      if (!o.userData.barrier) return;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index.array;
+      for (let i = 0; i < idx.length; i += 3) {
+        let x = 0, z = 0;
+        for (let k = 0; k < 3; k++) { x += pos.getX(idx[i + k]) / 3; z += pos.getZ(idx[i + k]) / 3; }
+        if (inShortcut(g.track, x, z)) tapado++;
+      }
+    });
+    return { meta, atajo, tapado, barreras: g.scene.children.length };
+  });
+  assert.deepEqual(pintado.meta, [], `la meta no llega a ${pintado.meta} m del centro`);
+  assert.deepEqual(pintado.atajo, [], `el atajo no tiene asfalto en ${pintado.atajo}`);
+  assert.equal(pintado.tapado, 0, `${pintado.tapado} trozos de barrera dentro del atajo`);
+
   // Una vuelta a gas fijo con el volante quieto: el coche puede rozar los
   // muros, pero nunca debe quedarse fuera de la pista.
   const vuelta = await page.evaluate(async () => {

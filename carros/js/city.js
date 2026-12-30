@@ -152,7 +152,7 @@ function streetMesh(THREE, streets) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x55585e, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x55585e, side: THREE.DoubleSide }));
   mesh.position.y = 0.004;
   return mesh;
 }
