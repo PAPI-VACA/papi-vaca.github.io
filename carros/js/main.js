@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { createPerfMonitor } from './perf.js';
 import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
-import { createInput } from './input.js';
+import { createInput, defaultMap } from './input.js';
 import { buildCar, applyLook, CARS, PAINTS } from './carmesh.js';
 import { BAHIA_NEON, pointAt, wallPush, nearest } from './track.js';
 import { buildTrack } from './trackmesh.js';
@@ -11,6 +11,9 @@ import { createRace, updateRace } from './race.js';
 import { createDriver, driveAI, levelFor } from './ai.js';
 import { drawHud } from './hud.js';
 import { rollItem, useItem, tickEffects, hasShield } from './items.js';
+import { loadProfile, saveProfile } from './save.js';
+import { carSpec, coinsFor, buy, upgradeFraction } from './garage.js';
+import { drawMenu, hit as menuHit } from './menu.js';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const GRID = 6;
@@ -91,13 +94,36 @@ for (let i = 0; i < GRID - 1; i++) {
   racers.push({ id: 'rival' + (i + 1), isPlayer: false, car, spec, mesh, driver: createDriver(track, levelFor(0.45), { seed: i * 7 + 3 }) });
 }
 
-const chosen = CARS.relampago;
-const playerSpec = { ...DEFAULT_SPEC, ...chosen.spec };
-const car = createCar(playerSpec);
-const playerMesh = buildCar(THREE, chosen.look);
+// El perfil del jugador: monedas, coches, mejoras y cómo lleva el coche.
+const storage = (() => { try { return window.localStorage; } catch { return null; } })();
+let profile = loadProfile(storage);
+
+let playerMesh = buildCar(THREE, profile.look);
 scene.add(playerMesh);
-const player = { id: 'yo', isPlayer: true, car, spec: playerSpec, mesh: playerMesh, driver: null };
+const car = createCar(DEFAULT_SPEC);
+const player = { id: 'yo', isPlayer: true, car, spec: DEFAULT_SPEC, mesh: playerMesh, driver: null };
 racers.push(player);
+
+function applyProfile() {
+  const base = { ...DEFAULT_SPEC, ...(CARS[profile.car] ? CARS[profile.car].spec : {}) };
+  player.spec = carSpec(base, profile.upgrades);
+  car.spec = player.spec;
+  const look = { ...profile.look, spoiler: !!profile.look.spoiler };
+  applyLook(THREE, playerMesh, look);
+  // Los rivales suben con el jugador, pero menos que él.
+  for (const r of racers) if (r.driver) r.driver.level = levelFor(0.3 + upgradeFraction(profile) * 0.7);
+}
+
+function setPlayerCar(id) {
+  if (!CARS[id]) return;
+  profile.car = id;
+  scene.remove(playerMesh);
+  playerMesh = buildCar(THREE, profile.look);
+  scene.add(playerMesh);
+  player.mesh = playerMesh;
+  game.playerMesh = playerMesh;
+  applyProfile();
+}
 
 for (const r of racers) r.driver && (r.driver.id = r.id);
 
@@ -126,6 +152,10 @@ const input = createInput(canvas, {});
 input.attach();
 
 let race;
+let tab = 'paint';
+let aviso = '';
+let avisoHasta = 0;
+let finEn = 0;
 const carsById = {};
 for (const r of racers) carsById[r.id] = r.car;
 
@@ -168,10 +198,83 @@ const game = {
   item: null,
   effects,
   boxes,
+  get profile() { return profile; },
+  setProfile: (p) => { profile = p; applyProfile(); guardar(); },
+  get tab() { return tab; },
+  tocarMenu,
+  guardar: () => guardar(),
   version: 1,
 };
 window.__game = game;
+applyProfile();
 restart();
+
+// Guardar en cuanto el jugador se va: Safari descarta la pestaña al cambiar
+// de aplicación y si no se pierden las monedas.
+const guardar = () => saveProfile(storage, profile);
+document.addEventListener('visibilitychange', () => { if (document.hidden) guardar(); });
+addEventListener('pagehide', guardar);
+
+// Toques del taller: el volante y el gas no mandan aquí.
+canvas.addEventListener('touchstart', (ev) => {
+  if (game.state !== 'taller') return;
+  const t = ev.changedTouches[0];
+  const { x, y } = defaultMap(t.clientX, t.clientY);
+  const { w, h } = window.stageSize();
+  tocarMenu(x, y, w, h);
+  ev.preventDefault();
+}, { passive: false });
+
+function tocarMenu(x, y, w, h) {
+  const accion = menuHit(x, y, w, h, tab, profile);
+  if (!accion) return;
+  if (accion.type === 'correr') {
+    game.state = 'carrera';
+    for (const r of racers) r.mesh.visible = true;
+    restart();
+    return;
+  }
+  if (accion.type === 'pestaña') { tab = accion.id; return; }
+  if (accion.type === 'comprar') {
+    const r = buy(profile, accion.tab, accion.id);
+    if (!r.ok) { aviso = r.reason; avisoHasta = game.frames + 120; return; }
+    profile = r.profile;
+    poner(accion.tab, accion.id);
+    guardar();
+    return;
+  }
+  if (accion.type === 'poner') poner(accion.tab, accion.id);
+}
+
+function poner(kind, id) {
+  if (kind === 'car') { if (profile.cars.includes(id)) setPlayerCar(id); return; }
+  if (kind === 'spoiler') profile.look.spoiler = id === 'alto';
+  else if (kind === 'paint' || kind === 'wheels' || kind === 'decal') profile.look[kind] = id;
+  else { applyProfile(); guardar(); return; }   // mejoras: se notan al volante
+  applyProfile();
+  guardar();
+}
+
+// Vitrina del taller: el coche girando en medio de la pantalla.
+// La vitrina está apartada del circuito: fondo limpio y oscuro, sin muros ni
+// carteles cruzando la pantalla.
+const VITRINA = { x: -150, z: -150 };
+
+function vitrina(dt) {
+  const p = VITRINA;
+  car.x = p.x; car.z = p.z; car.vx = 0; car.vz = 0; car.speed = 0;
+  car.heading += dt * 0.5;
+  playerMesh.position.set(p.x, 0, p.z);
+  playerMesh.rotation.set(0, car.heading, 0);
+  // Solo el coche del jugador: los rivales y las cajas estorban en la vitrina.
+  for (const r of racers) if (!r.isPlayer) r.mesh.visible = false;
+  for (const b of boxes) b.mesh.visible = false;
+  const d = 8.2;
+  camera.position.set(p.x + Math.sin(car.heading + 2.4) * d, 3.0, p.z + Math.cos(car.heading + 2.4) * d);
+  // Se mira un poco por debajo del coche para que quede alto en la pantalla y
+  // las fichas del taller no se le pongan encima.
+  camera.lookAt(p.x, 0.0, p.z);
+}
 
 let last = performance.now();
 let appliedScale = perf.scale;
@@ -230,6 +333,9 @@ function loop(now) {
   const quieto = { steer: 0, throttle: 0, brake: 0, handbrake: false, useItem: false };
   const read = race.locked ? { ...raw, ...quieto } : raw;
 
+  // En el taller no hay carrera que mover: solo la vitrina y el menú.
+  if (game.state === 'taller') { vitrina(dt); if (aviso && game.frames > avisoHasta) aviso = ''; dibujar(); return; }
+
   for (const r of racers) {
     if (r.isPlayer) { driveRacer(r, dt, read); continue; }
     const ai = race.locked ? quieto : driveAI(r.driver, r.car, track, race, dt);
@@ -272,12 +378,34 @@ function loop(now) {
   tickEffects(effects, carsById, dt, { race, track });
   syncEffects();
 
-  if (game.state !== 'foto') chase.update(camera, car, dt, playerSpec.maxSpeed);
+  // Al terminar: monedas, récord y al taller un par de segundos después.
+  if (race.state === 'final' && game.state === 'carrera') {
+    if (!finEn) {
+      finEn = game.frames;
+      const yo = race.racers.find((r) => r.isPlayer);
+      profile.coins += coinsFor(yo.position);
+      profile.races++;
+      if (yo.position === 1) profile.wins++;
+      if (yo.bestLap && (!profile.best.bahia || yo.bestLap < profile.best.bahia)) profile.best.bahia = yo.bestLap;
+      guardar();
+    } else if (game.frames - finEn > 150) {
+      game.state = 'taller';
+      finEn = 0;
+    }
+  }
 
+  if (game.state !== 'foto') chase.update(camera, car, dt, player.spec.maxSpeed);
+  if (aviso && game.frames > avisoHasta) aviso = '';
+
+  dibujar();
+}
+
+function dibujar() {
   const { w: sw, h: sh } = window.stageSize();
   const pressed = {};
   for (const p of input.pointers.values()) pressed[p.zone] = true;
-  drawHud(hudCtx, { race, car, item: game.item, w: sw, h: sh, pressed, spec: playerSpec });
+  if (game.state === 'taller') drawMenu(hudCtx, { w: sw, h: sh, profile, tab, aviso });
+  else drawHud(hudCtx, { race, car, item: game.item, w: sw, h: sh, pressed, spec: player.spec });
 
   game.frames++;
   if (game.frames === 1) loadBox.style.display = 'none';

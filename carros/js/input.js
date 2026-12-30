@@ -116,7 +116,7 @@ export function createInput(element, opts = {}) {
 
 // La página entera se gira cuando el móvil está en vertical, así que el punto
 // que toca el dedo hay que devolverlo al sistema de coordenadas del juego.
-function defaultMap(clientX, clientY) {
+export function defaultMap(clientX, clientY) {
   if (typeof window !== 'undefined' && window.turned && window.turned()) {
     return { x: clientY, y: window.innerWidth - clientX };
   }
