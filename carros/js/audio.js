@@ -23,11 +23,15 @@ export function createAudio() {
   const api = {
     get ready() { return ready; },
     get muted() { return muted; },
-    unlock, engineSound, play, setMuted,
+    unlock, engineSound, play, setMuted, quiet,
   };
 
+  // Safari deja el audio parado si el primer intento no cuenta como toque, o
+  // después de una llamada o de cambiar de app: se reintenta en cada toque.
+  const reanudar = () => { if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {}); };
+
   function unlock() {
-    if (ready) return true;
+    if (ready) { reanudar(); return true; }
     try {
       // En iPhone, esto hace que suene aunque el interruptor esté en silencio.
       if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -41,7 +45,7 @@ export function createAudio() {
       master.connect(ctx.destination);
       engine = crearMotor();
       ready = true;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      reanudar();
       return true;
     } catch {
       ctx = null; master = null; engine = null; ready = false;
@@ -117,6 +121,11 @@ export function createAudio() {
       src.start(t);
     }
     return true;
+  }
+
+  // Calla el motor (en el taller y con la app escondida).
+  function quiet() {
+    if (ready) engine.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   }
 
   function setMuted(v) {

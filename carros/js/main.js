@@ -4,7 +4,7 @@ import { createPerfMonitor } from './perf.js';
 import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
 import { createInput, defaultMap } from './input.js';
 import { buildCar, applyLook, setDetail, CARS, PAINTS } from './carmesh.js';
-import { BONAO, pointAt, wallPush, nearest } from './track.js';
+import { BONAO, pointAt, hitWall, nearest } from './track.js';
 import { BONAO_STREETS, BONAO_PLACES } from './bonao.js';
 import { buildCity, buildSky } from './city.js';
 import { buildTrack, applyTrackEffects } from './trackmesh.js';
@@ -12,7 +12,7 @@ import { chaseCamera } from './camera.js';
 import { createRace, updateRace } from './race.js';
 import { createDriver, driveAI, levelFor } from './ai.js';
 import { drawHud } from './hud.js';
-import { rollItem, useItem, tickEffects, hasShield } from './items.js';
+import { rollItem, useItem, tickEffects } from './items.js';
 import { loadProfile, saveProfile } from './save.js';
 import { carSpec, coinsFor, buy, upgradeFraction } from './garage.js';
 import { drawMenu, hit as menuHit } from './menu.js';
@@ -95,7 +95,7 @@ for (let i = 0; i < GRID - 1; i++) {
   const base = CARS[look.base];
   const spec = { ...DEFAULT_SPEC, ...base.spec };
   const car = createCar(spec);
-  const mesh = buildCar(THREE, look);
+  const mesh = buildCar(THREE, { ...look, model: look.base });
   scene.add(mesh);
   racers.push({ id: 'rival' + (i + 1), isPlayer: false, car, spec, mesh, driver: createDriver(track, levelFor(0.45), { seed: i * 7 + 3 }) });
 }
@@ -104,7 +104,7 @@ for (let i = 0; i < GRID - 1; i++) {
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 let profile = loadProfile(storage);
 
-let playerMesh = buildCar(THREE, profile.look);
+let playerMesh = buildCar(THREE, { ...profile.look, model: profile.car });
 scene.add(playerMesh);
 const car = createCar(DEFAULT_SPEC);
 const player = { id: 'yo', isPlayer: true, car, spec: DEFAULT_SPEC, mesh: playerMesh, driver: null };
@@ -124,7 +124,7 @@ function setPlayerCar(id) {
   if (!CARS[id]) return;
   profile.car = id;
   scene.remove(playerMesh);
-  playerMesh = buildCar(THREE, profile.look);
+  playerMesh = buildCar(THREE, { ...profile.look, model: id });
   scene.add(playerMesh);
   player.mesh = playerMesh;
   game.playerMesh = playerMesh;
@@ -160,9 +160,9 @@ input.attach();
 // El sonido no existe hasta que el jugador toca: Safari no deja sonar antes.
 const audio = createAudio();
 const despertarSonido = () => audio.unlock();
-canvas.addEventListener('touchstart', despertarSonido, { passive: true });
-document.addEventListener('keydown', despertarSonido);
-document.addEventListener('pointerdown', despertarSonido);
+for (const tipo of ['touchend', 'pointerup', 'click', 'keydown', 'touchstart']) {
+  document.addEventListener(tipo, despertarSonido, { passive: true, capture: true });
+}
 
 let race;
 let tab = 'paint';
@@ -179,6 +179,8 @@ function restart() {
   effectMeshes.clear();
   for (const b of boxes) { b.back = 0; b.mesh.visible = true; }
   game.item = null;
+  finEn = 0;
+  chase.reset();
   race = createRace(track, racers.map((r) => ({ id: r.id, car: r.car, isPlayer: r.isPlayer })));
 }
 
@@ -239,12 +241,36 @@ restart();
 // Guardar en cuanto el jugador se va: Safari descarta la pestaña al cambiar
 // de aplicación y si no se pierden las monedas.
 const guardar = () => saveProfile(storage, profile);
-document.addEventListener('visibilitychange', () => { if (document.hidden) guardar(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  guardar();
+  input.pointers.clear();    // si el sistema no avisa del dedo, que no se quede el gas
+  audio.quiet();
+});
 addEventListener('pagehide', guardar);
 
 // Toques del taller: el volante y el gas no mandan aquí.
+let tallerListo = 0;       // desde cuándo vale tocar en el taller
+function alTaller() {
+  game.state = 'taller';
+  finEn = 0;
+  tallerListo = Infinity;   // hasta que no quede ningún dedo puesto
+  audio.quiet();
+}
+canvas.addEventListener('touchend', (ev) => {
+  if (game.state === 'taller' && tallerListo === Infinity && ev.touches.length === 0) tallerListo = performance.now() + 500;
+});
+canvas.addEventListener('touchcancel', () => { if (tallerListo === Infinity) tallerListo = performance.now() + 500; });
+addEventListener('keydown', (e) => { if (e.key === 'Enter' && game.state === 'carrera' && race.state === 'final') { alTaller(); tallerListo = 0; } });
+
 canvas.addEventListener('touchstart', (ev) => {
-  if (game.state !== 'taller') return;
+  if (game.state === 'carrera' && race.state === 'final') {
+    // Medio segundo para ver el puesto antes de que un toque cuente.
+    if (finEn && game.frames - finEn >= 0) alTaller();
+    ev.preventDefault();
+    return;
+  }
+  if (game.state !== 'taller' || performance.now() < tallerListo) return;
   const t = ev.changedTouches[0];
   const { x, y } = defaultMap(t.clientX, t.clientY);
   const { w, h } = window.stageSize();
@@ -308,13 +334,8 @@ let appliedScale = perf.scale;
 
 function driveRacer(r, dt, read) {
   stepCar(r.car, read, r.spec, dt);
-  // Los muros no rebotan: devuelven el coche al borde y le quitan velocidad.
-  const push = wallPush(track, r.car.x, r.car.z);
-  if (push.hit) {
-    r.car.x = push.x; r.car.z = push.z;
-    r.car.vx *= 0.55; r.car.vz *= 0.55;
-    if (r.isPlayer && game.frames - (game.lastHit || -99) > 12) { game.lastHit = game.frames; audio.play('golpe'); }
-  }
+  // Los muros no rebotan: devuelven el coche al borde.
+  if (hitWall(track, r.car, dt) && r.isPlayer) audio.play('golpe');
   const mesh = r.mesh;
   mesh.position.set(r.car.x, 0, r.car.z);
   mesh.rotation.y = r.car.heading;
@@ -426,6 +447,12 @@ function loop(now) {
 
   tickEffects(effects, carsById, dt, { race, track });
   syncEffects();
+  // El trompo de un golpe: una vuelta entera, solo en el dibujo.
+  for (const e of effects) {
+    if (e.kind !== 'golpe') continue;
+    const r = racers.find((x) => x.id === e.on);
+    if (r) r.mesh.rotation.y = r.car.heading + Math.PI * 2 * Math.max(0, Math.min(1, 1 - e.life / e.dur));
+  }
 
   // Al terminar: monedas, récord y al taller un par de segundos después.
   if (race.state === 'final' && game.state === 'carrera') {
@@ -437,9 +464,6 @@ function loop(now) {
       if (yo.position === 1) profile.wins++;
       if (yo.bestLap && (!profile.best.bonao || yo.bestLap < profile.best.bonao)) profile.best.bonao = yo.bestLap;
       guardar();
-    } else if (game.frames - finEn > 150) {
-      game.state = 'taller';
-      finEn = 0;
     }
   }
 

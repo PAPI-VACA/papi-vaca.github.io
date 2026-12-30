@@ -168,15 +168,45 @@ export function onTrack(track, x, z) {
 // lo que luego le quita velocidad.
 export function wallPush(track, x, z, margin = 0.05) {
   if (onTrack(track, x, z)) return { x, z, hit: false };
+  // Se vuelve al borde más cercano: el de la pista o el de un atajo.
   const n = nearest(track, x, z);
   const limit = Math.max(0, n.w / 2 - margin);
   const p = pointAt(track, n.along);
   const side = Math.sign(n.lateral) || 1;
-  return {
-    x: p.x + Math.cos(p.heading) * limit * side,
-    z: p.z - Math.sin(p.heading) * limit * side,
-    hit: true,
-  };
+  let best = { x: p.x + Math.cos(p.heading) * limit * side, z: p.z - Math.sin(p.heading) * limit * side };
+  let dist = Math.hypot(best.x - x, best.z - z);
+  for (const s of track.shortcuts) {
+    const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z;
+    const t = clamp(((x - s.a.x) * dx + (z - s.a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+    const cx = s.a.x + dx * t, cz = s.a.z + dz * t;
+    const d = Math.hypot(x - cx, z - cz) || 1;
+    const r = Math.min(d, s.w / 2 - margin);
+    const q = { x: cx + (x - cx) / d * r, z: cz + (z - cz) / d * r };
+    const dq = Math.hypot(q.x - x, q.z - z);
+    if (dq < dist) { best = q; dist = dq; }
+  }
+  return { ...best, hit: true };
+}
+
+// Chocar contra el muro: se pierde la velocidad que va hacia él, no la que va a
+// lo largo. Un golpecito al tocar y algo de roce mientras se arrastra.
+export function hitWall(track, car, dt) {
+  const push = wallPush(track, car.x, car.z);
+  if (!push.hit) { car.clear = (car.clear ?? 1) + dt; return false; }
+  const ox = car.x - push.x, oz = car.z - push.z;
+  const len = Math.hypot(ox, oz);
+  car.x = push.x; car.z = push.z;
+  if (len > 1e-6) {
+    const nx = ox / len, nz = oz / len;
+    const hacia = car.vx * nx + car.vz * nz;
+    if (hacia > 0) { car.vx -= nx * hacia; car.vz -= nz * hacia; }
+  }
+  const nuevo = (car.clear ?? 1) > 0.25;       // venía suelto: es un golpe
+  const f = (nuevo ? 0.9 : 1) * Math.exp(-0.5 * dt);
+  car.vx *= f; car.vz *= f;
+  car.speed = Math.hypot(car.vx, car.vz);
+  car.clear = 0;
+  return nuevo;
 }
 
 export const shortcutLengths = (track) => track.shortcuts.map((s) => ({ from: s.a, to: s.b, shortcut: s.len, main: s.main }));

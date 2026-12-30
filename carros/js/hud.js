@@ -171,5 +171,7 @@ export function drawHud(ctx, { race, car, item, w, h, pressed = {}, spec, track 
     ctx.fillStyle = BONE;
     ctx.font = `700 ${unit * 0.05}px system-ui, sans-serif`;
     ctx.fillText(`vuelta rápida ${tiempo(player.bestLap)}`, w / 2, h * 0.58);
+    ctx.fillStyle = CYAN;
+    ctx.fillText('toca para seguir', w / 2, h * 0.70);
   }
 }

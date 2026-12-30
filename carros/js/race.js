@@ -47,6 +47,8 @@ export function updateRace(race, track, dt) {
     race.time = 0;
     for (const r of race.racers) {
       r.lastAlong = nearest(track, r.car.x, r.car.z).along;
+      // Detrás de la meta se empieza en negativo, no casi una vuelta por delante.
+      r.distance = r.lastAlong > race.total / 2 ? r.lastAlong - race.total : r.lastAlong;
       r.lapStart = 0;
     }
     events.push({ type: 'salida' });
@@ -89,7 +91,9 @@ export function updateRace(race, track, dt) {
     }
 
     r.lastAlong = n.along;
-    r.distance = r.laps * total + n.along;
+    let paso = ((n.along - prev) % total + total) % total;
+    if (paso > total / 2) paso -= total;       // marcha atrás
+    r.distance += paso;
   }
 
   order(race);

@@ -51,7 +51,21 @@ const HULL = [
 ];
 //           z     techo
 const ROOF = [[-1.55, 1.10], [-1.15, 1.36], [-0.70, 1.53], [-0.30, 1.57], [0.05, 1.52], [0.45, 1.30], [0.85, 1.03]];
-const CABIN_Z = [ROOF[0][0], ROOF[ROOF.length - 1][0]];
+
+// El Vórtice: cuña más baja, cabina adelantada y cola alta.
+const HULL_VORTICE = [
+  [-2.20, 0.94, 1.14], [-2.05, 1.02, 1.22], [-1.60, 1.08, 1.24], [-1.30, 1.09, 1.18], [-0.80, 0.98, 1.04],
+  [-0.20, 0.92, 0.98], [0.40, 0.95, 0.98], [0.90, 1.02, 1.02], [1.38, 1.04, 1.01], [1.80, 0.98, 0.82], [2.08, 0.90, 0.62], [2.22, 0.80, 0.48],
+];
+const ROOF_VORTICE = [[-1.55, 1.18], [-1.10, 1.28], [-0.55, 1.42], [-0.05, 1.44], [0.35, 1.38], [0.80, 1.20], [1.20, 0.97]];
+const SHAPES = { relampago: [HULL, ROOF], vortice: [HULL_VORTICE, ROOF_VORTICE] };
+let [hull, roofLine] = SHAPES.relampago;
+let cabinZ = [ROOF[0][0], ROOF[ROOF.length - 1][0]];
+// Las funciones de la carrocería miden el coche que se esté montando.
+function useShape(model) {
+  [hull, roofLine] = SHAPES[model] || SHAPES.relampago;
+  cabinZ = [roofLine[0][0], roofLine[roofLine.length - 1][0]];
+}
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -71,17 +85,18 @@ function curve(table, z, col) {
   return (2 * t3 - 3 * t2 + 1) * p1[col] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2[col] + (t3 - t2) * m2;
 }
 
-export function sectionAt(z) {
-  const halfW = curve(HULL, z, 1);
-  const deck = curve(HULL, z, 2);
+export function sectionAt(z, model) {
+  if (model) useShape(model);
+  const halfW = curve(hull, z, 1);
+  const deck = curve(hull, z, 2);
   let bottom = z > 1.9 || z < -1.9 ? 0.34 : 0.24;
   for (const wz of [WHEEL.frontZ, WHEEL.rearZ]) {
     const d = z - wz;
     if (Math.abs(d) < ARCH) bottom = Math.max(bottom, WHEEL.radius + Math.sqrt(ARCH * ARCH - d * d));
   }
   bottom = Math.min(bottom, deck - 0.07);
-  const inCabin = z > CABIN_Z[0] && z < CABIN_Z[1];
-  const roof = inCabin ? Math.max(deck, curve(ROOF, z, 1)) : deck;
+  const inCabin = z > cabinZ[0] && z < cabinZ[1];
+  const roof = inCabin ? Math.max(deck, curve(roofLine, z, 1)) : deck;
   return { halfW, deck, bottom, roof, top: roof };
 }
 
@@ -209,6 +224,7 @@ export function buildCar(THREE, look = {}) {
   const parts = { wheels: [], front: [], decals: [], stripes: [], detail: [] };
   const fine = (mesh) => { parts.detail.push(mesh); return mesh; };
   const envMap = environment(THREE);
+  useShape(look.model);
   const V = (o) => ({ envMap, ...o });
 
   const paint = new THREE.MeshPhysicalMaterial(V({ color: 0x0f9d5c, metalness: 0.55, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.25, side: THREE.DoubleSide }));
@@ -237,7 +253,7 @@ export function buildCar(THREE, look = {}) {
     const base = s.halfW * 0.86, top = base * 0.72, y0 = s.deck - 0.02, y1 = Math.max(y0 + 0.02, s.roof);
     return full([[base, y0], [top, y1 - 0.07], [top * 0.82, y1 - 0.01], [0, y1 + 0.035]]);
   };
-  const cz = range(CABIN_Z[0], CABIN_Z[1], 0.08);
+  const cz = range(cabinZ[0], cabinZ[1], 0.08);
   const cabin = loft(THREE, cz, cabinRing, 3, (z, k) => {
     const panel = k < 3 ? k : 5 - k;
     if (panel === 0) return Math.abs(z + 0.42) < 0.07 ? 2 : 1;   // pilar central
@@ -310,7 +326,7 @@ export function buildCar(THREE, look = {}) {
   // Alerón: plano, orejas y dos patas. Se pone y se quita entero.
   const spoiler = new THREE.Group();
   spoiler.add(new THREE.Mesh(merge(THREE, [
-    [box(1.86, 0.045, 0.36), [0, 1.42, -2.0], [-0.1, 0, 0]],
+    [box(look.model === 'vortice' ? 2.12 : 1.86, 0.05, look.model === 'vortice' ? 0.52 : 0.36), [0, 1.42, -2.0], [-0.1, 0, 0]],
     [box(0.04, 0.17, 0.42), [-0.94, 1.42, -2.0]],
     [box(0.04, 0.17, 0.42), [0.94, 1.42, -2.0]],
   ]), paint));
@@ -464,6 +480,6 @@ export const CARS = {
     name: 'Vórtice GT',
     blurb: 'Más punta y más nervioso: agarra menos y derrapa antes.',
     spec: { maxSpeed: 57, accel: 17.5, gripRear: 10, steerRate: 2.6 },
-    look: { paint: 'cian', wheels: 'turbina', spoiler: true, decal: 'rayos' },
+    look: { model: 'vortice', paint: 'cian', wheels: 'turbina', spoiler: true, decal: 'rayos' },
   },
 };

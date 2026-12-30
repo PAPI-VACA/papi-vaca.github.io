@@ -15,6 +15,7 @@ const round1 = (n) => Math.round(n * 10) / 10;
 export function createPerfMonitor({ target = 60, floor = 30, maxScale = 1.5, minScale = 0.5, window: windowSize = 60, cooldown = 1000 } = {}) {
   const times = [];
   let sinceChange = 0;
+  let slow = 0, steady = 0, patience = 5, raised = false;
   let levelIndex = LEVELS.indexOf('alto');
 
   const api = {
@@ -32,9 +33,16 @@ export function createPerfMonitor({ target = 60, floor = 30, maxScale = 1.5, min
     api.effects = effectsFor(api.level);
   }
 
+  function subir() {
+    // Se recupera en el orden inverso: antes los efectos que la resolución.
+    if (levelIndex < LEVELS.length - 1) setLevel(levelIndex + 1);
+    else if (api.scale < maxScale) api.scale = round1(Math.min(maxScale, api.scale + 0.1));
+  }
+
   function frame(dtMs) {
-    // Un frame larguísimo (volver de otra app) no debe contar como el ritmo normal.
-    const dt = Math.min(Math.max(Number(dtMs) || 0, 1), 200);
+    // Un tirón suelto (volver de otra app) no es el ritmo del juego: fuera.
+    const dt = Math.max(Number(dtMs) || 0, 1);
+    if (dt > 120) { times.length = 0; sinceChange = 0; slow = 0; return api; }
     times.push(dt);
     if (times.length > windowSize) times.shift();
 
@@ -47,13 +55,18 @@ export function createPerfMonitor({ target = 60, floor = 30, maxScale = 1.5, min
     sinceChange = 0;
 
     if (api.fps < target * 0.9) {
+      steady = 0;
+      if (raised) { patience *= 2; raised = false; }   // subir no salió bien
       // Primero la resolución, que es lo que más pesa; los efectos, después.
+      // Un solo segundo malo no basta.
+      if (++slow < 2) return api;
       if (api.scale > minScale) api.scale = round1(Math.max(minScale, api.scale - 0.1));
       else setLevel(levelIndex - 1);
-    } else if (api.fps > target * 1.1) {
-      // Se recupera en el orden inverso: antes los efectos que la resolución.
-      if (levelIndex < LEVELS.length - 1) setLevel(levelIndex + 1);
-      else if (api.scale < maxScale) api.scale = round1(Math.min(maxScale, api.scale + 0.1));
+    } else {
+      slow = 0;
+      if (api.fps > target * 1.1) subir();
+      // En una pantalla de 60 Hz nunca se pasa de 60: con ir clavado basta.
+      else if (api.fps >= target * 0.95 && ++steady >= patience) { steady = 0; raised = true; subir(); }
     }
     return api;
   }

@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { BONAO, nearest, pointAt, onTrack, wallPush, trackLength, shortcutLengths } from '../carros/js/track.js';
+import { BONAO, nearest, pointAt, onTrack, hitWall, trackLength, shortcutLengths } from '../carros/js/track.js';
 import { BONAO_PLACES, BONAO_STREETS } from '../carros/js/bonao.js';
 import { cityLayout } from '../carros/js/city.js';
 import { createCar, stepCar, DEFAULT_SPEC } from '../carros/js/car.js';
@@ -45,8 +45,7 @@ test('un rival completa las tres vueltas sin salirse', () => {
   let fuera = 0, golpes = 0;
   for (let i = 0; i < 60 * 300 && race.state !== 'final'; i++) {
     stepCar(car, driveAI(driver, car, BONAO, null, 1 / 60), DEFAULT_SPEC, 1 / 60);
-    const push = wallPush(BONAO, car.x, car.z);
-    if (push.hit) { golpes++; car.x = push.x; car.z = push.z; car.vx *= 0.55; car.vz *= 0.55; }
+    if (hitWall(BONAO, car, 1 / 60)) golpes++;
     if (!onTrack(BONAO, car.x, car.z)) fuera++;
     updateRace(race, BONAO, 1 / 60);
   }

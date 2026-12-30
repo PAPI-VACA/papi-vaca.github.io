@@ -31,6 +31,7 @@ function sane(raw) {
   if (!Array.isArray(p.cars) || p.cars.length === 0) return null;
   p.upgrades = { ...base.upgrades, ...(raw.upgrades || {}) };
   p.owned = { ...base.owned, ...(raw.owned || {}) };
+  for (const k of Object.keys(base.owned)) if (!Array.isArray(p.owned[k])) p.owned[k] = base.owned[k];
   p.look = { ...base.look, ...(raw.look || {}) };
   p.best = { ...(raw.best || {}) };
   for (const k of Object.keys(base.upgrades)) {

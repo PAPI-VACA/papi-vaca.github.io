@@ -56,7 +56,13 @@ export function buy(profile, kind, id) {
     look: { ...profile.look },
   };
   if (NIVELES.includes(kind)) p.upgrades[kind] = (p.upgrades[kind] || 0) + 1;
-  else if (kind === 'car') p.cars.push(id);
+  else if (kind === 'car') {
+    p.cars.push(id);
+    // El coche nuevo llega con su pintura, sus llantas y su vinilo.
+    const l = CARS[id].look;
+    for (const [lista2, v] of [['paints', l.paint], ['wheels', l.wheels], ['decals', l.decal]]) if (!p.owned[lista2].includes(v)) p.owned[lista2].push(v);
+    p.look = { paint: l.paint, wheels: l.wheels, decal: l.decal, spoiler: l.spoiler };
+  }
   else p.owned[lista].push(id);
   return { profile: p, ok: true, reason: '' };
 }
