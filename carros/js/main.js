@@ -14,6 +14,7 @@ import { rollItem, useItem, tickEffects, hasShield } from './items.js';
 import { loadProfile, saveProfile } from './save.js';
 import { carSpec, coinsFor, buy, upgradeFraction } from './garage.js';
 import { drawMenu, hit as menuHit } from './menu.js';
+import { createAudio } from './audio.js';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const GRID = 6;
@@ -151,6 +152,13 @@ const chase = chaseCamera(THREE);
 const input = createInput(canvas, {});
 input.attach();
 
+// El sonido no existe hasta que el jugador toca: Safari no deja sonar antes.
+const audio = createAudio();
+const despertarSonido = () => audio.unlock();
+canvas.addEventListener('touchstart', despertarSonido, { passive: true });
+document.addEventListener('keydown', despertarSonido);
+document.addEventListener('pointerdown', despertarSonido);
+
 let race;
 let tab = 'paint';
 let aviso = '';
@@ -196,6 +204,8 @@ const game = {
   timeScale: 1,
   debugInput: null,
   item: null,
+  audio,
+  ultimoTic: 0,
   effects,
   boxes,
   get profile() { return profile; },
@@ -286,7 +296,7 @@ function driveRacer(r, dt, read) {
   if (push.hit) {
     r.car.x = push.x; r.car.z = push.z;
     r.car.vx *= 0.55; r.car.vz *= 0.55;
-    if (r.isPlayer) game.lastHit = game.frames;
+    if (r.isPlayer && game.frames - (game.lastHit || -99) > 12) { game.lastHit = game.frames; audio.play('golpe'); }
   }
   const mesh = r.mesh;
   mesh.position.set(r.car.x, 0, r.car.z);
@@ -342,7 +352,17 @@ function loop(now) {
     driveRacer(r, dt, ai);
   }
 
-  updateRace(race, track, dt);
+  const eventos = updateRace(race, track, dt);
+  for (const e of eventos) {
+    if (e.type === 'salida') audio.play('salida');
+    else if (e.type === 'vuelta' && e.id === 'yo') audio.play('vuelta');
+    else if (e.type === 'meta' && e.id === 'yo') audio.play('meta');
+  }
+  // La cuenta atrás hace tic cada segundo entero.
+  if (race.state === 'cuenta') {
+    const n = Math.ceil(race.countdown);
+    if (n !== game.ultimoTic) { game.ultimoTic = n; audio.play('cuenta'); }
+  }
 
   // Cajas: cogerlas y que vuelvan solas.
   for (const b of boxes) {
@@ -358,7 +378,7 @@ function loop(now) {
       if (Math.hypot(r.car.x - b.x, r.car.z - b.z) > 2.6) continue;
       const puesto = race.racers.find((x) => x.id === r.id);
       r.item = rollItem(puesto ? puesto.position : racers.length, racers.length, Math.random);
-      if (r.isPlayer) game.item = r.item;
+      if (r.isPlayer) { game.item = r.item; audio.play('caja'); }
       b.back = 5; b.mesh.visible = false;
       break;
     }
@@ -369,7 +389,9 @@ function loop(now) {
     if (!r.item || race.locked) continue;
     const quiere = r.isPlayer ? read.useItem : (r.itemWait -= dt) <= 0;
     if (!quiere) continue;
-    effects.push(...useItem(r.item, r.id, race, carsById, track));
+    const nuevos = useItem(r.item, r.id, race, carsById, track);
+    effects.push(...nuevos);
+    if (r.isPlayer) audio.play(nuevos.some((e) => e.kind === 'misil') ? 'misil' : nuevos.some((e) => e.kind === 'turbo') ? 'turbo' : 'caja');
     r.item = null;
     r.itemWait = 1.2 + Math.random() * 2.5;
     if (r.isPlayer) game.item = null;
@@ -395,6 +417,12 @@ function loop(now) {
   }
 
   if (game.state !== 'foto') chase.update(camera, car, dt, player.spec.maxSpeed);
+
+  // El motor sigue a la velocidad; derrapar suena por encima.
+  audio.engineSound(Math.abs(car.speed) / player.spec.maxSpeed, read.throttle);
+  if (car.drifting && game.frames % 9 === 0) audio.play('derrape');
+  if (car.boostTime > 0 && !game.sonabaTurbo) { audio.play('turbo'); game.sonabaTurbo = true; }
+  if (car.boostTime <= 0) game.sonabaTurbo = false;
   if (aviso && game.frames > avisoHasta) aviso = '';
 
   dibujar();
