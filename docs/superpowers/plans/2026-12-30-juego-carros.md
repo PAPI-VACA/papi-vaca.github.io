@@ -63,7 +63,7 @@ Cinco cosas que el diseño da por supuestas, que ningún apartado suyo detalla y
 
 ---
 
-### Tarea 1: Esqueleto que se abre en el móvil y va fluido
+### Task 1: Esqueleto que se abre en el móvil y va fluido
 
 **Files:**
 - Create: `carros/index.html`, `carros/vendor/three.module.js`, `carros/js/main.js`, `carros/js/perf.js`
@@ -144,7 +144,7 @@ git commit -m "carros: esqueleto 3D con resolución adaptativa"
 
 ---
 
-### Tarea 2: Física arcade del coche, con derrape y nitro
+### Task 2: Física arcade del coche, con derrape y nitro
 
 **Files:**
 - Create: `carros/js/car.js`
@@ -197,7 +197,7 @@ git commit -m "carros: fisica arcade con derrape y nitro"
 
 ---
 
-### Tarea 3: Controles táctiles
+### Task 3: Controles táctiles
 
 **Files:**
 - Create: `carros/js/input.js`
@@ -251,7 +251,7 @@ git commit -m "carros: controles tactiles, un dedo por control"
 
 ---
 
-### Tarea 4: El coche en 3D, por piezas
+### Task 4: El coche en 3D, por piezas
 
 **Files:**
 - Create: `carros/js/carmesh.js`
@@ -291,7 +291,7 @@ git commit -m "carros: coche 3D por piezas, con pintura, llantas, aleron y vinil
 
 ---
 
-### Tarea 5: El circuito y la cámara
+### Task 5: El circuito y la cámara
 
 **Files:**
 - Create: `carros/js/track.js`, `carros/js/trackmesh.js`, `carros/js/camera.js`
@@ -356,7 +356,7 @@ git commit -m "carros: circuito Bahia Neon, muros y camara de persecucion"
 
 ---
 
-### Tarea 6: La carrera y el marcador
+### Task 6: La carrera y el marcador
 
 **Files:**
 - Create: `carros/js/race.js`, `carros/js/hud.js`
@@ -414,7 +414,7 @@ git commit -m "carros: vueltas, puestos, cuenta atras y marcador"
 
 ---
 
-### Tarea 7: Los rivales
+### Task 7: Los rivales
 
 **Files:**
 - Create: `carros/js/ai.js`
@@ -464,7 +464,7 @@ git commit -m "carros: cinco rivales con linea ideal y goma elastica"
 
 ---
 
-### Tarea 8: Los objetos
+### Task 8: Los objetos
 
 **Files:**
 - Create: `carros/js/items.js`
@@ -526,7 +526,7 @@ git commit -m "carros: cajas y cinco objetos, con reparto por puesto"
 
 ---
 
-### Tarea 9: Taller, monedas y guardado
+### Task 9: Taller, monedas y guardado
 
 **Files:**
 - Create: `carros/js/garage.js`, `carros/js/save.js`
@@ -592,7 +592,7 @@ git commit -m "carros: taller, monedas y progreso guardado"
 
 ---
 
-### Tarea 10: Sonido
+### Task 10: Sonido
 
 **Files:**
 - Create: `carros/js/audio.js`
@@ -623,7 +623,7 @@ git commit -m "carros: sonido generado, enganchado al primer toque"
 
 ---
 
-### Tarea 11: Afinado para el iPhone y publicación
+### Task 11: Afinado para el iPhone y publicación
 
 **Files:**
 - Modify: `carros/index.html`, `carros/js/perf.js`, `carros/js/main.js`
