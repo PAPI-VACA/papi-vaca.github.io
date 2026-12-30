@@ -144,11 +144,34 @@ El dueño eligió el camino 1.
 Son decisiones de quien construye, no cosas que el dueño haya pedido. Están
 aquí para que pueda corregirlas.
 
-- **Aparato objetivo y fluidez.** Pendiente de que el dueño diga qué móvil usa
-  (ver abajo). Objetivo: 60 fps, con la resolución de dibujado bajando sola si
-  no se llega, y suelo en 30. El modo ligero **no** se decide mirando los datos
-  del aparato, porque iOS no los da: se miden los fps reales durante los
-  primeros segundos y se baja lo que haga falta.
+- **Aparato objetivo y fluidez.** El dueño juega en **iPhone con Safari**, el
+  mismo donde prueba Memoria Muerta (un juego 3D pesado, así que el teléfono da
+  de sí). No dijo el modelo: se apunta a iPhone de gama media y el juego se
+  ajusta solo. Objetivo 60 fps, con la resolución de dibujado bajando sola si no
+  se llega, y suelo en 30. El modo ligero **no** se decide mirando los datos del
+  aparato, porque iOS no los da: se miden los fps reales en marcha y se baja lo
+  que haga falta, primero la resolución y después los efectos.
+
+### Lo que impone el iPhone
+
+- **Nunca dibujar a la resolución real de la pantalla.** En iPhone hay 3
+  píxeles por punto; dibujar a 3x es la causa habitual de que estos juegos vayan
+  a tirones. Se dibuja a 1x, como mucho 1,5x, y solo se sube si sobra potencia.
+  Es la primera cosa que se vigila al probar.
+- **El audio de Safari hay que desbloquearlo con el primer toque del jugador**,
+  y hace falta `navigator.audioSession = 'playback'` para que suene con el
+  teléfono en silencio. Las dos cosas ya están resueltas así en Memoria Muerta y
+  se copian de ahí.
+- **Safari descarga la pestaña al cambiar de aplicación.** El progreso se
+  guarda en cada cambio de app o de pestaña, no al terminar la carrera, o se
+  pierden las monedas.
+- **No se bloquea la orientación**, porque en iPhone no se puede: si el
+  teléfono está en vertical se gira la página entera por software.
+- **Sombras baratas:** una sola luz, y el brillo del asfalto mojado pintado en
+  la textura del suelo en vez de calculado. Las sombras y los reflejos de verdad
+  son lo que más castiga a un iPhone.
+- **Nada de hilos ni memoria compartida** (`SharedArrayBuffer`): no hacen falta
+  y en el artifact no están garantizados.
 - **Alcance de la primera entrega.** Un circuito, dos coches (uno de salida y
   uno desbloqueable), los cinco objetos y el taller entero. Los otros dos
   circuitos y los otros dos coches van en una segunda entrega. Razón: el taller
