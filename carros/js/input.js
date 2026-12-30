@@ -2,20 +2,27 @@
 // identificador: así dos pulgares a la vez no se pisan, y un dedo que se
 // levanta lejos del botón (o que el sistema cancela) suelta lo que tenía.
 
-const ZONES = {
-  wheel:  (x, y, w, h) => x < w * 0.5,
-  gas:    (x, y, w, h) => x >= w * 0.78 && y >= h * 0.45,
-  brake:  (x, y, w, h) => x >= w * 0.56 && x < w * 0.78 && y >= h * 0.55,
-  item:   (x, y, w, h) => x >= w * 0.78 && y < h * 0.28,
-  drift:  (x, y, w, h) => x >= w * 0.56 && x < w * 0.78 && y < h * 0.55,
-};
+// Los mismos rectángulos que dibuja el marcador: un solo sitio donde están
+// los botones, para que lo que se ve y lo que se toca no se separen nunca.
+export function zoneRects(w, h) {
+  return {
+    gas:   { x: w * 0.80, y: h * 0.50, w: w * 0.20, h: h * 0.50, label: 'GAS' },
+    brake: { x: w * 0.62, y: h * 0.62, w: w * 0.18, h: h * 0.38, label: 'FRENO' },
+    drift: { x: w * 0.62, y: h * 0.28, w: w * 0.18, h: h * 0.34, label: 'DERRAPE' },
+    item:  { x: w * 0.84, y: h * 0.04, w: w * 0.16, h: h * 0.20, label: 'OBJETO' },
+    wheel: { x: 0,        y: h * 0.35, w: w * 0.50, h: h * 0.65, label: 'VOLANTE' },
+  };
+}
+
+const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 
 const WHEEL_TRAVEL = 0.12; // fracción del ancho para ir de recto a tope
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 export function zoneAt(x, y, w, h) {
+  const rects = zoneRects(w, h);
   for (const name of ['gas', 'item', 'drift', 'brake', 'wheel']) {
-    if (ZONES[name](x, y, w, h)) return name;
+    if (inside(rects[name], x, y)) return name;
   }
   return null;
 }

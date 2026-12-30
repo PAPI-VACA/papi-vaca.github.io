@@ -7,9 +7,14 @@ import { buildCar, applyLook, CARS } from './carmesh.js';
 import { BAHIA_NEON, pointAt, wallPush } from './track.js';
 import { buildTrack } from './trackmesh.js';
 import { chaseCamera } from './camera.js';
+import { nearest } from './track.js';
+import { createRace, updateRace } from './race.js';
+import { drawHud } from './hud.js';
 
 const canvas = document.getElementById('canvas');
 const loadBox = document.getElementById('load');
+const hud = document.getElementById('hud');
+const hudCtx = hud.getContext('2d');
 
 const perf = createPerfMonitor({ target: 60, floor: 30, maxScale: 1.5 });
 
@@ -59,6 +64,12 @@ function resize() {
   const { w, h } = window.stageSize();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perf.scale));
   renderer.setSize(w, h, false);
+  {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    hud.width = Math.round(w * dpr); hud.height = Math.round(h * dpr);
+    hud.style.width = w + 'px'; hud.style.height = h + 'px';
+    hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -70,6 +81,7 @@ const car = createCar(SPEC);
 const salida = pointAt(track, 0);
 car.x = salida.x; car.z = salida.z; car.heading = salida.heading;
 const chase = chaseCamera(THREE);
+let race = createRace(track, [{ id: 'yo', car, isPlayer: true }]);
 const input = createInput(canvas, {});
 input.attach();
 
@@ -86,7 +98,13 @@ const game = {
   track,
   chase,
   trackPointAt: (along) => pointAt(track, along),
+  nearest: (x, z) => nearest(track, x, z),
+  get race() { return race; },
+  restart: () => { race = createRace(track, [{ id: 'yo', car, isPlayer: true }]); const p = pointAt(track, 0); Object.assign(car, { x: p.x, z: p.z, heading: p.heading, vx: 0, vz: 0, speed: 0, driftCharge: 0, boostTime: 0, drifting: false, driftInput: false }); },
   frames: 0,
+  timeScale: 1,
+  debugInput: null,
+  item: null,
   version: 1,
   THREE,
   scene,
@@ -105,10 +123,15 @@ function loop(now) {
   if (perf.scale !== appliedScale) { appliedScale = perf.scale; resize(); }
 
   // El coche se mueve con lo que digan los dedos (o el teclado en el PC).
-  const read = input.read();
-  stepCar(car, read, SPEC, dtMs / 1000);
+  const dt = Math.min(0.1, (dtMs / 1000) * game.timeScale);
+  const raw = game.debugInput || input.read();
+  // Durante la cuenta atrás el coche no se mueve, aunque se pise el gas.
+  const read = race.locked ? { ...raw, throttle: 0, brake: 0, steer: 0, handbrake: false } : raw;
+  stepCar(car, read, SPEC, dt);
 
   // Los muros no rebotan: devuelven el coche al borde y le quitan velocidad.
+  updateRace(race, track, dt);
+
   const push = wallPush(track, car.x, car.z);
   if (push.hit) {
     car.x = push.x; car.z = push.z;
@@ -129,7 +152,13 @@ function loop(now) {
 
   // Cámara detrás y por encima, con retraso; la de verdad llega en la Tarea 5.
   // En modo foto la deja quieta quien esté haciendo las capturas.
-  if (game.state !== 'foto') chase.update(camera, car, dtMs / 1000, SPEC.maxSpeed);
+  if (game.state !== 'foto') chase.update(camera, car, dt, SPEC.maxSpeed);
+
+  // Marcador: vuelta, puesto, tiempo, nitro y los botones.
+  const { w: sw, h: sh } = window.stageSize();
+  const pressed = {};
+  for (const p of input.pointers.values()) pressed[p.zone] = true;
+  drawHud(hudCtx, { race, car, item: game.item, w: sw, h: sh, pressed, spec: SPEC });
 
   game.frames++;
   if (game.frames === 1) loadBox.style.display = 'none';

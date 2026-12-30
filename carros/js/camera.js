@@ -2,9 +2,9 @@
 // coche, llegando con retraso y abriéndose con la velocidad. Nada de cámara
 // pegada al parachoques: hay que ver la curva entera y a los rivales.
 export function chaseCamera(THREE, opts = {}) {
-  const back = opts.back ?? 9.5;
+  const back = opts.back ?? 8.4;
   const up = opts.up ?? 4.3;
-  const ahead = opts.ahead ?? 9;
+  const ahead = opts.ahead ?? 8;
   const lag = opts.lag ?? 5.5;
   const baseFov = opts.fov ?? 62;
   const fovGain = opts.fovGain ?? 9;
