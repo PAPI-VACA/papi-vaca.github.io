@@ -17,6 +17,8 @@ let failure = null;
 try {
   await page.goto(server.url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 15000 });
+  // La carrera empieza con cuenta atrás y el coche no se mueve hasta el '¡YA!'.
+  await page.waitForFunction(() => window.__game.race.state === 'corriendo', null, { timeout: 15000 });
   const cdp = await context.newCDPSession(page);
   const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   // Las medidas salen de la propia página: cada iPhone emulado trae la suya.
