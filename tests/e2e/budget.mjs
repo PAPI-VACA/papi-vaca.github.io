@@ -62,6 +62,18 @@ try {
   }));
   console.log(`fluidez: ${medida.fps.toFixed(1)} fps, resolución x${medida.escala}, efectos ${medida.nivel}`);
   assert.ok(medida.fps >= FPS_SUELO, `se queda en ${medida.fps.toFixed(1)} fps, por debajo de ${FPS_SUELO}`);
+  assert.ok(medida.escala >= 0.75, `la resolución cae a x${medida.escala}: se ve borroso`);
+
+  // El modo ligero apaga cosas de verdad, con la carrera en marcha.
+  const ligero = await page.evaluate(async () => {
+    const { effectsFor } = await import('./js/perf.js');
+    const g = window.__game;
+    const contar = () => { let n = 0; g.scene.traverse((o) => { if (o.userData.effect && o.visible) n++; }); return n; };
+    g.applyEffects(effectsFor('alto')); const antes = contar();
+    g.applyEffects(effectsFor('bajo')); const despues = contar();
+    return { antes, despues };
+  });
+  assert.ok(ligero.antes > 0 && ligero.despues < ligero.antes, `el modo ligero no apaga nada: ${ligero.antes} -> ${ligero.despues}`);
   assert.deepEqual(problems, [], 'la consola se quejó');
 } catch (e) { failure = e; }
 

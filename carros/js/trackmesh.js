@@ -117,11 +117,12 @@ export function buildTrack(THREE, track, effects = {}) {
     );
     group.add(w);
     // Tira de neón encima del muro: es lo que le da la noche al circuito.
-    if (effects.neon !== false) {
+    {
       const strip = new THREE.Mesh(
         wall(THREE, track, (p) => side * (p.w / 2 + KERB + 0.12), 0.1, 1.7),
         new THREE.MeshBasicMaterial({ color: side > 0 ? 0x24e0e0 : 0xff2e6b, side: THREE.DoubleSide })
       );
+      strip.userData.effect = 'neon';
       group.add(strip);
     }
   }
@@ -160,8 +161,7 @@ export function buildTrack(THREE, track, effects = {}) {
   group.add(grid);
 
   // Farolas y carteles: lo primero que se apaga cuando el móvil no da más.
-  const lampDensity = effects.lamps === undefined ? 1 : effects.lamps;
-  const lamps = Math.max(0, Math.round((total / 38) * lampDensity));
+  const lamps = Math.round(total / 38);
   if (lamps > 0) {
     const postGeo = new THREE.CylinderGeometry(0.12, 0.16, 5.4, 6);
     const postMat = new THREE.MeshStandardMaterial({ color: 0x1d2430, roughness: 0.8 });
@@ -180,10 +180,11 @@ export function buildTrack(THREE, track, effects = {}) {
       v.y = 5.3; m.compose(v, q, scale); heads.setMatrixAt(i, m);
     }
     posts.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
+    posts.userData.effect = heads.userData.effect = 'lamps';
     group.add(posts); group.add(heads);
   }
 
-  if (effects.neon !== false) {
+  {
     const colors = [0xff2e6b, 0x24e0e0, 0xb6ff3c, 0xff8a1e, 0x8b5cff];
     for (let i = 0; i < 14; i++) {
       const p = pointAt(track, (i / 14) * total + 11);
@@ -195,9 +196,19 @@ export function buildTrack(THREE, track, effects = {}) {
       );
       sign.position.set(p.x + rx * side * (p.w / 2 + 3.4), 3.4 + (i % 3) * 0.7, p.z + rz * side * (p.w / 2 + 3.4));
       sign.rotation.y = p.heading + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      sign.userData.effect = 'neon';
       group.add(sign);
     }
   }
 
+  applyTrackEffects(group, effects);
   return group;
+}
+
+// Enciende o apaga lo que sobra, con la carrera en marcha.
+export function applyTrackEffects(group, effects = {}) {
+  group.traverse((o) => {
+    if (o.userData.effect === 'neon') o.visible = effects.neon !== false;
+    else if (o.userData.effect === 'lamps') o.visible = (effects.lamps ?? 1) > 0.5;
+  });
 }

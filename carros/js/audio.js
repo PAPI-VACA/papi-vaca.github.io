@@ -2,6 +2,17 @@
 // hasta que el jugador toca la pantalla, porque Safari no deja sonar antes, y
 // el juego entero funciona igual aunque el sonido no arranque nunca.
 
+// La caja de cambios que se oye: las vueltas suben dentro de cada marcha y
+// caen al meter la siguiente. `f` es la velocidad sobre la punta, de 0 a 1.
+export const GEARS = 5;
+export function gearFor(f) {
+  const x = Math.max(0, Math.min(1, f)) * GEARS;
+  const gear = Math.min(GEARS, Math.floor(x) + 1);
+  const dentro = Math.min(1, x - (gear - 1));
+  const base = gear === 1 ? 0.2 : 0.55;
+  return { gear, rpm: base + (1 - base) * dentro };
+}
+
 export function createAudio() {
   let ctx = null;
   let master = null;
@@ -38,27 +49,33 @@ export function createAudio() {
     }
   }
 
+  // Motor de explosiones: tres osciladores (el grave del cilindraje, su doble y
+  // un temblor) pasados por un filtro que se abre al pisar el gas.
   function crearMotor() {
     const gain = ctx.createGain();
     gain.gain.value = 0;
-    gain.connect(master);
-    const a = ctx.createOscillator(); a.type = 'sawtooth'; a.frequency.value = 60;
-    const b = ctx.createOscillator(); b.type = 'square'; b.frequency.value = 90;
-    const bGain = ctx.createGain(); bGain.gain.value = 0.35;
-    a.connect(gain); b.connect(bGain); bGain.connect(gain);
-    a.start(); b.start();
-    return { gain, a, b };
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = 'lowpass'; filtro.frequency.value = 500; filtro.Q.value = 6;
+    filtro.connect(gain); gain.connect(master);
+    const voz = (type, vol) => {
+      const o = ctx.createOscillator(); o.type = type;
+      const g = ctx.createGain(); g.gain.value = vol;
+      o.connect(g); g.connect(filtro); o.start();
+      return o;
+    };
+    return { gain, filtro, a: voz('sawtooth', 0.7), b: voz('square', 0.3), c: voz('sawtooth', 0.45) };
   }
 
-  // El motor sigue a la velocidad: nada de grabaciones, dos osciladores.
   function engineSound(fraction = 0, load = 0) {
     if (!ready || muted) return;
-    const f = Math.max(0, Math.min(1.3, fraction));
-    const base = 58 + f * 220;
+    const { rpm } = gearFor(fraction);
+    const base = 38 + rpm * 122;
     const t = ctx.currentTime;
-    engine.a.frequency.setTargetAtTime(base, t, 0.08);
-    engine.b.frequency.setTargetAtTime(base * 1.5, t, 0.08);
-    engine.gain.gain.setTargetAtTime(0.03 + f * 0.09 + load * 0.04, t, 0.12);
+    engine.a.frequency.setTargetAtTime(base, t, 0.04);
+    engine.b.frequency.setTargetAtTime(base * 2.01, t, 0.04);
+    engine.c.frequency.setTargetAtTime(base * 0.5, t, 0.04);
+    engine.filtro.frequency.setTargetAtTime(300 + rpm * 1500 + load * 900, t, 0.06);
+    engine.gain.gain.setTargetAtTime(0.05 + rpm * 0.07 + load * 0.05, t, 0.08);
   }
 
   const RECETAS = {

@@ -10,7 +10,7 @@ export const CATALOG = {
   nitro: [100, 220, 400],
   cars: { vortice: 450 },
   tracks: {},
-  paints: { cian: 60, lima: 60, naranja: 60, violeta: 80, hueso: 80 },
+  paints: { rosa: 60, cian: 60, lima: 60, naranja: 60, violeta: 80, hueso: 80 },
   wheels: { radios: 90, turbina: 140 },
   decals: { rayos: 70, llamas: 90, cuadros: 70 },
   spoilers: { alto: 120 },

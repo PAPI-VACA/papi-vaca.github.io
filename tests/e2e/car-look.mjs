@@ -6,7 +6,7 @@ import { startServer } from './serve.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const LOOKS = [
-  ['rosa-calle',      { paint: 'rosa',    wheels: 'calle',   spoiler: false, decal: 'liso' }],
+  ['verde-rayas',     { paint: 'verde',   wheels: 'calle',   spoiler: true,  decal: 'rayas' }],
   ['cian-turbina',    { paint: 'cian',    wheels: 'turbina', spoiler: true,  decal: 'rayos' }],
   ['lima-radios',     { paint: 'lima',    wheels: 'radios',  spoiler: true,  decal: 'llamas' }],
   ['naranja-cuadros', { paint: 'naranja', wheels: 'turbina', spoiler: false, decal: 'cuadros' }],
@@ -25,13 +25,16 @@ try {
   await page.goto(server.url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 15000 });
 
-  // Modo foto: el coche quieto y la cámara en tres cuartos, como se le mira.
+  // Modo foto: el coche apartado del circuito y la cámara en tres cuartos.
   await page.evaluate(() => {
     const g = window.__game;
     g.state = 'foto';
-    g.car.x = 0; g.car.z = 0; g.car.vx = 0; g.car.vz = 0; g.car.heading = 2.3;
-    g.camera.position.set(3.9, 1.85, 4.6);
-    g.camera.lookAt(0, 0.72, 0);
+    g.playerMesh.position.set(-150, 0, -150);
+    g.playerMesh.rotation.set(0, 0.75, 0);
+    g.camera.fov = 38; g.camera.updateProjectionMatrix();
+    g.camera.position.set(-150 + 0.2, 2.5, -150 + 8.2);
+    g.camera.lookAt(-150, 0.7, -150);
+    document.getElementById('hud').style.display = 'none';
   });
 
   for (const [name, look] of LOOKS) {

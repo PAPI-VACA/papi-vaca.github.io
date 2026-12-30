@@ -5,7 +5,7 @@ import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
 import { createInput, defaultMap } from './input.js';
 import { buildCar, applyLook, CARS, PAINTS } from './carmesh.js';
 import { BAHIA_NEON, pointAt, wallPush, nearest } from './track.js';
-import { buildTrack } from './trackmesh.js';
+import { buildTrack, applyTrackEffects } from './trackmesh.js';
 import { chaseCamera } from './camera.js';
 import { createRace, updateRace } from './race.js';
 import { createDriver, driveAI, levelFor } from './ai.js';
@@ -15,6 +15,7 @@ import { loadProfile, saveProfile } from './save.js';
 import { carSpec, coinsFor, buy, upgradeFraction } from './garage.js';
 import { drawMenu, hit as menuHit } from './menu.js';
 import { createAudio } from './audio.js';
+import { collideCars } from './collide.js';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const GRID = 6;
@@ -24,10 +25,12 @@ const loadBox = document.getElementById('load');
 const hud = document.getElementById('hud');
 const hudCtx = hud.getContext('2d');
 
-const perf = createPerfMonitor({ target: 60, floor: 30, maxScale: 1.5 });
+const perf = createPerfMonitor({ target: 60, floor: 30, maxScale: 1.5, minScale: 0.8 });
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x07090d, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x07090d, 45, 230);
@@ -44,7 +47,8 @@ ground.position.y = -0.02;
 scene.add(ground);
 
 const track = BAHIA_NEON;
-scene.add(buildTrack(THREE, track, perf.effects));
+const trackMesh = buildTrack(THREE, track, perf.effects);
+scene.add(trackMesh);
 
 // Luz de noche de ciudad: poca ambiente, una principal y dos neones que
 // recortan los coches. Sin sombras: es lo que más castiga a un iPhone.
@@ -191,7 +195,15 @@ function resize() {
 addEventListener('mm-placed', resize);
 resize();
 
+// El barniz es lo más caro de la pintura: se quita en el modo ligero.
+function applyEffects(effects) {
+  applyTrackEffects(trackMesh, effects);
+  for (const r of racers) r.mesh.userData.parts.paint.clearcoat = effects.shadows && r.isPlayer ? 1 : 0;
+}
+let appliedLevel = '';
+
 const game = {
+  applyEffects,
   state: 'carrera',
   perf, car, input, playerMesh, racers, track, chase, scene, camera, renderer, THREE,
   cars: CARS, paints: PAINTS,
@@ -216,6 +228,9 @@ const game = {
   version: 1,
 };
 window.__game = game;
+
+// Para que abra sin conexión una vez instalado.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 applyProfile();
 restart();
 
@@ -306,8 +321,8 @@ function driveRacer(r, dt, read) {
   const spin = (r.car.forward / 0.46) * dt;
   for (let i = 0; i < parts.wheels.length; i++) {
     parts.wheels[i].userData.rim.rotation.x += spin;
-    if (i >= 2) parts.wheels[i].rotation.y = read.steer * 0.42;
   }
+  for (const w of parts.front) w.rotation.y = read.steer * 0.42;
 }
 
 // Cada efecto con pinta propia: misil, mancha de aceite y escudo.
@@ -336,6 +351,7 @@ function loop(now) {
   last = now;
   perf.frame(dtMs);
   if (perf.scale !== appliedScale) { appliedScale = perf.scale; resize(); }
+  if (perf.level !== appliedLevel) { appliedLevel = perf.level; applyEffects(perf.effects); }
 
   const dt = Math.min(0.1, (dtMs / 1000) * game.timeScale);
   const raw = game.debugInput || input.read();
@@ -344,6 +360,8 @@ function loop(now) {
   const read = race.locked ? { ...raw, ...quieto } : raw;
 
   // En el taller no hay carrera que mover: solo la vitrina y el menú.
+  // En modo foto no se mueve nada: coloca y encuadra quien hace las capturas.
+  if (game.state === 'foto') { dibujar(); return; }
   if (game.state === 'taller') { vitrina(dt); if (aviso && game.frames > avisoHasta) aviso = ''; dibujar(); return; }
 
   for (const r of racers) {
@@ -351,6 +369,13 @@ function loop(now) {
     const ai = race.locked ? quieto : driveAI(r.driver, r.car, track, race, dt);
     driveRacer(r, dt, ai);
   }
+
+  // Los coches chocan entre sí: nadie atraviesa a nadie.
+  const yoIdx = racers.indexOf(player);
+  for (const h of collideCars(racers.map((r) => r.car))) {
+    if ((h.a === yoIdx || h.b === yoIdx) && h.force > 6) audio.play('golpe');
+  }
+  for (const r of racers) r.mesh.position.set(r.car.x, 0, r.car.z);
 
   const eventos = updateRace(race, track, dt);
   for (const e of eventos) {

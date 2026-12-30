@@ -15,8 +15,8 @@ export function emptyProfile() {
     car: 'relampago',
     tracks: ['bahia'],
     upgrades: { engine: 0, grip: 0, nitro: 0 },
-    owned: { paints: ['rosa'], wheels: ['calle'], decals: ['liso'], spoilers: ['ninguno'] },
-    look: { paint: 'rosa', wheels: 'calle', spoiler: false, decal: 'liso' },
+    owned: { paints: ['verde'], wheels: ['calle'], decals: ['liso', 'rayas'], spoilers: ['ninguno', 'alto'] },
+    look: { paint: 'verde', wheels: 'calle', spoiler: true, decal: 'rayas' },
     best: {},
   };
 }
