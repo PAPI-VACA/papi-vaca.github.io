@@ -496,7 +496,8 @@ function dibujar() {
   if (game.frames === 1) loadBox.style.display = 'none';
 
   sky.position.set(camera.position.x, 0, camera.position.z);
-  for (const r of racers) setDetail(r.mesh, r.mesh.position.distanceToSquared(camera.position) < 24 * 24);
+  // El tuyo siempre bueno; un rival solo si lo tienes encima y sobra potencia.
+  for (const r of racers) setDetail(r.mesh, r.isPlayer || (perf.level === 'alto' && r.mesh.position.distanceToSquared(camera.position) < 13 * 13));
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }

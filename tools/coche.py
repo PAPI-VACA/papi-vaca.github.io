@@ -445,9 +445,12 @@ if __name__ == '__main__':
             clean()
             groups = car(name, table, fine)
             if not fine:
+                # De lejos no se ven ni los detalles ni los bajos, las bocas o
+                # el aro de los faros: una pieza menos que dibujar cada una.
                 groups.pop('detail')
+                groups['body'] = [o for o in groups['body'] if not o.name.startswith(('faro_borde', 'toma', 'labio', 'difusor', 'faldon', 'pie'))]
             # La rueda va una sola vez, en su propio grupo.
             for key, obs in wheel_parts(fine).items():
-                if fine or key in ('tyre', 'disc', 'rim_calle', 'rim_radios', 'rim_turbina'):
+                if fine or key in ('tyre', 'rim_calle', 'rim_radios', 'rim_turbina'):
                     groups[key] = obs
             pack(groups, os.path.join(ROOT, name + suffix + '.bin'))
