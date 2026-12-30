@@ -34,8 +34,14 @@ try {
   await touch('touchStart', [GAS, WHEEL]);
   await touch('touchMove', [GAS, WHEEL_RIGHT]);
   await page.waitForTimeout(900);
-  const girado = await page.evaluate(() => ({ speed: window.__game.car.speed, heading: window.__game.car.heading, steer: window.__game.input.read().steer }));
-  assert.ok(girado.speed > 5, `el gas se soltó al poner el segundo dedo: ${girado.speed}`);
+  const girado = await page.evaluate(() => {
+    const read = window.__game.input.read();
+    return { heading: window.__game.car.heading, steer: read.steer, throttle: read.throttle };
+  });
+  // Lo que se comprueba es el control, no la velocidad: con el segundo dedo
+  // puesto el coche puede estar rozando un muro y eso no es cosa del gas.
+  assert.equal(girado.throttle, 1, 'el gas se soltó al poner el segundo dedo');
+  assert.ok(Math.abs(girado.steer) > 0.2, `el volante no llegó al juego: ${girado.steer}`);
   assert.ok(Math.abs(girado.heading - movido.heading) > 0.2, `el volante no giró el coche: ${girado.heading - movido.heading}`);
   await page.screenshot({ path: 'tmp/touch.png' });
 
