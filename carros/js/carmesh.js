@@ -181,9 +181,9 @@ function environment(THREE) {
   c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
   const sky = ctx.createLinearGradient(0, 0, 0, 256);
-  sky.addColorStop(0, '#5a6f9e'); sky.addColorStop(0.42, '#26304d'); sky.addColorStop(0.52, '#0d1018'); sky.addColorStop(1, '#171a22');
+  sky.addColorStop(0, '#3f7fd0'); sky.addColorStop(0.40, '#cfe0f2'); sky.addColorStop(0.50, '#f7c394'); sky.addColorStop(0.56, '#5c5348'); sky.addColorStop(1, '#35302a');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, 512, 256);
-  const luces = [['#ffffff', 40, 34, 120, 16], ['#ffffff', 300, 22, 90, 22], ['#ff5c8a', 190, 96, 46, 20], ['#6ff6f6', 430, 90, 56, 24], ['#ffd9a0', 8, 108, 30, 14], ['#ffd9a0', 250, 112, 26, 10]];
+  const luces = [['#ffffff', 40, 34, 120, 16], ['#ffffff', 300, 22, 90, 22], ['#fff1d6', 190, 70, 46, 20], ['#d8ecff', 430, 80, 56, 24], ['#ffd9a0', 8, 108, 30, 14], ['#ffd9a0', 250, 112, 26, 10]];
   for (const [color, x, y, w, h] of luces) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
   envCache = new THREE.CanvasTexture(c);
   envCache.mapping = THREE.EquirectangularReflectionMapping;
@@ -206,7 +206,8 @@ function shadowTexture(THREE) {
 
 export function buildCar(THREE, look = {}) {
   const group = new THREE.Group();
-  const parts = { wheels: [], front: [], decals: [], stripes: [] };
+  const parts = { wheels: [], front: [], decals: [], stripes: [], detail: [] };
+  const fine = (mesh) => { parts.detail.push(mesh); return mesh; };
   const envMap = environment(THREE);
   const V = (o) => ({ envMap, ...o });
 
@@ -223,16 +224,11 @@ export function buildCar(THREE, look = {}) {
   parts.tailMat = tailMat;
 
   // Chapa: el casco y sus dos tapas.
-  const zs = range(-2.2, 2.22, 0.085);
-  const body = new THREE.Mesh(loft(THREE, zs, (z) => full(ringAt(z))), paint);
+  const zs = range(-2.2, 2.22, 0.11);
+  const cap = (z) => new THREE.ShapeGeometry(new THREE.Shape(full(ringAt(z)).map(([x, y]) => new THREE.Vector2(x, y))));
+  const body = new THREE.Mesh(merge(THREE, [[loft(THREE, zs, (z) => full(ringAt(z)))], [cap(-2.2), [0, 0, -2.2]], [cap(2.22), [0, 0, 2.22]]]), paint);
   group.add(body);
   parts.body = body;
-  const cap = (z) => {
-    const r = full(ringAt(z));
-    const shape = new THREE.Shape(r.map(([x, y]) => new THREE.Vector2(x, y)));
-    return new THREE.ShapeGeometry(shape);
-  };
-  group.add(new THREE.Mesh(merge(THREE, [[cap(-2.2), [0, 0, -2.2]], [cap(2.22), [0, 0, 2.22]]]), paint));
 
   // Cabina: ventanillas, parabrisas y luneta de cristal; techo y pilares de
   // chapa.
@@ -254,7 +250,6 @@ export function buildCar(THREE, look = {}) {
   // Detalles oscuros: bajos, parrilla, labio, difusor, tomas de aire, puertas.
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   const darkBits = [
-    [box(1.2, 0.5, 4.0), [0, 0.52, 0]],
     [box(0.96, 0.24, 0.06), [0, 0.50, 2.225]],
     [box(1.74, 0.05, 0.34), [0, 0.31, 2.08]],
     [box(1.5, 0.16, 0.24), [0, 0.38, -2.12]],
@@ -267,42 +262,43 @@ export function buildCar(THREE, look = {}) {
     darkBits.push([box(0.05, 0.04, 0.16), [s * (sideX(-0.45, 0.88) + 0.012), 0.88, -0.45]]);  // tirador
     darkBits.push([box(0.2, 0.04, 0.07), [s * 0.98, 1.06, 0.60]]);             // pie del espejo
   }
-  group.add(new THREE.Mesh(merge(THREE, darkBits), dark));
+  group.add(fine(new THREE.Mesh(merge(THREE, [[box(1.2, 0.5, 4.0), [0, 0.52, 0]]]), dark)));
+  group.add(fine(new THREE.Mesh(merge(THREE, darkBits), dark)));
 
   // Espejos, del color del coche.
-  const cup = new THREE.SphereGeometry(1, 12, 8);
-  group.add(new THREE.Mesh(merge(THREE, [-1, 1].map((s) => [cup, [s * 1.1, 1.1, 0.58], [0, 0, 0], [0.13, 0.085, 0.1]])), paint));
+  const cup = new THREE.SphereGeometry(1, 10, 6);
+  group.add(fine(new THREE.Mesh(merge(THREE, [-1, 1].map((s) => [cup, [s * 1.1, 1.1, 0.58], [0, 0, 0], [0.13, 0.085, 0.1]])), paint)));
 
   // Cromados: parrilla de barras, escapes y marco de la matrícula.
   const tube = new THREE.CylinderGeometry(0.075, 0.075, 0.16, 12, 1, true);
   const bars = [];
   for (let i = -5; i <= 5; i++) bars.push([box(0.018, 0.22, 0.03), [i * 0.085, 0.50, 2.262]]);
   for (const s of [-1, 1]) for (const dx of [0.0, 0.17]) bars.push([tube, [s * (0.44 + dx), 0.42, -2.25], [Math.PI / 2, 0, 0]]);
-  group.add(new THREE.Mesh(merge(THREE, bars), chrome));
+  group.add(fine(new THREE.Mesh(merge(THREE, bars), chrome)));
 
   // Faros afilados sobre el morro y pilotos de lado a lado.
   const lamp = new THREE.SphereGeometry(1, 12, 8);
-  group.add(new THREE.Mesh(merge(THREE, [-1, 1].map((s) => [lamp, [s * 0.60, deckY(1.98, 0.6) - 0.005, 1.98], [0.34, s * 0.42, 0], [0.19, 0.045, 0.13]])), headMat));
+  group.add(fine(new THREE.Mesh(merge(THREE, [-1, 1].map((s) => [lamp, [s * 0.60, deckY(1.98, 0.6) - 0.005, 1.98], [0.34, s * 0.42, 0], [0.19, 0.045, 0.13]])), headMat)));
   group.add(new THREE.Mesh(merge(THREE, [
     [box(0.42, 0.085, 0.03), [-0.54, 0.86, -2.215]],
     [box(0.42, 0.085, 0.03), [0.54, 0.86, -2.215]],
     [box(0.66, 0.025, 0.03), [0, 0.86, -2.215]],
   ]), tailMat));
-  group.add(new THREE.Mesh(merge(THREE, [[box(0.44, 0.13, 0.02), [0, 0.66, -2.215]]]), white));
+  group.add(fine(new THREE.Mesh(merge(THREE, [[box(0.44, 0.13, 0.02), [0, 0.66, -2.215]]]), white)));
 
   // Ruedas: goma redondeada, llanta de radios que gira, disco y pinza.
   const R = WHEEL.radius, W = WHEEL.width / 2;
   const profile = [[R * 0.66, -W], [R * 0.90, -W], [R * 0.985, -W * 0.78], [R, -W * 0.4], [R, W * 0.4], [R * 0.985, W * 0.78], [R * 0.90, W], [R * 0.66, W]]
     .map(([x, y]) => new THREE.Vector2(x, y));
-  const tyreGeo = new THREE.LatheGeometry(profile, 24);
+  const tyreGeo = new THREE.LatheGeometry(profile, 18);
   tyreGeo.rotateZ(Math.PI / 2);
   for (const [sx, wz] of [[-1, WHEEL.frontZ], [1, WHEEL.frontZ], [-1, WHEEL.rearZ], [1, WHEEL.rearZ]]) {
     const wheel = new THREE.Group();
     wheel.add(new THREE.Mesh(tyreGeo, rubber));
     const rim = new THREE.Mesh(rimGeometry(THREE, look.wheels || 'calle', sx), chrome);
     wheel.add(rim);
-    wheel.add(new THREE.Mesh(merge(THREE, [[new THREE.CylinderGeometry(R * 0.5, R * 0.5, 0.03, 20), [sx * 0.04, 0, 0], [0, 0, Math.PI / 2]]]), dark));
-    wheel.add(new THREE.Mesh(merge(THREE, [[box(0.06, 0.2, 0.11), [sx * 0.08, 0.02, -R * 0.42]]]), caliper));
+    wheel.add(fine(new THREE.Mesh(merge(THREE, [[new THREE.CylinderGeometry(R * 0.5, R * 0.5, 0.03, 20), [sx * 0.04, 0, 0], [0, 0, Math.PI / 2]]]), dark)));
+    wheel.add(fine(new THREE.Mesh(merge(THREE, [[box(0.06, 0.2, 0.11), [sx * 0.08, 0.02, -R * 0.42]]]), caliper)));
     wheel.userData.rim = rim;
     wheel.userData.side = sx;
     wheel.position.set(sx * WHEEL.x, R, wz);
@@ -327,14 +323,13 @@ export function buildCar(THREE, look = {}) {
   const onDeck = (z, x) => deckY(z, x) + 0.012;
   const onRoof = (z, x) => sectionAt(z).roof + 0.05 - Math.abs(x) * 0.05;
   const stripeMat = new THREE.MeshStandardMaterial(V({ color: 0xf4f6f8, roughness: 0.3, metalness: 0.15, side: THREE.DoubleSide }));
-  for (const s of [-1, 1]) {
-    const [x0, x1] = s > 0 ? [0.14, 0.36] : [-0.36, -0.14];
-    for (const geo of [stripe(0.86, 2.2, x0, x1, onDeck), stripe(-0.76, -0.02, x0, x1, onRoof), stripe(-2.18, -1.56, x0, x1, onDeck)]) {
-      const m = new THREE.Mesh(geo, stripeMat);
-      group.add(m);
-      parts.stripes.push(m);
-    }
+  const cintas = [];
+  for (const [x0, x1] of [[0.14, 0.36], [-0.36, -0.14]]) {
+    for (const geo of [stripe(0.86, 2.2, x0, x1, onDeck), stripe(-0.76, -0.02, x0, x1, onRoof), stripe(-2.18, -1.56, x0, x1, onDeck)]) cintas.push([geo]);
   }
+  const rayas = new THREE.Mesh(merge(THREE, cintas), stripeMat);
+  group.add(rayas);
+  parts.stripes.push(rayas);
 
   // Vinilo de los costados, siguiendo la curva de la puerta.
   for (const s of [-1, 1]) {
@@ -357,6 +352,11 @@ export function buildCar(THREE, look = {}) {
   group.userData.parts = parts;
   applyLook(THREE, group, look);
   return group;
+}
+
+// De lejos, los detalles pequeños no se ven y sí cuestan.
+export function setDetail(group, on) {
+  for (const mesh of group.userData.parts.detail) mesh.visible = on;
 }
 
 export function applyLook(THREE, group, look = {}) {
@@ -393,7 +393,7 @@ export function applyLook(THREE, group, look = {}) {
 function rimGeometry(THREE, id, side = 1) {
   const R = WHEEL.radius, out = side * (WHEEL.width / 2 - 0.02);
   const list = [
-    [new THREE.TorusGeometry(R * 0.66, 0.028, 8, 28), [out, 0, 0], [0, Math.PI / 2, 0]],
+    [new THREE.TorusGeometry(R * 0.66, 0.028, 5, 20), [out, 0, 0], [0, Math.PI / 2, 0]],
     [new THREE.CylinderGeometry(R * 0.15, R * 0.17, 0.09, 14), [out, 0, 0], [0, 0, Math.PI / 2]],
   ];
   const spokes = (count, wide, twist = 0, pair = 0) => {

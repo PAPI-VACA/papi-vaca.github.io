@@ -3,8 +3,10 @@ import * as THREE from '../vendor/three.module.js';
 import { createPerfMonitor } from './perf.js';
 import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
 import { createInput, defaultMap } from './input.js';
-import { buildCar, applyLook, CARS, PAINTS } from './carmesh.js';
-import { BAHIA_NEON, pointAt, wallPush, nearest } from './track.js';
+import { buildCar, applyLook, setDetail, CARS, PAINTS } from './carmesh.js';
+import { BONAO, pointAt, wallPush, nearest } from './track.js';
+import { BONAO_STREETS, BONAO_PLACES } from './bonao.js';
+import { buildCity, buildSky } from './city.js';
 import { buildTrack, applyTrackEffects } from './trackmesh.js';
 import { chaseCamera } from './camera.js';
 import { createRace, updateRace } from './race.js';
@@ -28,40 +30,39 @@ const hudCtx = hud.getContext('2d');
 const perf = createPerfMonitor({ target: 60, floor: 30, maxScale: 1.5, minScale: 0.8 });
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setClearColor(0x07090d, 1);
+renderer.setClearColor(0xf4c99a, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x07090d, 45, 230);
+scene.fog = new THREE.Fog(0xe9bf9c, 140, 1300);
 
-const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 400);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 3200);
 
-// Suelo de la ciudad, bien oscuro: el asfalto del circuito va encima.
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(600, 600),
-  new THREE.MeshStandardMaterial({ color: 0x0c0f15, roughness: 0.9, metalness: 0.05 })
-);
+// El cielo va siempre centrado en la cámara.
+const sky = buildSky(THREE);
+scene.add(sky);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 48, 48), new THREE.MeshLambertMaterial({ color: 0x7d8a62 }));
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;
+ground.position.y = -0.14;
 scene.add(ground);
 
-const track = BAHIA_NEON;
+const track = BONAO;
 const trackMesh = buildTrack(THREE, track, perf.effects);
 scene.add(trackMesh);
+const city = buildCity(THREE, track, BONAO_STREETS, BONAO_PLACES);
+scene.add(city);
 
-// Luz de noche de ciudad: poca ambiente, una principal y dos neones que
-// recortan los coches. Sin sombras: es lo que más castiga a un iPhone.
-scene.add(new THREE.HemisphereLight(0x2b3760, 0x06080c, 1.25));
-const key = new THREE.DirectionalLight(0xfff2e2, 1.9);
-key.position.set(9, 16, 7);
-scene.add(key);
-const neonA = new THREE.DirectionalLight(0xff2e6b, 1.1);
-neonA.position.set(-8, 4, -6);
-scene.add(neonA);
-const neonB = new THREE.DirectionalLight(0x24e0e0, 0.9);
-neonB.position.set(7, 3, -8);
-scene.add(neonB);
+// Atardecer: cielo claro y un sol bajo y cálido. Sin sombras calculadas, que
+// es lo que más castiga a un iPhone.
+scene.add(new THREE.HemisphereLight(0xbcd6ff, 0x6b5a48, 1.7));
+const sun = new THREE.DirectionalLight(0xffdcb0, 2.3);
+sun.position.set(-60, 45, 25);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fc4ff, 0.6);
+fill.position.set(40, 20, -50);
+scene.add(fill);
 
 // La parrilla: cinco rivales y el jugador, que sale el último.
 const RIVAL_LOOKS = [
@@ -198,6 +199,7 @@ resize();
 // El barniz es lo más caro de la pintura: se quita en el modo ligero.
 function applyEffects(effects) {
   applyTrackEffects(trackMesh, effects);
+  applyTrackEffects(city, effects);
   for (const r of racers) r.mesh.userData.parts.paint.clearcoat = effects.shadows && r.isPlayer ? 1 : 0;
 }
 let appliedLevel = '';
@@ -283,7 +285,7 @@ function poner(kind, id) {
 // Vitrina del taller: el coche girando en medio de la pantalla.
 // La vitrina está apartada del circuito: fondo limpio y oscuro, sin muros ni
 // carteles cruzando la pantalla.
-const VITRINA = { x: -150, z: -150 };
+const VITRINA = { x: 3000, z: 3000 };
 
 function vitrina(dt) {
   const p = VITRINA;
@@ -433,7 +435,7 @@ function loop(now) {
       profile.coins += coinsFor(yo.position);
       profile.races++;
       if (yo.position === 1) profile.wins++;
-      if (yo.bestLap && (!profile.best.bahia || yo.bestLap < profile.best.bahia)) profile.best.bahia = yo.bestLap;
+      if (yo.bestLap && (!profile.best.bonao || yo.bestLap < profile.best.bonao)) profile.best.bonao = yo.bestLap;
       guardar();
     } else if (game.frames - finEn > 150) {
       game.state = 'taller';
@@ -458,11 +460,13 @@ function dibujar() {
   const pressed = {};
   for (const p of input.pointers.values()) pressed[p.zone] = true;
   if (game.state === 'taller') drawMenu(hudCtx, { w: sw, h: sh, profile, tab, aviso });
-  else drawHud(hudCtx, { race, car, item: game.item, w: sw, h: sh, pressed, spec: player.spec });
+  else drawHud(hudCtx, { race, car, item: game.item, w: sw, h: sh, pressed, spec: player.spec, track });
 
   game.frames++;
   if (game.frames === 1) loadBox.style.display = 'none';
 
+  sky.position.set(camera.position.x, 0, camera.position.z);
+  for (const r of racers) setDetail(r.mesh, r.mesh.position.distanceToSquared(camera.position) < 24 * 24);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }

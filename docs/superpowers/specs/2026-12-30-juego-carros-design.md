@@ -207,3 +207,15 @@ aquí para que pueda corregirlas.
 - **Publicación.** Se empuja directo a `main`, como todo el historial del
   repo, y se avisa al dueño antes de la primera publicación. La portada del
   sitio (hoy Sky Stack) no se toca: se entra por la dirección directa.
+
+## Cambios pedidos por el dueño durante la construcción
+
+- **El escenario es Bonao** (provincia Monseñor Nouel), con sus calles reales
+  tomadas de OpenStreetMap (con su crédito en pantalla). Sustituye al circuito
+  inventado. Se corre de atardecer y no de noche (decisión de quien construye:
+  de noche la ciudad no se reconoce). Los edificios son genéricos: solo las
+  calles y la posición de los sitios del centro son reales.
+- **Coches realistas**, del tamaño de juguete tipo Hot Wheels, tomando como
+  referencia un GT coupé verde de juguete. Sin marcas ni logos.
+- **Es una app**: web que se instala en la pantalla de inicio del iPhone y abre
+  sin conexión. No se publica en la App Store.

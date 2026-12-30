@@ -13,7 +13,7 @@ export function emptyProfile() {
     wins: 0,
     cars: ['relampago'],
     car: 'relampago',
-    tracks: ['bahia'],
+    tracks: ['bonao'],
     upgrades: { engine: 0, grip: 0, nitro: 0 },
     owned: { paints: ['verde'], wheels: ['calle'], decals: ['liso', 'rayas'], spoilers: ['ninguno', 'alto'] },
     look: { paint: 'verde', wheels: 'calle', spoiler: true, decal: 'rayas' },

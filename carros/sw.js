@@ -2,7 +2,7 @@
 // internet, lo guardado.
 const CACHE = 'neon-drift-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './vendor/three.module.js', './vendor/three.core.js',
-  ...['ai', 'audio', 'camera', 'car', 'carmesh', 'collide', 'garage', 'hud', 'input', 'items', 'main', 'menu', 'perf', 'race', 'save', 'track', 'trackmesh'].map((n) => `./js/${n}.js`),
+  ...['ai', 'audio', 'camera', 'bonao', 'car', 'carmesh', 'city', 'collide', 'garage', 'hud', 'input', 'items', 'main', 'menu', 'perf', 'race', 'save', 'track', 'trackmesh'].map((n) => `./js/${n}.js`),
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

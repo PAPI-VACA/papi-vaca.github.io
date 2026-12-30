@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import * as THREE from '../carros/vendor/three.module.js';
-import { buildCar, applyLook, DECALS, PAINTS, CARS, sectionAt, WHEEL } from '../carros/js/carmesh.js';
+import { buildCar, applyLook, DECALS, PAINTS, CARS, sectionAt, WHEEL, setDetail } from '../carros/js/carmesh.js';
 
 test('las dos ruedas delanteras están delante, que son las que giran', () => {
   const { wheels, front } = buildCar(THREE, {}).userData.parts;
@@ -54,4 +54,14 @@ test('cada coche se dibuja con pocas piezas, que seis en pista pesan', () => {
   let mallas = 0;
   buildCar(THREE, { decal: 'rayas', spoiler: true }).traverse((o) => { if (o.isMesh) mallas++; });
   assert.ok(mallas <= 40, `${mallas} mallas por coche`);
+});
+
+test('de lejos el coche se dibuja con la mitad de piezas, y de cerca vuelven', () => {
+  const car = buildCar(THREE, { spoiler: true });
+  const visibles = () => { let n = 0; car.traverseVisible((o) => { if (o.isMesh) n++; }); return n; };
+  const cerca = visibles();
+  setDetail(car, false);
+  assert.ok(visibles() <= cerca * 0.55, `${visibles()} de ${cerca}`);
+  setDetail(car, true);
+  assert.equal(visibles(), cerca);
 });

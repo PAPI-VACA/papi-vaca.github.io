@@ -4,7 +4,7 @@ import { pointAt, trackLength } from './track.js';
 
 const KERB = 0.95;
 
-function ribbon(THREE, track, fromLat, toLat, y, { step = 7, uRepeat = 1, vScale = 0.06 } = {}) {
+export function ribbon(THREE, track, fromLat, toLat, y, { step = 7, uRepeat = 1, vScale = 0.06 } = {}) {
   const total = trackLength(track);
   const cuts = Math.max(8, Math.round(total / step));
   const pos = [], uv = [], idx = [];
@@ -12,14 +12,15 @@ function ribbon(THREE, track, fromLat, toLat, y, { step = 7, uRepeat = 1, vScale
     const along = (i / cuts) * total;
     const p = pointAt(track, along);
     const rx = Math.cos(p.heading), rz = -Math.sin(p.heading);
-    const a = typeof fromLat === 'function' ? fromLat(p) : fromLat;
-    const b = typeof toLat === 'function' ? toLat(p) : toLat;
+    let a = typeof fromLat === 'function' ? fromLat(p) : fromLat;
+    let b = typeof toLat === 'function' ? toLat(p) : toLat;
+    if (a > b) [a, b] = [b, a];       // siempre en el mismo sentido: cara arriba
     pos.push(p.x + rx * a, y, p.z + rz * a);
     pos.push(p.x + rx * b, y, p.z + rz * b);
     uv.push(0, along * vScale, uRepeat, along * vScale);
     if (i < cuts) {
       const k = i * 2;
-      idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -69,7 +70,7 @@ export function buildTrack(THREE, track, effects = {}) {
 
   // Asfalto: gris muy oscuro, con brillo de mojado pintado y la raya central.
   const asphalt = paintTexture(THREE, (ctx, w, h) => {
-    ctx.fillStyle = '#1a1e26';
+    ctx.fillStyle = '#4a4d54';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) {
       ctx.fillStyle = `rgba(${120 + Math.random() * 60 | 0},${130 + Math.random() * 60 | 0},${150 + Math.random() * 60 | 0},${Math.random() * 0.06})`;
@@ -104,27 +105,18 @@ export function buildTrack(THREE, track, effects = {}) {
     group.add(kerb);
   }
 
-  // Muros: nada de rebotes, solo el límite que se ve.
+  // Barreras bajas de hormigón con franja azul: el límite se ve y la ciudad
+  // también.
   const wallTex = paintTexture(THREE, (ctx, w, h) => {
-    ctx.fillStyle = '#10141b'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#1b2230';
-    for (let y = 0; y < h; y += 16) ctx.fillRect(0, y, w, 10);
-  }, 64, 64, [1, 1]);
+    ctx.fillStyle = '#d9d6cf'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#1f57b5'; ctx.fillRect(0, 10, w, 18);
+    ctx.fillStyle = '#8d8a84'; ctx.fillRect(0, 0, 3, h);
+  }, 64, 64, [3, 1]);
   for (const side of [-1, 1]) {
-    const w = new THREE.Mesh(
-      wall(THREE, track, (p) => side * (p.w / 2 + KERB + 0.1), 1.7, 0),
-      new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, side: THREE.DoubleSide })
-    );
-    group.add(w);
-    // Tira de neón encima del muro: es lo que le da la noche al circuito.
-    {
-      const strip = new THREE.Mesh(
-        wall(THREE, track, (p) => side * (p.w / 2 + KERB + 0.12), 0.1, 1.7),
-        new THREE.MeshBasicMaterial({ color: side > 0 ? 0x24e0e0 : 0xff2e6b, side: THREE.DoubleSide })
-      );
-      strip.userData.effect = 'neon';
-      group.add(strip);
-    }
+    group.add(new THREE.Mesh(
+      wall(THREE, track, (p) => side * (p.w / 2 + KERB + 0.1), 0.75, 0),
+      new THREE.MeshLambertMaterial({ map: wallTex, side: THREE.DoubleSide })
+    ));
   }
 
   // Atajos: mismo asfalto, con la raya amarilla de "por aquí se puede".
@@ -182,23 +174,6 @@ export function buildTrack(THREE, track, effects = {}) {
     posts.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
     posts.userData.effect = heads.userData.effect = 'lamps';
     group.add(posts); group.add(heads);
-  }
-
-  {
-    const colors = [0xff2e6b, 0x24e0e0, 0xb6ff3c, 0xff8a1e, 0x8b5cff];
-    for (let i = 0; i < 14; i++) {
-      const p = pointAt(track, (i / 14) * total + 11);
-      const side = i % 2 ? 1 : -1;
-      const rx = Math.cos(p.heading), rz = -Math.sin(p.heading);
-      const sign = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.2 + (i % 3), 1.1 + (i % 2) * 0.6),
-        new THREE.MeshBasicMaterial({ color: colors[i % colors.length], side: THREE.DoubleSide })
-      );
-      sign.position.set(p.x + rx * side * (p.w / 2 + 3.4), 3.4 + (i % 3) * 0.7, p.z + rz * side * (p.w / 2 + 3.4));
-      sign.rotation.y = p.heading + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
-      sign.userData.effect = 'neon';
-      group.add(sign);
-    }
   }
 
   applyTrackEffects(group, effects);

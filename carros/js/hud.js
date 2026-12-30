@@ -23,9 +23,37 @@ const tiempo = (s) => {
   return `${m}:${r}`;
 };
 
-export function drawHud(ctx, { race, car, item, w, h, pressed = {}, spec }) {
+// El recorrido visto desde arriba, norte arriba, con cada coche como un punto.
+function drawMap(ctx, track, race, w, h, unit) {
+  const xs = track.points.map((p) => p.x), zs = track.points.map((p) => p.z);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const k = Math.min(w * 0.17 / (maxX - minX), h * 0.30 / (maxZ - minZ));
+  // x va al oeste, así que se dibuja al revés: el este queda a la derecha.
+  const at = (x, z) => [w * 0.035 + (maxX - x) * k, h * 0.23 + (maxZ - z) * k];
+  ctx.beginPath();
+  track.points.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...at(p.x, p.z)));
+  ctx.closePath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  ctx.lineWidth = Math.max(2, unit * 0.008);
+  ctx.stroke();
+  for (const r of [...race.racers].sort((a) => (a.isPlayer ? 1 : -1))) {
+    ctx.beginPath();
+    ctx.arc(...at(r.car.x, r.car.z), unit * (r.isPlayer ? 0.014 : 0.009), 0, Math.PI * 2);
+    ctx.fillStyle = r.isPlayer ? PINK : CYAN;
+    ctx.fill();
+  }
+  ctx.fillStyle = BONE;
+  ctx.textAlign = 'left';
+  ctx.font = `800 ${unit * 0.03}px system-ui, sans-serif`;
+  ctx.fillText(track.name.toUpperCase(), w * 0.035, h * 0.57);
+}
+
+export function drawHud(ctx, { race, car, item, w, h, pressed = {}, spec, track }) {
   ctx.clearRect(0, 0, w, h);
   const unit = Math.min(w, h);
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
+  ctx.shadowBlur = 0;            // el difuminado cuesta mucho cada cuadro
+  ctx.shadowOffsetX = ctx.shadowOffsetY = 1.5;
   const player = race ? race.racers.find((r) => r.isPlayer) : null;
 
   // Botones: lo primero, para que el jugador sepa dónde poner los dedos.
@@ -88,6 +116,12 @@ export function drawHud(ctx, { race, car, item, w, h, pressed = {}, spec }) {
     ctx.font = `700 ${unit * 0.05}px system-ui, sans-serif`;
     ctx.fillText(tiempo(race.state === 'cuenta' ? 0 : race.time), w * 0.5, h * 0.1);
   }
+
+  if (track && race) drawMap(ctx, track, race, w, h, unit);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = `600 ${unit * 0.022}px system-ui, sans-serif`;
+  ctx.fillText('Mapa © colaboradores de OpenStreetMap', w * 0.5, h * 0.985);
 
   // Nitro.
   if (car && spec) {

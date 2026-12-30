@@ -160,6 +160,11 @@ export function drawMenu(ctx, { w, h, profile, tab, aviso }) {
     ctx.globalAlpha = 1;
   });
 
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = `600 ${unit * 0.022}px system-ui, sans-serif`;
+  ctx.fillText('Mapa © colaboradores de OpenStreetMap', w * 0.5, h * 0.99);
+
   if (aviso) {
     ctx.textAlign = 'center';
     ctx.fillStyle = PINK;

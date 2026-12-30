@@ -34,6 +34,18 @@ try {
     }, frac);
     await page.waitForTimeout(260);
     await page.screenshot({ path: `tmp/track-${name}.png` });
+    // Delante del coche, a los dos lados, se tiene que ver asfalto (gris
+    // azulado), no el suelo verde.
+    const verdes = await page.evaluate(() => {
+      const g = window.__game, gl = g.renderer.getContext();
+      g.renderer.render(g.scene, g.camera);
+      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4);
+      return [[0.36, 0.14], [0.62, 0.14], [0.40, 0.24], [0.60, 0.24]].filter(([x, y]) => {
+        gl.readPixels(Math.round(W * x), Math.round(H * y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        return px[1] > px[2] + 12;
+      }).length;
+    });
+    assert.equal(verdes, 0, `en ${name} el suelo tapa la pista en ${verdes} puntos`);
   }
 
   // Una vuelta a gas fijo con el volante quieto: el coche puede rozar los

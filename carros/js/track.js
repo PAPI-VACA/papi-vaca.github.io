@@ -3,6 +3,8 @@
 // cuente. Módulo puro, sin three.js: de aquí comen la pista en 3D, la IA, la
 // carrera y los objetos.
 
+import { BONAO_POINTS } from './bonao.js';
+
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 // Bahía Neón: recta larga de meta, curva rápida al este, horquilla, chicane y
@@ -184,5 +186,15 @@ export const BAHIA_NEON = buildTrackData({
   points: BAHIA_POINTS,
   shortcuts: BAHIA_SHORTCUTS,
   boxRows: BAHIA_BOXES,
+  laps: 3,
+});
+
+// El circuito del juego: las calles del centro de Bonao. El atajo cruza por un
+// solar en la esquina de la Avenida Libertad.
+export const BONAO = buildTrackData({
+  name: 'Bonao',
+  points: BONAO_POINTS,
+  shortcuts: [{ from: 'atajo-in', to: 'atajo-out', w: 9, kind: 'solar' }],
+  boxRows: [0.07, 0.24, 0.45, 0.66, 0.86],
   laps: 3,
 });
