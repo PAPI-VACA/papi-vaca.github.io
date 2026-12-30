@@ -49,7 +49,7 @@ try {
       let giro = Math.atan2(objetivo.x - g.car.x, objetivo.z - g.car.z) - g.car.heading;
       while (giro > Math.PI) giro -= Math.PI * 2;
       while (giro < -Math.PI) giro += Math.PI * 2;
-      g.debugInput = { steer: Math.max(-1, Math.min(1, giro * 2.4)), throttle: 0.9, brake: 0, handbrake: false, useItem: true };
+      g.debugInput = { steer: Math.max(-1, Math.min(1, -giro * 2.4)), throttle: 0.9, brake: 0, handbrake: false, useItem: true };
       requestAnimationFrame(tick);
     };
     tick();

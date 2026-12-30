@@ -53,7 +53,7 @@ try {
       let giro = Math.atan2(objetivo.x - car.x, objetivo.z - car.z) - car.heading;
       while (giro > Math.PI) giro -= Math.PI * 2;
       while (giro < -Math.PI) giro += Math.PI * 2;
-      stepCar(car, { steer: Math.max(-1, Math.min(1, giro * 2.4)), throttle: 0.72, brake: 0, handbrake: false }, car.spec, 1 / 60);
+      stepCar(car, { steer: Math.max(-1, Math.min(1, -giro * 2.4)), throttle: 0.72, brake: 0, handbrake: false }, car.spec, 1 / 60);
       const push = wallPush(g.track, car.x, car.z);
       if (push.hit) { golpes++; car.x = push.x; car.z = push.z; car.vx *= 0.55; car.vz *= 0.55; }
       if (!onTrack(g.track, car.x, car.z)) fuera++;

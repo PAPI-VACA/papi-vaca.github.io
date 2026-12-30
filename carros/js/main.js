@@ -322,7 +322,7 @@ function driveRacer(r, dt, read) {
   for (let i = 0; i < parts.wheels.length; i++) {
     parts.wheels[i].userData.rim.rotation.x += spin;
   }
-  for (const w of parts.front) w.rotation.y = read.steer * 0.42;
+  for (const w of parts.front) w.rotation.y = -read.steer * 0.42;
 }
 
 // Cada efecto con pinta propia: misil, mancha de aceite y escudo.

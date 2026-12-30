@@ -59,7 +59,7 @@ export function driveAI(driver, car, track, race = null, dt = 1 / 60) {
   let giro = Math.atan2(tx - car.x, tz - car.z) - car.heading;
   while (giro > Math.PI) giro -= Math.PI * 2;
   while (giro < -Math.PI) giro += Math.PI * 2;
-  const steer = clamp(giro * driver.gain, -1, 1);
+  const steer = clamp(-giro * driver.gain, -1, 1);
 
   // Lo cerrado que viene: se mide girando la vista entre dos puntos.
   const a = pointAt(track, n.along + 8);

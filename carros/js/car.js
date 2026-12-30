@@ -65,7 +65,9 @@ function sub(state, input, spec, h) {
   const slow = Math.min(1, speed / spec.steerMinSpeed);
   const fast = 1 - spec.steerSpeedDrop * Math.min(1, speed / spec.maxSpeed);
   const bonus = state.drifting ? spec.driftSteerBonus : 1;
-  let turn = steer * spec.steerRate * slow * fast * bonus * h;
+  // A la derecha del jugador es restar rumbo: la cámara mira hacia +z y su
+  // derecha es -x.
+  let turn = -steer * spec.steerRate * slow * fast * bonus * h;
   if (speed > 1) {
     const ax = Math.sin(state.heading), az = Math.cos(state.heading);
     const bx = Math.cos(state.heading), bz = -Math.sin(state.heading);
