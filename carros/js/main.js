@@ -10,6 +10,7 @@ import { chaseCamera } from './camera.js';
 import { createRace, updateRace } from './race.js';
 import { createDriver, driveAI, levelFor } from './ai.js';
 import { drawHud } from './hud.js';
+import { rollItem, useItem, tickEffects, hasShield } from './items.js';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const GRID = 6;
@@ -100,16 +101,43 @@ racers.push(player);
 
 for (const r of racers) r.driver && (r.driver.id = r.id);
 
+// Cajas de objetos: giran, desaparecen al cogerlas y vuelven a los pocos
+// segundos. Están donde dice el circuito.
+const boxGeo = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+const boxMat = new THREE.MeshStandardMaterial({ color: 0x24e0e0, emissive: 0x0a3a3a, metalness: 0.4, roughness: 0.3 });
+const boxes = track.itemSpots.map((spot) => {
+  const mesh = new THREE.Mesh(boxGeo, boxMat);
+  mesh.position.set(spot.x, 1.1, spot.z);
+  scene.add(mesh);
+  return { x: spot.x, z: spot.z, mesh, back: 0 };
+});
+
+const effects = [];
+const effectMeshes = new Map();
+const shieldGeo = new THREE.SphereGeometry(2.4, 12, 8);
+const shieldMat = new THREE.MeshBasicMaterial({ color: 0x24e0e0, wireframe: true, transparent: true, opacity: 0.55 });
+const missileGeo = new THREE.ConeGeometry(0.35, 1.4, 8);
+const missileMat = new THREE.MeshBasicMaterial({ color: 0xff2e6b });
+const oilGeo = new THREE.CircleGeometry(2.6, 16);
+const oilMat = new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true, opacity: 0.85 });
+
 const chase = chaseCamera(THREE);
 const input = createInput(canvas, {});
 input.attach();
 
 let race;
+const carsById = {};
+for (const r of racers) carsById[r.id] = r.car;
+
 function restart() {
-  racers.forEach((r, i) => resetCar(r.car, gridSpot(i)));
+  racers.forEach((r, i) => { resetCar(r.car, gridSpot(i)); r.item = null; r.itemWait = 0; });
+  effects.length = 0;
+  for (const [, mesh] of effectMeshes) scene.remove(mesh);
+  effectMeshes.clear();
+  for (const b of boxes) { b.back = 0; b.mesh.visible = true; }
+  game.item = null;
   race = createRace(track, racers.map((r) => ({ id: r.id, car: r.car, isPlayer: r.isPlayer })));
 }
-restart();
 
 function resize() {
   const { w, h } = window.stageSize();
@@ -138,9 +166,12 @@ const game = {
   timeScale: 1,
   debugInput: null,
   item: null,
+  effects,
+  boxes,
   version: 1,
 };
 window.__game = game;
+restart();
 
 let last = performance.now();
 let appliedScale = perf.scale;
@@ -166,6 +197,27 @@ function driveRacer(r, dt, read) {
   }
 }
 
+// Cada efecto con pinta propia: misil, mancha de aceite y escudo.
+function syncEffects() {
+  for (const e of effects) {
+    let mesh = effectMeshes.get(e);
+    if (!mesh) {
+      if (e.kind === 'misil') mesh = new THREE.Mesh(missileGeo, missileMat);
+      else if (e.kind === 'aceite') { mesh = new THREE.Mesh(oilGeo, oilMat); mesh.rotation.x = -Math.PI / 2; }
+      else if (e.kind === 'escudo') mesh = new THREE.Mesh(shieldGeo, shieldMat);
+      else continue;
+      scene.add(mesh);
+      effectMeshes.set(e, mesh);
+    }
+    if (e.kind === 'misil') { mesh.position.set(e.x, 0.8, e.z); mesh.rotation.z = game.frames * 0.4; }
+    else if (e.kind === 'aceite') mesh.position.set(e.x, 0.06, e.z);
+    else if (e.kind === 'escudo') { const c = carsById[e.on]; if (c) mesh.position.set(c.x, 1, c.z); }
+  }
+  for (const [e, mesh] of effectMeshes) {
+    if (!effects.includes(e)) { scene.remove(mesh); effectMeshes.delete(e); }
+  }
+}
+
 function loop(now) {
   const dtMs = now - last;
   last = now;
@@ -185,6 +237,40 @@ function loop(now) {
   }
 
   updateRace(race, track, dt);
+
+  // Cajas: cogerlas y que vuelvan solas.
+  for (const b of boxes) {
+    if (b.back > 0) {
+      b.back -= dt;
+      if (b.back <= 0) b.mesh.visible = true;
+      continue;
+    }
+    b.mesh.rotation.y += dt * 2.2;
+    b.mesh.position.y = 1.1 + Math.sin(game.frames * 0.05) * 0.12;
+    for (const r of racers) {
+      if (r.item) continue;
+      if (Math.hypot(r.car.x - b.x, r.car.z - b.z) > 2.6) continue;
+      const puesto = race.racers.find((x) => x.id === r.id);
+      r.item = rollItem(puesto ? puesto.position : racers.length, racers.length, Math.random);
+      if (r.isPlayer) game.item = r.item;
+      b.back = 5; b.mesh.visible = false;
+      break;
+    }
+  }
+
+  // Usar el objeto: el jugador con su botón, los rivales cuando les apetece.
+  for (const r of racers) {
+    if (!r.item || race.locked) continue;
+    const quiere = r.isPlayer ? read.useItem : (r.itemWait -= dt) <= 0;
+    if (!quiere) continue;
+    effects.push(...useItem(r.item, r.id, race, carsById, track));
+    r.item = null;
+    r.itemWait = 1.2 + Math.random() * 2.5;
+    if (r.isPlayer) game.item = null;
+  }
+
+  tickEffects(effects, carsById, dt, { race, track });
+  syncEffects();
 
   if (game.state !== 'foto') chase.update(camera, car, dt, playerSpec.maxSpeed);
 
