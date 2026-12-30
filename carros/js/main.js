@@ -4,6 +4,9 @@ import { createPerfMonitor } from './perf.js';
 import { createCar, stepCar, DEFAULT_SPEC } from './car.js';
 import { createInput } from './input.js';
 import { buildCar, applyLook, CARS } from './carmesh.js';
+import { BAHIA_NEON, pointAt, wallPush } from './track.js';
+import { buildTrack } from './trackmesh.js';
+import { chaseCamera } from './camera.js';
 
 const canvas = document.getElementById('canvas');
 const loadBox = document.getElementById('load');
@@ -23,10 +26,16 @@ camera.lookAt(0, 1.2, -14);
 // Suelo: asfalto mojado de noche, pintado, no reflejado.
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(400, 400),
-  new THREE.MeshStandardMaterial({ color: 0x1b2029, roughness: 0.62, metalness: 0.15 })
+  new THREE.MeshStandardMaterial({ color: 0x0c0f15, roughness: 0.9, metalness: 0.05 })
 );
 ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.02;
 scene.add(ground);
+
+// El circuito, construido a partir de la misma línea por la que se rueda.
+const track = BAHIA_NEON;
+const trackMesh = buildTrack(THREE, track, perf.effects);
+scene.add(trackMesh);
 
 // El coche del jugador, montado por piezas.
 const chosen = CARS.relampago;
@@ -35,7 +44,7 @@ scene.add(playerMesh);
 
 // Luz de noche de ciudad: poca luz ambiente, una luz principal y dos de neón
 // que recortan el coche por los lados. Sin sombras: es lo que más castiga.
-scene.add(new THREE.HemisphereLight(0x33406b, 0x0a0d12, 1.5));
+scene.add(new THREE.HemisphereLight(0x2b3760, 0x06080c, 1.25));
 const key = new THREE.DirectionalLight(0xfff2e2, 1.9);
 key.position.set(9, 16, 7);
 scene.add(key);
@@ -58,6 +67,9 @@ resize();
 
 const SPEC = { ...DEFAULT_SPEC, ...chosen.spec };
 const car = createCar(SPEC);
+const salida = pointAt(track, 0);
+car.x = salida.x; car.z = salida.z; car.heading = salida.heading;
+const chase = chaseCamera(THREE);
 const input = createInput(canvas, {});
 input.attach();
 
@@ -71,6 +83,9 @@ const game = {
   playerMesh,
   applyLook: (look) => applyLook(THREE, playerMesh, look),
   cars: CARS,
+  track,
+  chase,
+  trackPointAt: (along) => pointAt(track, along),
   frames: 0,
   version: 1,
   THREE,
@@ -92,6 +107,14 @@ function loop(now) {
   // El coche se mueve con lo que digan los dedos (o el teclado en el PC).
   const read = input.read();
   stepCar(car, read, SPEC, dtMs / 1000);
+
+  // Los muros no rebotan: devuelven el coche al borde y le quitan velocidad.
+  const push = wallPush(track, car.x, car.z);
+  if (push.hit) {
+    car.x = push.x; car.z = push.z;
+    car.vx *= 0.55; car.vz *= 0.55;
+    game.lastHit = game.frames;
+  }
   playerMesh.position.set(car.x, 0, car.z);
   playerMesh.rotation.y = car.heading;
   // Inclinación al derrapar y ruedas que giran: cuesta nada y se nota mucho.
@@ -106,7 +129,7 @@ function loop(now) {
 
   // Cámara detrás y por encima, con retraso; la de verdad llega en la Tarea 5.
   // En modo foto la deja quieta quien esté haciendo las capturas.
-  if (game.state !== 'foto') updateCamera(dtMs);
+  if (game.state !== 'foto') chase.update(camera, car, dtMs / 1000, SPEC.maxSpeed);
 
   game.frames++;
   if (game.frames === 1) loadBox.style.display = 'none';
@@ -115,13 +138,4 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-function updateCamera(dtMs) {
-  const back = 11, up = 5.2;
-  const tx = car.x - Math.sin(car.heading) * back;
-  const tz = car.z - Math.cos(car.heading) * back;
-  camera.position.x += (tx - camera.position.x) * Math.min(1, dtMs / 1000 * 6);
-  camera.position.z += (tz - camera.position.z) * Math.min(1, dtMs / 1000 * 6);
-  camera.position.y = up;
-  camera.lookAt(car.x + Math.sin(car.heading) * 6, 1.2, car.z + Math.cos(car.heading) * 6);
-}
 requestAnimationFrame(loop);

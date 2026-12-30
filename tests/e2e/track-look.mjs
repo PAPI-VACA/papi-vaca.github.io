@@ -1,0 +1,75 @@
+// Mira el circuito desde tres sitios y comprueba que se puede dar una vuelta
+// entera a gas fijo sin acabar fuera de la pista.
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { startServer } from './serve.mjs';
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+
+const server = await startServer(new URL('../../carros', import.meta.url).pathname);
+const browser = await chromium.launch();
+const context = await browser.newContext({ ...devices['iPhone 13 landscape'], deviceScaleFactor: 2 });
+const page = await context.newPage();
+const problems = [];
+page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+page.on('pageerror', (e) => problems.push(String(e)));
+
+let failure = null;
+try {
+  await page.goto(server.url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 15000 });
+
+  // Capturas desde la salida, desde la horquilla y desde el atajo.
+  const sitios = [['salida', 0], ['horquilla', 0.42], ['atajo', 0.33], ['sur', 0.72]];
+  for (const [name, frac] of sitios) {
+    await page.evaluate((f) => {
+      const g = window.__game;
+      g.state = 'foto';
+      const total = g.track.total;
+      const p = g.trackPointAt(total * f);
+      g.car.x = p.x; g.car.z = p.z; g.car.heading = p.heading; g.car.vx = 0; g.car.vz = 0; g.car.speed = 0;
+      g.playerMesh.position.set(p.x, 0, p.z);
+      g.playerMesh.rotation.y = p.heading;
+      g.chase.reset();
+      g.chase.update(g.camera, g.car, 1, 52);
+    }, frac);
+    await page.waitForTimeout(260);
+    await page.screenshot({ path: `tmp/track-${name}.png` });
+  }
+
+  // Una vuelta a gas fijo con el volante quieto: el coche puede rozar los
+  // muros, pero nunca debe quedarse fuera de la pista.
+  const vuelta = await page.evaluate(async () => {
+    const g = window.__game;
+    const { stepCar } = await import('./js/car.js');
+    const { onTrack, wallPush, nearest } = await import('./js/track.js');
+    const car = { ...g.car };
+    const p = g.trackPointAt(0);
+    Object.assign(car, { x: p.x, z: p.z, heading: p.heading, vx: 0, vz: 0, speed: 0, driftCharge: 0, boostTime: 0, drifting: false, driftInput: false });
+    let fuera = 0, golpes = 0, antes = 0, vueltas = 0;
+    for (let i = 0; i < 60 * 180; i++) {
+      // Piloto tonto: mira unos metros por delante y corrige hacia el centro.
+      const n = nearest(g.track, car.x, car.z);
+      const objetivo = g.trackPointAt(n.along + 14);
+      let giro = Math.atan2(objetivo.x - car.x, objetivo.z - car.z) - car.heading;
+      while (giro > Math.PI) giro -= Math.PI * 2;
+      while (giro < -Math.PI) giro += Math.PI * 2;
+      stepCar(car, { steer: Math.max(-1, Math.min(1, giro * 2.4)), throttle: 0.72, brake: 0, handbrake: false }, car.spec, 1 / 60);
+      const push = wallPush(g.track, car.x, car.z);
+      if (push.hit) { golpes++; car.x = push.x; car.z = push.z; car.vx *= 0.55; car.vz *= 0.55; }
+      if (!onTrack(g.track, car.x, car.z)) fuera++;
+      const ahora = nearest(g.track, car.x, car.z).along;
+      if (antes > g.track.total * 0.8 && ahora < g.track.total * 0.2) vueltas++;
+      antes = ahora;
+    }
+    return { fuera, golpes, vueltas };
+  });
+  assert.equal(vuelta.fuera, 0, `acabó fuera de la pista ${vuelta.fuera} veces`);
+  assert.ok(vuelta.vueltas >= 1, `no completó ni una vuelta en 3 min (${vuelta.vueltas})`);
+  assert.deepEqual(problems, [], 'la consola se quejó');
+  console.log(`vuelta completa: ${vuelta.vueltas} vueltas, ${vuelta.golpes} roces de muro`);
+} catch (e) { failure = e; }
+
+await browser.close();
+await server.close();
+if (failure) { console.error('FALLO:', failure.message); if (problems.length) console.error('consola:', problems.slice(0, 5)); process.exit(1); }
+console.log('track-look.mjs OK — capturas en tmp/track-*.png');
