@@ -2,7 +2,7 @@
 // entera a gas fijo sin acabar fuera de la pista.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { startServer } from './serve.mjs';
+import { startServer, correr } from './serve.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const server = await startServer(new URL('../../carros', import.meta.url).pathname);
@@ -16,6 +16,7 @@ page.on('pageerror', (e) => problems.push(String(e)));
 let failure = null;
 try {
   await page.goto(server.url, { waitUntil: 'load' });
+  await correr(page);
   await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 15000 });
 
   // Capturas desde la salida, desde la horquilla y desde el atajo.
@@ -34,15 +35,15 @@ try {
     }, frac);
     await page.waitForTimeout(260);
     await page.screenshot({ path: `tmp/track-${name}.png` });
-    // Delante del coche, a los dos lados, se tiene que ver asfalto (gris
-    // azulado), no el suelo verde.
+    // Delante del coche, a los dos lados, lo primero que se ve en el suelo tiene
+    // que ser asfalto (o pintura encima), no la tierra de debajo.
     const verdes = await page.evaluate(() => {
-      const g = window.__game, gl = g.renderer.getContext();
-      g.renderer.render(g.scene, g.camera);
-      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4);
-      return [[0.36, 0.14], [0.62, 0.14], [0.40, 0.24], [0.60, 0.24]].filter(([x, y]) => {
-        gl.readPixels(Math.round(W * x), Math.round(H * y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        return px[1] > px[2] + 12;
+      const g = window.__game, T = g.THREE, ray = new T.Raycaster(); ray.layers.enableAll(); ray.camera = g.camera;
+      g.scene.updateMatrixWorld(true);
+      return [[-0.28, -0.72], [0.24, -0.72], [-0.2, -0.52], [0.2, -0.52]].filter(([x, y]) => {
+        ray.setFromCamera(new T.Vector2(x, y), g.camera);
+        const h = ray.intersectObjects(g.scene.children, true).find((q) => q.object.isMesh && q.point.y < 0.2 && !q.object.userData.luz);
+        return !h || h.point.y < 0;
       }).length;
     });
     assert.equal(verdes, 0, `en ${name} el suelo tapa la pista en ${verdes} puntos`);
@@ -54,7 +55,7 @@ try {
     const g = window.__game, T = g.THREE;
     const { inShortcut } = await import('./js/track.js');
     g.scene.updateMatrixWorld(true);
-    const ray = new T.Raycaster(); ray.camera = g.camera;
+    const ray = new T.Raycaster(); ray.camera = g.camera; ray.layers.enableAll();
     const hay = (x, z, y) => { ray.set(new T.Vector3(x, 40, z), new T.Vector3(0, -1, 0)); return ray.intersectObjects(g.scene.children, true).some((h) => Math.abs(h.point.y - y) < 0.004); };
     const p = g.trackPointAt(0);
     const meta = [-6, -3, 0, 3, 6].filter((l) => !hay(p.x + Math.cos(p.heading) * l, p.z - Math.sin(p.heading) * l, 0.06));

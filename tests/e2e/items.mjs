@@ -2,7 +2,7 @@
 // que pasa algo en la pista.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { startServer } from './serve.mjs';
+import { startServer, correr } from './serve.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const server = await startServer(new URL('../../carros', import.meta.url).pathname);
@@ -16,6 +16,7 @@ page.on('pageerror', (e) => problems.push(String(e)));
 let failure = null;
 try {
   await page.goto(server.url, { waitUntil: 'load' });
+  await correr(page);
   await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 15000 });
   await page.waitForFunction(() => window.__game.race.state === 'corriendo', null, { timeout: 15000 });
 

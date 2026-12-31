@@ -2,7 +2,7 @@
 // volante lo gira, con los dos pulgares a la vez.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { startServer } from './serve.mjs';
+import { startServer, correr } from './serve.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const server = await startServer(new URL('../../carros', import.meta.url).pathname);
@@ -16,6 +16,9 @@ page.on('pageerror', (e) => problems.push(String(e)));
 let failure = null;
 try {
   await page.goto(server.url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__game && window.__game.frames > 2, null, { timeout: 20000 });
+  await page.evaluate(() => { const g = window.__game; g.act('gas', 'manual'); g.act('giro', 'arrastrar'); g.act('ayuda', 'no'); g.act('menu'); });
+  await correr(page);
   await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 15000 });
   // La carrera empieza con cuenta atrás y el coche no se mueve hasta el '¡YA!'.
   await page.waitForFunction(() => window.__game.race.state === 'corriendo', null, { timeout: 15000 });

@@ -8,7 +8,7 @@ Datos © colaboradores de OpenStreetMap (ODbL).
 """
 import json, math, sys
 
-d = json.load(open(sys.argv[1]))
+d = json.load(open(sys.argv[1], encoding='utf-8'))
 nodes = {e['id']: e for e in d['elements'] if e['type'] == 'node'}
 ways = [e for e in d['elements'] if e['type'] == 'way']
 LAT0, LON0 = 18.9418, -70.4113
@@ -77,19 +77,82 @@ for w in ways:
     streets.append([0 if h == 'residential' else 1, [[round(x, 1), round(z, 1)] for x, z in pts]])
 
 
-def place(name, x, z, kind, label=None):
+def place(name, x, z, kind, label=None, rot=None):
+    """`x, z` en metros este/norte. `rot`: hacia dónde mira la fachada; si no
+    se dice, mira a la pista."""
     wx, wz = world(x, z)
-    return {'id': name, 'x': wx, 'z': wz, 'kind': kind, 'label': label or name}
+    if rot is None:
+        px, pz = nearest_on_route(wx, wz)
+        rot = math.atan2(px - wx, pz - wz)
+    return {'id': name, 'x': wx, 'z': wz, 'rot': round(rot, 3), 'kind': kind, 'label': label or name}
 
 
+def on_segment(x, z, ax, az, bx, bz):
+    dx, dz = bx - ax, bz - az
+    t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1)))
+    return ax + dx * t, az + dz * t
+
+
+def nearest_on_route(x, z):
+    best = None
+    for i, (ax, az, _) in enumerate(route):
+        bx, bz, _ = route[(i + 1) % len(route)]
+        q = on_segment(x, z, ax, az, bx, bz)
+        d = math.hypot(q[0] - x, q[1] - z)
+        if best is None or d < best[0]:
+            best = (d, *q)
+    return best[1:]
+
+
+# Posiciones reales. El hospital nuevo está lejos de la pista: aquí ocupa el
+# solar del viejo.
 places = [
-    place('parque', -5, 29, 'park', 'Parque Duarte'),
-    place('ayuntamiento', -186, -435, 'townhall', 'Ayuntamiento de Bonao'),
-    place('hospital', -51, -535, 'hospital', 'Hospital Pedro E. de Marchena'),
-    place('fatima', 14, -607, 'church', 'Iglesia de Fátima'),
+    place('parque', -1.5, 19, 'park', 'Parque Duarte', rot=-0.33),
+    place('iglesia', -47, 105, 'church', 'Iglesia San Antonio de Padua', rot=1.219),
+    place('plaza', -78.5, 116.6, 'plaza', 'Plaza de la Cultura', rot=-1.923),
+    place('ayuntamiento', -186, -435, 'townhall', 'Ayuntamiento de Bonao', rot=-0.571),
+    place('hospital', -46.5, -526, 'hospital', 'Hospital Pedro E. de Marchena'),
+    place('fatima', 14, -607, 'chapel', 'Iglesia de Fátima'),
     place('oasis', 262, 8, 'mall', 'Oasis Mall'),
     place('fuente', 283, -179, 'fountain', 'La Fuente'),
 ]
+
+
+# Los edificios, por su contorno real: el rectángulo más ajustado, con el
+# frente hacia la calle más cercana.
+def rectangle(q):
+    best = None
+    for (ax, az), (bx, bz) in zip(q, q[1:]):
+        l = math.hypot(bx - ax, bz - az)
+        if l < 0.5:
+            continue
+        ux, uz = (bx - ax) / l, (bz - az) / l
+        u = [x * ux + z * uz for x, z in q]
+        v = [-x * uz + z * ux for x, z in q]
+        w, d = max(u) - min(u), max(v) - min(v)
+        if best is None or w * d < best[0]:
+            cu, cv = (max(u) + min(u)) / 2, (max(v) + min(v)) / 2
+            best = (w * d, cu * ux - cv * uz, cu * uz + cv * ux, w, d, ux, uz)
+    return best
+
+
+walls = [(*p, *q) for _, pts in streets for p, q in zip(pts, pts[1:])]
+buildings = []
+for w in ways:
+    if 'building' not in w.get('tags', {}):
+        continue
+    r = rectangle([xz(nodes[i]) for i in w['nodes']])
+    if not r or r[0] < 25 or max(r[3], r[4]) > 60:
+        continue
+    _, x, z, along, deep, ux, uz = r
+    px, pz = nearest_on_route(x, z)
+    if math.hypot(px - x, pz - z) > 150:
+        continue
+    sx, sz = min((on_segment(x, z, *s) for s in walls), key=lambda q: math.hypot(q[0] - x, q[1] - z))
+    # De los cuatro lados, el que mira a la calle.
+    sides = [(ux, uz, deep, along), (-ux, -uz, deep, along), (-uz, ux, along, deep), (uz, -ux, along, deep)]
+    fx, fz, width, depth = max(sides, key=lambda s: s[0] * (sx - x) + s[1] * (sz - z))
+    buildings.append([round(x, 1), round(z, 1), round(width, 1), round(depth, 1), round(math.atan2(fx, fz), 2)])
 
 pts = [{'x': round(x, 1), 'z': round(z, 1), 'w': WIDTH, **({'tag': t} if t else {})} for x, z, t in route]
 j = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
@@ -98,3 +161,5 @@ print('// Datos © colaboradores de OpenStreetMap (ODbL).')
 print(f'export const BONAO_POINTS = {j(pts)};')
 print(f'export const BONAO_PLACES = {j(places)};')
 print(f'export const BONAO_STREETS = {j(streets)};')
+print('// [x, z, frente, fondo, giro] de cada edificio cercano a la pista.')
+print(f'export const BONAO_BUILDINGS = {j(buildings)};')

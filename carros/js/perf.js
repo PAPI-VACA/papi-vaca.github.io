@@ -5,9 +5,11 @@
 const LEVELS = ['bajo', 'medio', 'alto'];
 
 export function effectsFor(level) {
-  if (level === 'alto') return { shadows: true, neon: true, lamps: 1, particles: 1 };
-  if (level === 'medio') return { shadows: false, neon: true, lamps: 0.6, particles: 0.6 };
-  return { shadows: false, neon: false, lamps: 0.3, particles: 0.3 };
+  // `espejo`: a qué tamaño se dibuja lo que refleja el piso; `cubo`: si la chapa
+  // refleja la calle de verdad; `msaa`: bordes suaves; `sombra`: su nitidez.
+  if (level === 'alto') return { shadows: true, neon: true, lamps: 1, particles: 1, espejo: 0.4, cubo: true, msaa: 4, sombra: 2048, vista: 1 };
+  if (level === 'medio') return { shadows: false, neon: true, lamps: 0.6, particles: 0.6, espejo: 0.28, cubo: false, msaa: 2, sombra: 1024, vista: 0.8 };
+  return { shadows: false, neon: false, lamps: 0.3, particles: 0.3, espejo: 0, cubo: false, msaa: 0, sombra: 1024, vista: 0.6 };
 }
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -25,7 +27,18 @@ export function createPerfMonitor({ target = 60, floor = 30, maxScale = 1.5, min
     fps: target,
     floor,
     frame,
+    fix,
   };
+
+  // Ajuste a mano: al máximo, en ahorro, o que decida la medida.
+  let modo = 'auto';
+  function fix(nuevo) {
+    modo = nuevo;
+    times.length = 0; slow = 0; steady = 0;
+    if (modo === 'maximo') { setLevel(LEVELS.indexOf('alto')); api.scale = maxScale; }
+    else if (modo === 'ahorro') { setLevel(LEVELS.indexOf('medio')); api.scale = Math.max(minScale, 0.9); }
+    else setLevel(LEVELS.indexOf('alto'));
+  }
 
   function setLevel(index) {
     levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
@@ -51,7 +64,7 @@ export function createPerfMonitor({ target = 60, floor = 30, maxScale = 1.5, min
     api.fps = 1000 / (sum / times.length);
 
     sinceChange += dt;
-    if (times.length < 10 || sinceChange < cooldown) return api;
+    if (modo !== 'auto' || times.length < 10 || sinceChange < cooldown) return api;
     sinceChange = 0;
 
     if (api.fps < target * 0.9) {

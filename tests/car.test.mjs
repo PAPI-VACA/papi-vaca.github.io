@@ -10,7 +10,7 @@ const run = (state, input, spec, seconds, step = 1 / 60) => {
 
 test('acelerando sube la velocidad y se queda en el tope', () => {
   const spec = DEFAULT_SPEC;
-  const car = run(createCar(spec), GAS, spec, 10);
+  const car = run(createCar(spec), GAS, spec, 24);
   assert.ok(car.speed > spec.maxSpeed * 0.98, `se quedó en ${car.speed}`);
   assert.ok(car.speed <= spec.maxSpeed + 1e-6, `se pasó del tope: ${car.speed}`);
 });
@@ -63,4 +63,17 @@ test('los mismos pasos dan el mismo estado', () => {
   };
   const a = drive(), b = drive();
   assert.equal(a.x, b.x); assert.equal(a.z, b.z); assert.equal(a.heading, b.heading); assert.equal(a.speed, b.speed);
+});
+
+test('acelera como un deportivo de verdad y frena en distancias de verdad', () => {
+  const spec = DEFAULT_SPEC, car = createCar(spec); let t100 = 0, t200 = 0, t = 0;
+  for (; t < 30; t += 1 / 60) { stepCar(car, GAS, spec, 1 / 60); if (!t100 && car.speed * 3.6 >= 100) t100 = t; if (!t200 && car.speed * 3.6 >= 200) t200 = t; }
+  assert.ok(t100 > 1.8 && t100 < 3.5, `0 a 100 en ${t100.toFixed(1)} s`); assert.ok(t200 > 5.5 && t200 < 10, `0 a 200 en ${t200.toFixed(1)} s`);
+  assert.ok(car.speed * 3.6 > 240 && car.speed * 3.6 < 260, `${(car.speed * 3.6).toFixed(0)} km/h de punta`);
+  const x0 = Math.hypot(car.x, car.z); while (car.speed > 1) stepCar(car, { ...NONE, brake: 1 }, spec, 1 / 60);
+  const d = Math.hypot(car.x, car.z) - x0; assert.ok(d > 80 && d < 150, `frena en ${d.toFixed(0)} m desde 250`);
+});
+test('a fondo no se dobla una esquina: hay que frenar', () => {
+  const spec = DEFAULT_SPEC, giro = (v) => { const car = Object.assign(createCar(spec), { vz: v, speed: v }); stepCar(car, { ...GAS, steer: 1 }, spec, 1 / 60); const w = Math.abs(car.heading) * 60; return v / w; };
+  assert.ok(giro(68) > 120, `radio de ${giro(68).toFixed(0)} m a 245 km/h`); assert.ok(giro(25) < 32, `radio de ${giro(25).toFixed(0)} m a 90 km/h`);
 });

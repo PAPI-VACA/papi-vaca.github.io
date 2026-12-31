@@ -9,7 +9,7 @@ import { createAudio } from '../carros/js/audio.js';
 import { createPerfMonitor } from '../carros/js/perf.js';
 import './models.mjs';
 import { buildCar, CARS } from '../carros/js/carmesh.js';
-import { buy } from '../carros/js/garage.js';
+import { notaVisual } from '../carros/js/garage.js';
 import { emptyProfile, loadProfile, SAVE_KEY } from '../carros/js/save.js';
 
 const at = (along, lat = 0) => { const p = pointAt(T, along); return { x: p.x + Math.cos(p.heading) * lat, z: p.z - Math.sin(p.heading) * lat, heading: p.heading }; };
@@ -128,22 +128,18 @@ test('a 60 fps sostenidos la calidad se recupera', () => {
   assert.ok(p.scale > hundida.s);
 });
 
-test('el Vórtice es otro coche, no el mismo con otro nombre', () => {
-  const forma = (id) => { const g = buildCar(THREE, { ...CARS.relampago.look, model: id }).userData.parts.body.geometry; g.computeBoundingBox(); return [g.attributes.position.count, g.boundingBox.max.y.toFixed(2), Array.from(g.attributes.position.array.slice(0, 600)).reduce((a, b) => a + b, 0).toFixed(1)].join(); };
-  assert.equal(CARS.vortice.look.model, 'vortice');
-  assert.notEqual(forma('vortice'), forma('relampago'));
+test('los cuatro carros son distintos, no el mismo con otro nombre', () => {
+  const forma = (model) => { const g = buildCar(THREE, { model }).userData.parts.body.geometry; g.computeBoundingBox(); return [g.boundingBox.max.y.toFixed(2), g.boundingBox.max.z.toFixed(2), Array.from(g.attributes.position.array.slice(0, 600)).reduce((a, b) => a + b, 0).toFixed(1)].join(); };
+  assert.equal(new Set(Object.keys(CARS).map(forma)).size, 4);
 });
 
-test('al comprar el Vórtice se llevan su pintura, llantas y vinilo', () => {
-  const r = buy({ ...emptyProfile(), coins: 500 }, 'car', 'vortice');
-  const l = CARS.vortice.look;
-  assert.ok(r.profile.owned.paints.includes(l.paint) && r.profile.owned.wheels.includes(l.wheels) && r.profile.owned.decals.includes(l.decal));
-});
-
-test('un guardado con listas estropeadas no rompe el taller', () => {
-  for (const owned of [{ paints: {} }, { wheels: null }, { decals: 5 }]) {
-    const raw = JSON.stringify({ ...emptyProfile(), owned: { ...emptyProfile().owned, ...owned } });
-    const p = loadProfile({ getItem: (k) => (k === SAVE_KEY ? raw : null) });
-    for (const k of ['paints', 'wheels', 'decals', 'spoilers']) assert.ok(Array.isArray(p.owned[k]), k);
+test('un guardado con piezas estropeadas no rompe el taller', () => {
+  for (const malo of [{ owned: 5 }, { owned: null }, { look: { paint: 'nada', wheels: 7 } }, { looks: { trueno: 3 } }, { car: 'tanque' }, { ajustes: { gas: 'xx' } }]) {
+    const raw = JSON.stringify({ ...emptyProfile(), coins: 5, ...malo });
+    const p = loadProfile({ getItem: () => raw });
+    assert.equal(p.coins, 5, JSON.stringify(malo));
+    assert.ok(Array.isArray(p.owned) && CARS[p.car] && ['auto', 'manual'].includes(p.ajustes.gas));
+    assert.equal(typeof notaVisual(p.look), 'number');
   }
 });
+

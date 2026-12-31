@@ -4,14 +4,18 @@
 
 // Los mismos rectángulos que dibuja el marcador: un solo sitio donde están
 // los botones, para que lo que se ve y lo que se toca no se separen nunca.
-export function zoneRects(w, h) {
-  return {
-    gas:   { x: w * 0.80, y: h * 0.50, w: w * 0.20, h: h * 0.50, label: 'GAS' },
-    brake: { x: w * 0.62, y: h * 0.62, w: w * 0.18, h: h * 0.38, label: 'FRENO' },
-    drift: { x: w * 0.62, y: h * 0.28, w: w * 0.18, h: h * 0.34, label: 'DERRAPE' },
-    item:  { x: w * 0.84, y: h * 0.04, w: w * 0.16, h: h * 0.20, label: 'OBJETO' },
-    wheel: { x: 0,        y: h * 0.35, w: w * 0.50, h: h * 0.65, label: 'VOLANTE' },
-  };
+// `gas`: 'auto' acelera solo y deja el pulgar para derrapar; 'manual' pone el
+// pedal. `giro`: 'botones' o 'arrastrar'.
+export function zoneRects(w, h, { gas = 'manual', giro = 'arrastrar' } = {}) {
+  const grande = { x: w * 0.82, y: h * 0.52, w: w * 0.18, h: h * 0.48 }, segundo = { x: w * 0.66, y: h * 0.56, w: w * 0.16, h: h * 0.44 };
+  const arriba = { x: w * 0.66, y: h * 0.28, w: w * 0.16, h: h * 0.28 }, arribaDer = { x: w * 0.82, y: h * 0.27, w: w * 0.18, h: h * 0.25 };
+  const botones = gas === 'auto'
+    ? { drift: { ...grande, label: 'DERRAPE' }, nitro: { ...segundo, label: 'NITRO' }, brake: { ...arriba, label: 'FRENO' } }
+    : { gas: { ...grande, label: 'GAS' }, drift: { ...segundo, label: 'DERRAPE' }, brake: { ...arriba, label: 'FRENO' }, nitro: { ...arribaDer, label: 'NITRO' } };
+  const volante = giro === 'botones'
+    ? { izq: { x: 0, y: h * 0.42, w: w * 0.175, h: h * 0.58, label: '‹' }, der: { x: w * 0.175, y: h * 0.42, w: w * 0.195, h: h * 0.58, label: '›' } }
+    : { wheel: { x: 0, y: h * 0.35, w: w * 0.5, h: h * 0.65, label: 'VOLANTE' } };
+  return { ...botones, item: { x: w * 0.82, y: 0, w: w * 0.18, h: h * 0.27, label: 'OBJETO' }, ...volante };
 }
 
 const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -19,17 +23,15 @@ const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r
 const WHEEL_TRAVEL = 0.12; // fracción del ancho para ir de recto a tope
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
-export function zoneAt(x, y, w, h) {
-  const rects = zoneRects(w, h);
-  for (const name of ['gas', 'item', 'drift', 'brake', 'wheel']) {
-    if (inside(rects[name], x, y)) return name;
-  }
+export function zoneAt(x, y, w, h, modo) {
+  for (const [name, r] of Object.entries(zoneRects(w, h, modo))) if (inside(r, x, y)) return name;
   return null;
 }
 
 export function createInput(element, opts = {}) {
   const size = opts.size || (() => (typeof window !== 'undefined' && window.stageSize ? window.stageSize() : { w: 1, h: 1 }));
   const map = opts.map || defaultMap;
+  const modo = opts.modo || (() => undefined);
   const pointers = new Map();
   const keys = new Set();
   let itemPending = false;
@@ -39,20 +41,24 @@ export function createInput(element, opts = {}) {
     const { w, h } = size();
     for (const t of ev.changedTouches) {
       const { x, y } = map(t.clientX, t.clientY);
-      const zone = zoneAt(x, y, w, h);
+      const zone = zoneAt(x, y, w, h, modo());
       if (!zone) continue;
       pointers.set(t.identifier, { zone, startX: x, startY: y, x, y });
       if (zone === 'item') itemPending = true;
+      if (zone === 'drift' || zone === 'nitro' || zone === 'gas') api.toque = true;
     }
     ev.preventDefault && ev.preventDefault();
   }
 
   function move(ev) {
+    const { w, h } = size();
     for (const t of ev.changedTouches) {
       const p = pointers.get(t.identifier);
       if (!p) continue;
       const { x, y } = map(t.clientX, t.clientY);
       p.x = x; p.y = y;
+      // El pulgar resbala de una flecha a la otra sin levantarse.
+      if (p.zone === 'izq' || p.zone === 'der') p.zone = x < zoneRects(w, h, modo()).der.x ? 'izq' : 'der';
     }
     ev.preventDefault && ev.preventDefault();
   }
@@ -89,29 +95,34 @@ export function createInput(element, opts = {}) {
   }
 
   // Teclado, solo para poder probar en el ordenador.
-  function onKeyDown(e) { keys.add(e.key); if (e.key === 'e' || e.key === 'E') itemPending = true; }
+  function onKeyDown(e) { if (!e.repeat && e.key === ' ') api.toque = true; keys.add(e.key); if (e.key === 'e' || e.key === 'E') itemPending = true; }
   function onKeyUp(e) { keys.delete(e.key); }
 
   function read() {
     const { w } = size();
-    let steer = 0, throttle = 0, brake = 0, handbrake = false;
+    let steer = 0, throttle = 0, brake = 0, handbrake = false, nitro = false;
     for (const p of pointers.values()) {
-      if (p.zone === 'wheel') steer = clamp((p.x - p.startX) / (w * WHEEL_TRAVEL), -1, 1);
+      if (p.zone === 'wheel') steer = clamp((p.x - p.startX) / (w * api.travel), -1, 1);
       else if (p.zone === 'gas') throttle = 1;
       else if (p.zone === 'brake') brake = 1;
       else if (p.zone === 'drift') handbrake = true;
+      else if (p.zone === 'nitro') nitro = true;
+      else if (p.zone === 'izq') steer -= 1;
+      else if (p.zone === 'der') steer += 1;
     }
     if (keys.has('ArrowLeft')) steer = -1;
     if (keys.has('ArrowRight')) steer = 1;
     if (keys.has('ArrowUp')) throttle = 1;
     if (keys.has('ArrowDown')) brake = 1;
     if (keys.has(' ')) handbrake = true;
+    if (keys.has('Shift') || keys.has('n')) nitro = true;
     const useItem = itemPending;
     itemPending = false;
-    return { steer, throttle, brake, handbrake, useItem };
+    return { steer, throttle, brake, handbrake, nitro, useItem };
   }
 
-  return { read, attach, detach, pointers };
+  const api = { read, attach, detach, pointers, travel: WHEEL_TRAVEL, toque: false };
+  return api;
 }
 
 // La página entera se gira cuando el móvil está en vertical, así que el punto

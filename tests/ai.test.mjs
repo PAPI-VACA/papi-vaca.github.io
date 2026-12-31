@@ -45,7 +45,7 @@ test('la goma elástica no lo hace más rápido que su tope', () => {
   const race = { state: 'corriendo', racers: [{ id: 'yo', isPlayer: true, distance: 4000 }, { id: 'ia', distance: 100 }], total: trackLength(T) };
   const r = rodar(0.7, { race, segundos: 60 });
   assert.ok(r.maxTarget <= DEFAULT_SPEC.maxSpeed * 1.08, `apuntó a ${r.maxTarget} m/s`);
-  assert.ok(r.maxSpeed <= DEFAULT_SPEC.maxSpeed + 1e-6, `corrió a ${r.maxSpeed} m/s`);
+  assert.ok(r.maxSpeed <= DEFAULT_SPEC.maxSpeed * DEFAULT_SPEC.boostCap + 1e-6, `corrió a ${r.maxSpeed} m/s`);       // con turbo de derrape
 });
 
 test('dos rivales del mismo nivel no van clavados', () => {

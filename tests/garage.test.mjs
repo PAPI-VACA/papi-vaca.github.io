@@ -1,65 +1,75 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { CATALOG, coinsFor, buy, carSpec, upgradeFraction } from '../carros/js/garage.js';
-import { emptyProfile } from '../carros/js/save.js';
+import { TALLER, HOJAS, coinsFor, elegir, estado, carSpec, upgradeFraction, notaVisual, FABRICA, limpiaPlaca } from '../carros/js/garage.js';
+import { emptyProfile, loadProfile, saveProfile, SAVE_KEY } from '../carros/js/save.js';
 import { DEFAULT_SPEC } from '../carros/js/car.js';
 import { PLAYER_MAX_GAIN } from '../carros/js/ai.js';
 
+const rico = (coins = 99999) => ({ ...emptyProfile(), coins });
+
 test('ganar da más monedas que llegar el último', () => {
-  assert.ok(coinsFor(1) > coinsFor(6), `${coinsFor(1)} vs ${coinsFor(6)}`);
   for (let p = 1; p < 6; p++) assert.ok(coinsFor(p) > coinsFor(p + 1), `el puesto ${p} no paga más que el ${p + 1}`);
   assert.ok(coinsFor(6) > 0, 'llegar último también paga algo');
 });
 
-test('comprar sin monedas falla y no toca el perfil', () => {
-  const perfil = emptyProfile();
-  perfil.coins = 0;
-  const antes = JSON.stringify(perfil);
-  const r = buy(perfil, 'car', 'vortice');
+test('comprar sin monedas falla, dice cuánto falta y no toca el perfil', () => {
+  const perfil = rico(100), antes = JSON.stringify(perfil), r = elegir(perfil, 'car', 'cometa');
   assert.equal(r.ok, false);
-  assert.ok(r.reason.includes('monedas'), `razón rara: ${r.reason}`);
-  assert.equal(JSON.stringify(perfil), antes, 'no debería tocar el perfil');
+  assert.match(r.reason, /250 monedas/);
+  assert.equal(JSON.stringify(perfil), antes);
 });
 
-test('el segundo coche se puede comprar a la cuarta carrera ganada y no a la tercera', () => {
-  const tras = (victorias) => {
-    let perfil = emptyProfile();
-    perfil.coins = 0;
-    for (let i = 0; i < victorias; i++) perfil.coins += coinsFor(1);
-    return perfil;
-  };
-  assert.equal(buy(tras(3), 'car', 'vortice').ok, false, 'con tres victorias todavía no');
-  assert.equal(buy(tras(4), 'car', 'vortice').ok, true, 'con cuatro victorias sí');
+test('comprar pone la pieza, cobra una vez y luego se cambia gratis', () => {
+  let r = elegir(rico(1000), 'wheels', 'turbina');
+  assert.deepEqual([r.ok, r.comprado, r.profile.look.wheels, r.profile.coins], [true, true, 'turbina', 830]);
+  r = elegir(r.profile, 'wheels', 'calle');
+  r = elegir(r.profile, 'wheels', 'turbina');
+  assert.equal(r.profile.coins, 830);
 });
 
-test('subir el motor sube la velocidad punta del coche', () => {
-  const base = DEFAULT_SPEC;
-  const nada = carSpec(base, { engine: 0, grip: 0, nitro: 0 });
-  const medio = carSpec(base, { engine: 1, grip: 0, nitro: 0 });
-  const tope = carSpec(base, { engine: CATALOG.engine.length, grip: 0, nitro: 0 });
-  assert.equal(nada.maxSpeed, base.maxSpeed);
-  assert.ok(medio.maxSpeed > nada.maxSpeed);
-  assert.ok(tope.maxSpeed > medio.maxSpeed);
-  // Lo que sube con el taller al completo es lo que la IA tiene prometido.
-  assert.ok(Math.abs(tope.maxSpeed / base.maxSpeed - 1 - PLAYER_MAX_GAIN) < 1e-9, `sube ${tope.maxSpeed / base.maxSpeed - 1}`);
-  assert.equal(carSpec(base, { engine: 0, grip: 0, nitro: 0 }).maxSpeed, base.maxSpeed, 'no debería tocar el spec base');
+test('un color comprado sirve para toda la carrocería', () => {
+  const { profile } = elegir(rico(1000), 'paint', 'rosa');
+  for (const campo of ['hood', 'roof', 'vinylColor', 'rim']) assert.equal(estado(profile, campo, 'rosa'), 'tienes', campo);
 });
 
-test('no se puede comprar dos veces la misma mejora', () => {
-  let perfil = emptyProfile();
-  perfil.coins = 5000;
-  const uno = buy(perfil, 'paint', 'cian');
-  assert.equal(uno.ok, true);
-  const dos = buy(uno.profile, 'paint', 'cian');
-  assert.equal(dos.ok, false);
-  assert.ok(dos.reason.includes('ya'), `razón rara: ${dos.reason}`);
+test('cada carro guarda su propio aspecto', () => {
+  let p = elegir(rico(), 'paint', 'rojo').profile;
+  p = elegir(p, 'car', 'trueno').profile;
+  assert.equal(p.look.paint, FABRICA.trueno.paint);
+  p = elegir(p, 'paint', 'lima').profile;
+  p = elegir(p, 'car', 'relampago').profile;
+  assert.equal(p.look.paint, 'rojo');
+  assert.equal(elegir(p, 'car', 'trueno').profile.look.paint, 'lima');
+});
 
-  // Y el motor no pasa de su último nivel.
-  let p = { ...uno.profile, coins: 99999 };
-  for (let i = 0; i < CATALOG.engine.length; i++) {
-    const r = buy(p, 'engine');
-    assert.equal(r.ok, true, `el nivel ${i + 1} debería poder comprarse`);
-    p = r.profile;
-  }
-  assert.equal(buy(p, 'engine').ok, false, 'no hay más niveles de motor');
-  assert.equal(upgradeFraction(p) > 0, true);
+test('el motor se compra por orden y se nota', () => {
+  let p = rico();
+  assert.equal(elegir(p, 'engine', 3).ok, false, 'no se salta paquetes');
+  let antes = carSpec(DEFAULT_SPEC, p.upgrades).maxSpeed;
+  for (const n of [1, 2, 3]) { p = elegir(p, 'engine', n).profile; const v = carSpec(DEFAULT_SPEC, p.upgrades).maxSpeed; assert.ok(v > antes); antes = v; }
+  assert.ok(Math.abs(antes / DEFAULT_SPEC.maxSpeed - 1 - PLAYER_MAX_GAIN) < 1e-9);
+  assert.ok(upgradeFraction(p) > 0 && upgradeFraction(p) < 1);
+});
+
+test('la nota visual sube con cada compra bonita y puede llegar a diez', () => {
+  let p = rico(), nota = notaVisual(p.look);
+  assert.ok(nota < 2, `de fábrica sale con ${nota}`);
+  for (const g of TALLER) for (const h of g.hojas) { if (h.nivel || h.campo === 'car' || !h.opciones.length) continue; const mejor = [...h.opciones].sort((a, b) => b.nota - a.nota)[0]; const r = elegir(p, h.campo, mejor.id); assert.ok(r.ok, h.campo); p = r.profile; assert.ok(notaVisual(p.look) >= nota - 1e-9, h.campo); nota = notaVisual(p.look); }
+  assert.equal(nota, 10);
+});
+
+test('la placa solo lleva letras y números, y nunca queda vacía', () => {
+  assert.equal(limpiaPlaca(' el<b>vaca!! '), 'ELBVACA');
+  assert.equal(limpiaPlaca('🔥'), 'BONAO');
+});
+
+test('quien ya jugaba la versión anterior no pierde nada', () => {
+  const viejo = { version: 1, coins: 640, races: 9, wins: 4, cars: ['relampago', 'vortice'], car: 'vortice', tracks: ['bonao'], upgrades: { engine: 2, grip: 1, nitro: 0 },
+    owned: { paints: ['verde', 'cian', 'rosa'], wheels: ['calle', 'turbina'], decals: ['liso', 'rayas', 'llamas'], spoilers: ['ninguno', 'alto'] }, look: { paint: 'rosa', wheels: 'turbina', spoiler: false, decal: 'llamas' }, best: { bonao: 41.2 } };
+  const datos = { [SAVE_KEY]: JSON.stringify(viejo) }, st = { getItem: (k) => datos[k] ?? null, setItem: (k, v) => { datos[k] = v; } };
+  const p = loadProfile(st);
+  assert.deepEqual([p.coins, p.races, p.wins, p.car, p.upgrades.engine, p.best.bonao], [640, 9, 4, 'vortice', 2, 41.2]);
+  assert.deepEqual([p.look.paint, p.look.wheels, p.look.vinyl, p.look.spoiler], ['rosa', 'turbina', 'llamas', 'ninguno']);
+  for (const [campo, id] of [['paint', 'cian'], ['vinyl', 'llamas'], ['car', 'relampago']]) assert.notEqual(estado(p, campo, id), 'comprar', id);
+  saveProfile(st, p);
+  assert.deepEqual(loadProfile(st), p, 'guardar y volver a leer lo cambia');
 });

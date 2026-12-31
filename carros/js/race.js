@@ -11,8 +11,10 @@ export function createRace(track, racers, opts = {}) {
     countdown: opts.countdown ?? COUNTDOWN,
     state: 'cuenta',
     locked: true,
-    laps: track.laps,
+    laps: opts.laps ?? track.laps,
     total,
+    largo: track.largo,
+    abierta: !!track.abierta,
     finishers: 0,
     racers: racers.map((r, i) => ({
       id: r.id,
@@ -38,6 +40,7 @@ export function createRace(track, racers, opts = {}) {
 export function updateRace(race, track, dt) {
   const events = [];
   if (race.state === 'final') return events;
+  if (track.abierta) return deUnPuntoAOtro(race, track, dt, events);
 
   if (race.state === 'cuenta') {
     race.countdown -= dt;
@@ -96,8 +99,11 @@ export function updateRace(race, track, dt) {
     r.distance += paso;
   }
 
-  order(race);
+  return cierra(race, events);
+}
 
+function cierra(race, events) {
+  order(race);
   const player = race.racers.find((r) => r.isPlayer);
   if ((player && player.finished) || race.racers.every((r) => r.finished)) {
     race.state = 'final';
@@ -105,6 +111,28 @@ export function updateRace(race, track, dt) {
     events.push({ type: 'final' });
   }
   return events;
+}
+
+// Sin vueltas: gana quien antes llega a la meta. Los tramos solo sirven para
+// que nadie la cruce sin haber hecho el camino.
+function deUnPuntoAOtro(race, track, dt, events) {
+  if (race.state === 'cuenta') {
+    race.countdown -= dt;
+    if (race.countdown > 0) return events;
+    race.state = 'corriendo'; race.locked = false; race.time = 0;
+    events.push({ type: 'salida' });
+  } else race.time += dt;
+  for (const r of race.racers) {
+    if (r.finished) continue;
+    r.along = r.lastAlong = nearest(track, r.car.x, r.car.z).along;
+    r.distance = r.along - track.salida;
+    r.sectors.forEach((ok, i) => { if (!ok && r.sectors[i - 1] && r.distance > track.sectors[i] * track.largo && r.distance < (track.sectors[i] + 0.25) * track.largo) r.sectors[i] = true; });
+    if (r.distance < track.largo || !r.sectors.every(Boolean)) continue;
+    r.laps = 1; r.finished = true; r.finishTime = r.bestLap = race.time; r.lapTimes.push(race.time);
+    race.finishers++;
+    events.push({ type: 'vuelta', id: r.id, lap: 1, time: race.time }, { type: 'meta', id: r.id, position: race.finishers, time: race.time });
+  }
+  return cierra(race, events);
 }
 
 // ¿Ha cruzado la marca yendo hacia delante? Se mira el trozo recorrido, que en

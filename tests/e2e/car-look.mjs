@@ -6,10 +6,10 @@ import { startServer } from './serve.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const LOOKS = [
-  ['verde-rayas',     { paint: 'verde',   wheels: 'calle',   spoiler: true,  decal: 'rayas' }],
-  ['cian-turbina',    { paint: 'cian',    wheels: 'turbina', spoiler: true,  decal: 'rayos' }],
-  ['lima-radios',     { paint: 'lima',    wheels: 'radios',  spoiler: true,  decal: 'llamas' }],
-  ['naranja-cuadros', { paint: 'naranja', wheels: 'turbina', spoiler: false, decal: 'cuadros' }],
+  ['verde-rayas', { paint: 'verde', wheels: 'calle', spoiler: 'alto', vinyl: 'rayas' }],
+  ['cian-doble', { paint: 'cian', hood: 'negro', wheels: 'turbina', spoiler: 'doble', vinyl: 'rayos', vinylColor: 'blanco', kit: 'calle', scoop: 'capo' }],
+  ['lima-gt', { paint: 'lima', finish: 'perla', wheels: 'malla', rim: 'oro', spoiler: 'gt', vinyl: 'tribal', vinylColor: 'negro', kit: 'ancho', scoop: 'dos', hood: 'igual' }],
+  ['mate-flores', { paint: 'negro', finish: 'mate', roof: 'rosa', wheels: 'aspa', spoiler: 'cola', vinyl: 'hortensias', vinylColor: 'rosa', vinyl2: 'numero', vinyl2Color: 'blanco', kit: 'serie', scoop: 'ninguna' }],
 ];
 
 const server = await startServer(new URL('../../carros', import.meta.url).pathname);
@@ -28,13 +28,14 @@ try {
   // Modo foto: el coche apartado del circuito y la cámara en tres cuartos.
   await page.evaluate(() => {
     const g = window.__game;
+    g.act('pista', 'centro'); g.ambiente.poner('tarde');
     g.state = 'foto';
     g.playerMesh.position.set(-150, 0, -150);
     g.playerMesh.rotation.set(0, 0.75, 0);
     g.camera.fov = 38; g.camera.updateProjectionMatrix();
     g.camera.position.set(-150 + 0.2, 2.5, -150 + 8.2);
     g.camera.lookAt(-150, 0.7, -150);
-    document.getElementById('hud').style.display = 'none';
+    document.getElementById('hud').style.display = 'none'; document.getElementById('ui').style.display = 'none';
   });
 
   for (const [name, look] of LOOKS) {
@@ -44,10 +45,7 @@ try {
   }
 
   const aplicado = await page.evaluate(() => window.__game.playerMesh.userData.look);
-  assert.equal(aplicado.paint, 'naranja');
-  assert.equal(aplicado.wheels, 'turbina');
-  assert.equal(aplicado.spoiler, false, 'el alerón debería poder quitarse');
-  assert.equal(aplicado.decal, 'cuadros');
+  assert.deepEqual([aplicado.paint, aplicado.wheels, aplicado.spoiler, aplicado.vinyl], ['negro', 'aspa', 'cola', 'hortensias']);
   assert.deepEqual(problems, [], 'la consola se quejó');
 } catch (e) { failure = e; }
 

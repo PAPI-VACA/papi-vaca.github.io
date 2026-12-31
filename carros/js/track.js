@@ -55,11 +55,11 @@ const BOX_LATERAL = [-4.5, 0, 4.5];
 // La línea central se dibuja a mano con pocos puntos, pero se suaviza antes de
 // usarla: así no hay esquinas en pico ni para dibujar la pista ni para rodar
 // sobre ella, que es la misma línea para las dos cosas.
-function smooth(points, step = 7) {
+function smooth(points, abierta = false, step = 7) {
   const n = points.length;
-  const at = (i) => points[((i % n) + n) % n];
+  const at = abierta ? (i) => points[clamp(i, 0, n - 1)] : (i) => points[((i % n) + n) % n];
   const out = [];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < (abierta ? n - 1 : n); i++) {
     const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
     const len = Math.hypot(p2.x - p1.x, p2.z - p1.z);
     const cuts = Math.max(1, Math.round(len / step));
@@ -74,14 +74,17 @@ function smooth(points, step = 7) {
       });
     }
   }
+  if (abierta) out.push({ ...points[n - 1] });
   return out;
 }
 
-export function buildTrackData({ name, points: raw, shortcuts = [], boxRows = [], laps = 3 }) {
-  const points = smooth(raw);
+// `abierta`: de un punto a otro, sin vuelta. Se sale en `salida` y se llega en
+// `meta`; lo que sobra detrás y delante es para la parrilla y para frenar.
+export function buildTrackData({ name, points: raw, shortcuts = [], boxRows = [], laps = 3, abierta = false, salida = 0, frenada = 0, id = 'centro' }) {
+  const points = smooth(raw, abierta);
   const segs = [];
   let total = 0;
-  for (let i = 0; i < points.length; i++) {
+  for (let i = 0; i < points.length - (abierta ? 1 : 0); i++) {
     const a = points[i], b = points[(i + 1) % points.length];
     const dx = b.x - a.x, dz = b.z - a.z;
     const len = Math.hypot(dx, dz);
@@ -89,7 +92,9 @@ export function buildTrackData({ name, points: raw, shortcuts = [], boxRows = []
     total += len;
   }
   const index = (tag) => points.findIndex((p) => p.tag === tag);
-  const track = { name, points, segs, total, laps, shortcuts: [], itemSpots: [], sectors: [0, 0.25, 0.5, 0.75] };
+  const track = { id, name, points, segs, total, laps, abierta, salida, meta: abierta ? total - frenada : 0, shortcuts: [], itemSpots: [], sectors: [0, 0.25, 0.5, 0.75], celdas: new Map() };
+  // Lo que se corre de verdad: la vuelta, o de la salida a la meta.
+  track.largo = abierta ? track.meta - salida : total;
 
   for (const s of shortcuts) {
     const i = index(s.from), j = index(s.to);
@@ -99,7 +104,7 @@ export function buildTrackData({ name, points: raw, shortcuts = [], boxRows = []
   }
 
   for (const row of boxRows) {
-    const p = pointAt(track, row * total);
+    const p = pointAt(track, salida + row * track.largo);
     for (const lat of BOX_LATERAL) {
       track.itemSpots.push({ x: p.x + Math.cos(p.heading) * lat, z: p.z - Math.sin(p.heading) * lat });
     }
@@ -110,9 +115,10 @@ export function buildTrackData({ name, points: raw, shortcuts = [], boxRows = []
 export const trackLength = (track) => track.total;
 
 export function pointAt(track, along) {
-  const d = ((along % track.total) + track.total) % track.total;
-  let seg = track.segs[track.segs.length - 1];
-  for (const s of track.segs) if (d >= s.start && d < s.start + s.len) { seg = s; break; }
+  const d = track.abierta ? clamp(along, 0, track.total) : ((along % track.total) + track.total) % track.total;
+  let lo = 0, hi = track.segs.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (track.segs[m].start <= d) lo = m; else hi = m - 1; }
+  const seg = track.segs[lo];
   const t = seg.len > 0 ? (d - seg.start) / seg.len : 0;
   return {
     x: seg.a.x + seg.dx * t,
@@ -122,9 +128,30 @@ export function pointAt(track, along) {
   };
 }
 
+// En una pista de 8 km no se puede mirar cada tramo en cada consulta. Cada
+// casilla de 40 m guarda los únicos que pueden ser el más cercano desde ella.
+const CASILLA = 40, DIAGONAL = CASILLA * Math.SQRT2;
+function candidatos(track, x, z) {
+  const i = Math.floor(x / CASILLA), k = Math.floor(z / CASILLA), clave = i * 100003 + k;
+  let lista = track.celdas.get(clave);
+  if (lista) return lista;
+  const cx = (i + 0.5) * CASILLA, cz = (k + 0.5) * CASILLA;
+  let min = Infinity;
+  const ds = track.segs.map((s) => {
+    const t = clamp(((cx - s.a.x) * s.dx + (cz - s.a.z) * s.dz) / (s.len * s.len || 1), 0, 1), d = Math.hypot(cx - s.a.x - s.dx * t, cz - s.a.z - s.dz * t);
+    if (d < min) min = d;
+    return d;
+  });
+  lista = [];
+  ds.forEach((d, n) => { if (d <= min + DIAGONAL) lista.push(n); });
+  if (track.celdas.size > 20000) track.celdas.clear();
+  track.celdas.set(clave, lista);
+  return lista;
+}
+
 export function nearest(track, x, z) {
   let best = null;
-  for (let i = 0; i < track.segs.length; i++) {
+  for (const i of candidatos(track, x, z)) {
     const s = track.segs[i];
     if (s.len === 0) continue;
     const t = clamp(((x - s.a.x) * s.dx + (z - s.a.z) * s.dz) / (s.len * s.len), 0, 1);
@@ -160,7 +187,7 @@ export function inShortcut(track, x, z) {
 
 export function onTrack(track, x, z) {
   const n = nearest(track, x, z);
-  if (Math.abs(n.lateral) <= n.w / 2) return true;
+  if (Math.abs(n.lateral) <= n.w / 2 && (!track.abierta || n.dist <= n.w / 2)) return true;       // en los extremos no se puede seguir
   return !!inShortcut(track, x, z);
 }
 
@@ -201,6 +228,9 @@ export function hitWall(track, car, dt) {
     const hacia = car.vx * nx + car.vz * nz;
     if (hacia > 0) { car.vx -= nx * hacia; car.vz -= nz * hacia; }
   }
+  // Contra el muro el morro se va enderezando: nadie se queda clavado de punta.
+  let desvio = nearest(track, car.x, car.z).heading - car.heading; while (desvio > Math.PI) desvio -= Math.PI * 2; while (desvio < -Math.PI) desvio += Math.PI * 2;
+  if (Math.abs(desvio) < 1.5) car.heading += desvio * Math.min(1, dt * 3.2);
   const nuevo = (car.clear ?? 1) > 0.25;       // venía suelto: es un golpe
   const f = (nuevo ? 0.9 : 1) * Math.exp(-0.5 * dt);
   car.vx *= f; car.vz *= f;
@@ -228,3 +258,43 @@ export const BONAO = buildTrackData({
   boxRows: [0.07, 0.24, 0.45, 0.66, 0.86],
   laps: 3,
 });
+
+// El mismo recorrido al revés: otra carrera, con otras curvas.
+const alReves = [BONAO_POINTS[0], ...BONAO_POINTS.slice(1).reverse()].map((p) => ({ ...p, ...(p.tag === 'atajo-in' ? { tag: 'atajo-out' } : p.tag === 'atajo-out' ? { tag: 'atajo-in' } : {}) }));
+export const BONAO_REVES = buildTrackData({
+  name: 'Bonao al revés',
+  points: alReves,
+  shortcuts: [{ from: 'atajo-in', to: 'atajo-out', w: 9, kind: 'solar' }],
+  boxRows: [0.14, 0.34, 0.55, 0.76, 0.93],
+  laps: 3,
+});
+
+// Las pistas largas vienen aparte y se cargan al elegirlas (carros/pistas).
+const filas = (n) => Array.from({ length: n }, (_, i) => (i + 0.45) / n);
+export function pistaLarga(datos, reves = false) {
+  let ps = datos.puntos.map(([x, z, w]) => ({ x, z, w }));
+  if (reves) ps = datos.abierta ? ps.reverse() : [ps[0], ...ps.slice(1).reverse()];
+  const km = ps.length * 14 / 1000;
+  return buildTrackData({ id: datos.id, name: datos.nombre + (reves ? ' al revés' : ''), points: ps, abierta: datos.abierta, salida: datos.abierta ? 70 : 0, frenada: datos.abierta ? 260 : 0, laps: 1, boxRows: filas(Math.round(km * 2.1)) });
+}
+
+// Lo cerrada que es la pista en cada punto (1 / radio), cada 5 m, y a cuánto se
+// puede llegar ahora para pasar la curva que venga frenando a tiempo.
+const PASO_K = 5;
+export function curvatura(track) {
+  if (track.kappa) return track.kappa;
+  const n = Math.ceil(track.total / PASO_K), k = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let d = pointAt(track, i * PASO_K + 14).heading - pointAt(track, i * PASO_K - 14).heading; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; k[i] = Math.abs(d) / 28; }
+  return (track.kappa = k);
+}
+export function velocidadSegura(track, along, lateral, freno, ahora) {
+  const k = curvatura(track), n = k.length, i0 = Math.floor((((along % track.total) + track.total) % track.total) / PASO_K), lejos = Math.min(60, Math.ceil(((ahora * ahora) / (2 * freno) + 30) / PASO_K));
+  let v = Infinity;
+  for (let j = 0; j <= lejos; j++) {
+    const i = track.abierta ? Math.min(n - 1, i0 + j) : (i0 + j) % n, c = k[i];
+    if (c < 0.002) continue;
+    const r = 1 / c + 5;                       // se corta por dentro: la curva se abre
+    v = Math.min(v, Math.sqrt(lateral * r + 2 * freno * j * PASO_K));
+  }
+  return v;
+}

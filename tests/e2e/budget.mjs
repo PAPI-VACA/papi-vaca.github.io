@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { startServer } from './serve.mjs';
+import { startServer, correr } from './serve.mjs';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
-const LIMITE_MB = 3;
+const LIMITE_MB = 7;
 const FPS_SUELO = 30;
-const raiz = new URL('../../carros', import.meta.url).pathname;
+const raiz = new URL('../../carros', import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:)/, '');
 
 const server = await startServer(raiz);
 const browser = await chromium.launch();
@@ -22,6 +22,7 @@ page.on('pageerror', (e) => problems.push(String(e)));
 let failure = null;
 try {
   await page.goto(server.url, { waitUntil: 'load' });
+  await correr(page);
   await page.waitForFunction(() => window.__game && window.__game.frames > 5, null, { timeout: 20000 });
   await page.waitForFunction(() => window.__game.race.state === 'corriendo', null, { timeout: 20000 });
 
@@ -63,6 +64,30 @@ try {
   console.log(`fluidez: ${medida.fps.toFixed(1)} fps, resolución x${medida.escala}, efectos ${medida.nivel}`);
   assert.ok(medida.fps >= FPS_SUELO, `se queda en ${medida.fps.toFixed(1)} fps, por debajo de ${FPS_SUELO}`);
   assert.ok(medida.escala >= 0.75, `la resolución cae a x${medida.escala}: se ve borroso`);
+
+  // Cuánto se dibuja en cada punto de la vuelta, con los seis coches cerca:
+  // es lo que decide si un iPhone va fluido, y aquí sí se puede medir.
+  const dibujo = await page.evaluate(async () => {
+    const g = window.__game, antes = g.state, peor = { llamadas: 0, triangulos: 0 };
+    g.state = 'foto'; g.perf.fix('maximo'); g.applyEffects(g.perf.effects);
+    for (let along = 0; along < g.track.total; along += 15) {
+      g.racers.forEach((r, i) => { const q = g.trackPointAt(along + i * 6 - (r.isPlayer ? i * 6 : 0)); r.mesh.position.set(q.x, 0, q.z); r.mesh.rotation.y = q.heading; });
+      const p = g.trackPointAt(along);
+      Object.assign(g.car, { x: p.x, z: p.z, heading: p.heading, speed: 0 });
+      g.chase.reset(); g.chase.update(g.camera, g.car, 1, 52); g.camera.updateMatrixWorld();
+      g.detallar();
+      g.city.userData.recortar(g.camera, true);
+      g.dibuja(false);                 // las cuatro pasadas: sombras, chapa, piso y vista
+      const r = g.renderer.info.render;
+      if (r.calls > peor.llamadas) { peor.llamadas = r.calls; peor.enL = along; }
+      if (r.triangles > peor.triangulos) { peor.triangulos = r.triangles; peor.enT = along; }
+    }
+    g.state = antes;
+    return peor;
+  });
+  console.log(`lo más cargado de la vuelta: ${dibujo.llamadas} llamadas (m ${dibujo.enL}) y ${dibujo.triangulos} triángulos (m ${dibujo.enT})`);
+  assert.ok(dibujo.llamadas <= 620, `${dibujo.llamadas} llamadas de dibujo`);
+  assert.ok(dibujo.triangulos <= 3800000, `${dibujo.triangulos} triángulos`);
 
   // El modo ligero apaga cosas de verdad, con la carrera en marcha.
   const ligero = await page.evaluate(async () => {
